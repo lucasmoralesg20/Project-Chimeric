@@ -1,5 +1,39 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &294322141009510062
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8918079241271424616}
+  m_Layer: 0
+  m_Name: Collision - fitted
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8918079241271424616
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 294322141009510062}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.4640001, y: 1.4640001, z: 1.4640001}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2078410048515828969}
+  - {fileID: 2502371001689848883}
+  - {fileID: 4432545585493781468}
+  m_Father: {fileID: 4842141391171986645}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1340951562828970712
 GameObject:
   m_ObjectHideFlags: 0
@@ -30,10 +64,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3327576359061542145}
-  - {fileID: 3490939007824679721}
+  - {fileID: 8918079241271424616}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5094120936499783635
+--- !u!1 &4887692194079877776
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,37 +75,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3490939007824679721}
-  - component: {fileID: 7793816031109275018}
+  - component: {fileID: 2502371001689848883}
+  - component: {fileID: 2077510456321652192}
   m_Layer: 0
-  m_Name: Collision - static proxy
+  m_Name: Vehicle body 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3490939007824679721
+--- !u!4 &2502371001689848883
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5094120936499783635}
+  m_GameObject: {fileID: 4887692194079877776}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4842141391171986645}
+  m_Father: {fileID: 8918079241271424616}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &7793816031109275018
+--- !u!65 &2077510456321652192
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5094120936499783635}
+  m_GameObject: {fileID: 4887692194079877776}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -84,8 +118,114 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.25, y: 2.4749994, z: 4.874999}
-  m_Center: {x: 0, y: 1.2374997, z: 0}
+  m_Size: {x: 2.536, y: 2.368, z: 1.1418824}
+  m_Center: {x: 0, y: 1.176, z: 1.3591911}
+--- !u!1 &5572734401131576916
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4432545585493781468}
+  - component: {fileID: 5593423368364649042}
+  m_Layer: 0
+  m_Name: Vehicle body 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4432545585493781468
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5572734401131576916}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8918079241271424616}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &5593423368364649042
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5572734401131576916}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.2, y: 1.3128883, z: 0.8238695}
+  m_Center: {x: 0, y: 0.68752337, z: 2.3260648}
+--- !u!1 &5754280984937420106
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2078410048515828969}
+  - component: {fileID: 5345179901355309126}
+  m_Layer: 0
+  m_Name: Vehicle body 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2078410048515828969
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5754280984937420106}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8918079241271424616}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &5345179901355309126
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5754280984937420106}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.2, y: 2.7879996, z: 3.5422497}
+  m_Center: {x: 0, y: 1.3859998, z: -0.966875}
 --- !u!1001 &3001460499539079914
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -96,15 +236,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f6cc2f781619dc9418504fd04551725f, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 2.4595203
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6cc2f781619dc9418504fd04551725f, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5
+      value: 2.4595203
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6cc2f781619dc9418504fd04551725f, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5
+      value: 2.4595203
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6cc2f781619dc9418504fd04551725f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -116,7 +256,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6cc2f781619dc9418504fd04551725f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.037499905
+      value: 0.06148785
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6cc2f781619dc9418504fd04551725f, type: 3}
       propertyPath: m_LocalRotation.w

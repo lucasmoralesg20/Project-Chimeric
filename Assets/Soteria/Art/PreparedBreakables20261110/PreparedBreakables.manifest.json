@@ -1,0 +1,3474 @@
+{
+  "version": "0.1.0",
+  "units": "metres",
+  "source_policy": "Original bytes immutable; all output confined to Docs/AssetPolish20261110/Breakables",
+  "families": [
+    {
+      "name": "Lamp_Boulevard",
+      "kind": "lamp",
+      "source": "Assets/Soteria/Art/Environment/CityArchetypes/IntactMeshes/Lamp_Boulevard.asset",
+      "source_sha256": "15383dcbde1344d7a1a9c03e4766754e84a6ac5dc66fe45f27c58df5f87770b3",
+      "source_scale": 1,
+      "source_blend": "Source/Lamp_Boulevard.blend",
+      "license": "Project-owned existing geometry",
+      "measurements": {
+        "bounds_min": [
+          -1.1000051498413086,
+          -0.325015664100647,
+          -1.3110746266420392e-08
+        ],
+        "bounds_max": [
+          1.0999765396118164,
+          0.32500889897346497,
+          8.50999927520752
+        ],
+        "dimensions": [
+          2.199981689453125,
+          0.6500245332717896,
+          8.50999927520752
+        ]
+      },
+      "states": [
+        {
+          "state": "Intact",
+          "parts": [
+            {
+              "name": "Lamp_Boulevard_Intact_Lamp_Boulevard",
+              "vertices": 16,
+              "triangles": 24,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.1000051498413086,
+                -0.325015664100647,
+                0.0
+              ],
+              "bounds_max": [
+                1.0999765396118164,
+                0.3250088691711426,
+                8.50999927520752
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -1.430511474609375e-05,
+                -3.382563591003418e-06,
+                4.25499963760376
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Lamp_Boulevard/Intact.fbx",
+          "glb": "Exports/Lamp_Boulevard/Intact.glb",
+          "fbx_sha256": "eb5a2c3c8d04840e15e6d39514b5a77d2d7f8f344780fced0abbf7c07faa28fa",
+          "glb_sha256": "115a904640ad1bb624f7ecf8d06abbc96c3c8dfb6656745dbca88627e6a9f825"
+        },
+        {
+          "state": "Damaged",
+          "parts": [
+            {
+              "name": "Damaged_P00_StaticStump",
+              "vertices": 12,
+              "triangles": 20,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.6900033950805664,
+                -0.10998980700969696,
+                0.0
+              ],
+              "bounds_max": [
+                0.9099740982055664,
+                0.10998107492923737,
+                1.5317999124526978
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7999887466430664,
+                -4.362314939498901e-06,
+                0.7658999562263489
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_P01_UpperPole",
+              "vertices": 16,
+              "triangles": 28,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.6900033950805664,
+                -1.5644474029541016,
+                1.5070576667785645
+              ],
+              "bounds_max": [
+                0.9099740982055664,
+                0.10716217756271362,
+                7.868703842163086
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7999887466430664,
+                -0.7286425232887268,
+                4.687880516052246
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_P02_Luminaire",
+              "vertices": 20,
+              "triangles": 32,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.1000051498413086,
+                -1.8864383697509766,
+                7.819221019744873
+              ],
+              "bounds_max": [
+                1.0999765396118164,
+                -1.203584909439087,
+                8.40425968170166
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -1.430511474609375e-05,
+                -1.5450117588043213,
+                8.111740112304688
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 3,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Lamp_Boulevard/Damaged.fbx",
+          "glb": "Exports/Lamp_Boulevard/Damaged.glb",
+          "fbx_sha256": "de793ef0a24518b754c6bd1a19fa846f23c028d7e63570f5559fa62d6a8322f4",
+          "glb_sha256": "28a8f048c410db39aaa8029592b8fb9956e5017bc77e2b7cd0633d4aa8b89c25"
+        },
+        {
+          "state": "Fractured",
+          "parts": [
+            {
+              "name": "Fractured_P00_StaticStump",
+              "vertices": 12,
+              "triangles": 20,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.6900033950805664,
+                -0.10998980700969696,
+                0.0
+              ],
+              "bounds_max": [
+                0.9099740982055664,
+                0.10998107492923737,
+                1.5317999124526978
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7999887466430664,
+                -4.362314939498901e-06,
+                0.7658999562263489
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P01_UpperPole",
+              "vertices": 16,
+              "triangles": 28,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.6900033950805664,
+                -0.10998962819576263,
+                1.5317997932434082
+              ],
+              "bounds_max": [
+                0.9099740982055664,
+                0.10998184978961945,
+                8.00999927520752
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7999887466430664,
+                -3.885477781295776e-06,
+                4.770899772644043
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P02_Luminaire",
+              "vertices": 20,
+              "triangles": 32,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.1000051498413086,
+                -0.325015664100647,
+                8.00999927520752
+              ],
+              "bounds_max": [
+                1.0999765396118164,
+                0.3250088691711426,
+                8.50999927520752
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -1.430511474609375e-05,
+                -3.382563591003418e-06,
+                8.25999927520752
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 3,
+          "maximum_dynamic_candidates": 2,
+          "fbx": "Exports/Lamp_Boulevard/Fractured.fbx",
+          "glb": "Exports/Lamp_Boulevard/Fractured.glb",
+          "fbx_sha256": "087bf15518c698766a8dd283c61436526199af704872c6182801f097516ee906",
+          "glb_sha256": "d1e9940349f1a69eb7f2b1fb3b4c168917c22c61aff4f87c502d42e34b0b9f14"
+        },
+        {
+          "state": "Broken",
+          "parts": [
+            {
+              "name": "P00_StaticStump",
+              "vertices": 12,
+              "triangles": 20,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.6900033950805664,
+                -0.10998980700969696,
+                0.0
+              ],
+              "bounds_max": [
+                0.9099740982055664,
+                0.10998107492923737,
+                1.5317999124526978
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7999887466430664,
+                -4.362314939498901e-06,
+                0.7658999562263489
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P01_UpperPole",
+              "vertices": 16,
+              "triangles": 28,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.6900033950805664,
+                -6.4542083740234375,
+                2.9802322387695312e-08
+              ],
+              "bounds_max": [
+                0.9099740982055664,
+                0.011496305465698242,
+                0.8959224224090576
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7999887466430664,
+                -3.221356153488159,
+                0.4479612112045288
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P02_Luminaire",
+              "vertices": 20,
+              "triangles": 32,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.4385185241699219,
+                -5.005515098571777,
+                -1.3113021850585938e-06
+              ],
+              "bounds_max": [
+                1.0371994972229004,
+                -4.355490684509277,
+                2.2047600746154785
+              ],
+              "materials": [
+                "M_Waterfront_Street_lamps",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_MetalInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.7378591299057007,
+                -4.680502891540527,
+                1.102379322052002
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 3,
+          "maximum_dynamic_candidates": 2,
+          "fbx": "Exports/Lamp_Boulevard/Broken.fbx",
+          "glb": "Exports/Lamp_Boulevard/Broken.glb",
+          "fbx_sha256": "63cc025419a52b4ecb239ee298b918f9fae108be3e8a15a1d5bffc2bb5500eb1",
+          "glb_sha256": "1d3ebfe0c7e53c683b752e85125f5005846eb9695a3d0ac8d9311e82dbf7c60c"
+        }
+      ],
+      "max_live_physics_bodies": 2,
+      "notes": [
+        "Offline authored state variants only; no runtime code or physical simulation.",
+        "Intact/Damaged/Broken share the root pivot and metre scale.",
+        "Per-piece centre pivots are baked into transforms; uniform root scaling is supported.",
+        "Collider suggestions are authoring metadata, not installed Rigidbody components.",
+        "Fractured is the unposed aligned assembly for future inactive-to-dynamic activation.",
+        "Broken is an optional static rubble pose, not the initial physical activation pose.",
+        "Source meshes with open artist sheets received opaque 8 mm inward shells."
+      ],
+      "materials": [
+        {
+          "name": "M_Waterfront_Street_lamps",
+          "baseColor": [
+            0.9799999594688416,
+            0.6100000143051147,
+            0.2399999499320984,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.800000011920929,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        },
+        {
+          "name": "M_Waterfront_Black_bronze_steel",
+          "baseColor": [
+            0.044999971985816956,
+            0.04999998211860657,
+            0.054999977350234985,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.800000011920929,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        },
+        {
+          "name": "Break_MetalInterior",
+          "baseColor": [
+            0.23999999463558197,
+            0.27000001072883606,
+            0.28999999165534973,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.9200000166893005,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        }
+      ],
+      "preview": "Preview/Lamp_Boulevard_Catalog.png"
+    },
+    {
+      "name": "Bench_Slatted",
+      "kind": "bench",
+      "source": "Assets/Soteria/Art/Environment/CityArchetypes/IntactMeshes/Bench_Slatted.asset",
+      "source_sha256": "ec42c7dc2592de305a07f8e37953b28a94a283f115461d6571a288a84637f118",
+      "source_scale": 1,
+      "source_blend": "Source/Bench_Slatted.blend",
+      "license": "Project-owned existing geometry",
+      "measurements": {
+        "bounds_min": [
+          -0.3524755835533142,
+          -1.0999997854232788,
+          -1.0251853410636613e-07
+        ],
+        "bounds_max": [
+          0.3525109887123108,
+          1.100000023841858,
+          1.2049999237060547
+        ],
+        "dimensions": [
+          0.704986572265625,
+          2.1999998092651367,
+          1.2050000429153442
+        ]
+      },
+      "states": [
+        {
+          "state": "Intact",
+          "parts": [
+            {
+              "name": "Bench_Slatted_Intact_Bench_Slatted",
+              "vertices": 80,
+              "triangles": 120,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.3524755835533142,
+                -1.0999997854232788,
+                -1.1920928955078125e-07
+              ],
+              "bounds_max": [
+                0.3525109887123108,
+                1.100000023841858,
+                1.2049999237060547
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                1.7702579498291016e-05,
+                1.1920928955078125e-07,
+                0.6024999022483826
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Bench_Slatted/Intact.fbx",
+          "glb": "Exports/Bench_Slatted/Intact.glb",
+          "fbx_sha256": "f154a9d214dc0af0ebbea38d50c40b0dfa3962231e4eda15c82c666e40289460",
+          "glb_sha256": "a4bf96fc0afdbdb4eeffb59321f90b90f1b17c37672c5cd18efe8de0d04bacdb"
+        },
+        {
+          "state": "Damaged",
+          "parts": [
+            {
+              "name": "Damaged_Bench",
+              "vertices": 80,
+              "triangles": 120,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.3524755835533142,
+                -1.0999997854232788,
+                -1.1920928955078125e-07
+              ],
+              "bounds_max": [
+                0.34251099824905396,
+                1.100000023841858,
+                1.2049999237060547
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.004982292652130127,
+                1.1920928955078125e-07,
+                0.6024999022483826
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Bench_Slatted/Damaged.fbx",
+          "glb": "Exports/Bench_Slatted/Damaged.glb",
+          "fbx_sha256": "e0eee011cf49c916374274eac70c3cdc2fb1fff66bf20175aa4102d600942683",
+          "glb_sha256": "f3abbb56361d6dce0725860e3afd5382fa8b62fdec77c74196d51943269b2308"
+        },
+        {
+          "state": "Fractured",
+          "parts": [
+            {
+              "name": "Fractured_P00_SupportFrame",
+              "vertices": 8,
+              "triangles": 12,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.2874755859375,
+                -0.859987735748291,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.2125244140625,
+                -0.7399876713752747,
+                0.5800000429153442
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.0374755859375,
+                -0.7999876737594604,
+                0.2900000512599945
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P01_SupportFrame",
+              "vertices": 8,
+              "triangles": 12,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.2874755859375,
+                0.7399877309799194,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.2125244140625,
+                0.8599877953529358,
+                0.5799998641014099
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.0374755859375,
+                0.79998779296875,
+                0.2899998724460602
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P02_SeatLeft",
+              "vertices": 48,
+              "triangles": 80,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.3524755835533142,
+                -1.0999997854232788,
+                0.5199999809265137
+              ],
+              "bounds_max": [
+                0.2875341773033142,
+                0.0,
+                0.6400001049041748
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.032470703125,
+                -0.5499998927116394,
+                0.5800000429153442
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P03_SeatRight",
+              "vertices": 48,
+              "triangles": 80,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.3524755835533142,
+                0.0,
+                0.5199998617172241
+              ],
+              "bounds_max": [
+                0.2875341773033142,
+                1.100000023841858,
+                0.6399999856948853
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.032470703125,
+                0.550000011920929,
+                0.5799999237060547
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P04_BackLeft",
+              "vertices": 32,
+              "triangles": 52,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.2325109839439392,
+                -1.0999997854232788,
+                0.35500001907348633
+              ],
+              "bounds_max": [
+                0.3525109887123108,
+                0.0,
+                1.2049999237060547
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.292510986328125,
+                -0.5499998927116394,
+                0.7799999713897705
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 4,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P05_BackRight",
+              "vertices": 32,
+              "triangles": 52,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.2325109839439392,
+                0.0,
+                0.354999840259552
+              ],
+              "bounds_max": [
+                0.3525109887123108,
+                1.100000023841858,
+                1.2049996852874756
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.292510986328125,
+                0.550000011920929,
+                0.7799997329711914
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 5,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 6,
+          "maximum_dynamic_candidates": 6,
+          "fbx": "Exports/Bench_Slatted/Fractured.fbx",
+          "glb": "Exports/Bench_Slatted/Fractured.glb",
+          "fbx_sha256": "d2771c310f67373a36fd968760682850ef315ac3752c5b90cbda666709a253eb",
+          "glb_sha256": "223bc4d7d0681e8ad65031c1907695bb8be15eb3c6052343af23d03dcf131c47"
+        },
+        {
+          "state": "Broken",
+          "parts": [
+            {
+              "name": "P00_SupportFrame",
+              "vertices": 8,
+              "triangles": 12,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.2874755859375,
+                -0.859987735748291,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.2125244140625,
+                -0.7399876713752747,
+                0.5800000429153442
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.0374755859375,
+                -0.7999876737594604,
+                0.2900000512599945
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P01_SupportFrame",
+              "vertices": 8,
+              "triangles": 12,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.2874755859375,
+                0.7399877309799194,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.2125244140625,
+                0.8599877953529358,
+                0.5799998641014099
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.0374755859375,
+                0.79998779296875,
+                0.2899998724460602
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P02_SeatLeft",
+              "vertices": 48,
+              "triangles": 80,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.5527923107147217,
+                -1.4749997854232788,
+                0.0
+              ],
+              "bounds_max": [
+                0.03552079200744629,
+                -0.375,
+                0.4732704162597656
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                -0.2586357593536377,
+                -0.9249998927116394,
+                0.2366352081298828
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P03_SeatRight",
+              "vertices": 48,
+              "triangles": 80,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.13606899976730347,
+                -0.125,
+                0.0
+              ],
+              "bounds_max": [
+                0.407674640417099,
+                0.9750000238418579,
+                0.5309089422225952
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.13580283522605896,
+                0.42500001192092896,
+                0.26545450091362
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P04_BackLeft",
+              "vertices": 32,
+              "triangles": 52,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.25435739755630493,
+                -0.9749997854232788,
+                -2.9802322387695312e-08
+              ],
+              "bounds_max": [
+                0.47701776027679443,
+                0.125,
+                0.6021132469177246
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.11133013665676117,
+                -0.4249998927116394,
+                0.3010565936565399
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 4,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P05_BackRight",
+              "vertices": 32,
+              "triangles": 52,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.26599085330963135,
+                0.375,
+                0.0
+              ],
+              "bounds_max": [
+                0.5201305747032166,
+                1.475000023841858,
+                0.5116024017333984
+              ],
+              "materials": [
+                "M_Waterfront_Tree_bark",
+                "M_Waterfront_Black_bronze_steel",
+                "Break_WoodInterior"
+              ],
+              "hasUV": false,
+              "pivot_blender": [
+                0.1270698457956314,
+                0.925000011920929,
+                0.2558012008666992
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 5,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 6,
+          "maximum_dynamic_candidates": 6,
+          "fbx": "Exports/Bench_Slatted/Broken.fbx",
+          "glb": "Exports/Bench_Slatted/Broken.glb",
+          "fbx_sha256": "76f5c7245dab4001cc03d6d7bd6ec2a857ecd39940df9e9a4b40c52a95d565b0",
+          "glb_sha256": "6ad474e0d792c04864906dc09b15ee4d16f419da1a983dc73cc521e7e9e0cdbb"
+        }
+      ],
+      "max_live_physics_bodies": 6,
+      "notes": [
+        "Offline authored state variants only; no runtime code or physical simulation.",
+        "Intact/Damaged/Broken share the root pivot and metre scale.",
+        "Per-piece centre pivots are baked into transforms; uniform root scaling is supported.",
+        "Collider suggestions are authoring metadata, not installed Rigidbody components.",
+        "Fractured is the unposed aligned assembly for future inactive-to-dynamic activation.",
+        "Broken is an optional static rubble pose, not the initial physical activation pose.",
+        "Source meshes with open artist sheets received opaque 8 mm inward shells."
+      ],
+      "materials": [
+        {
+          "name": "M_Waterfront_Tree_bark",
+          "baseColor": [
+            0.15999996662139893,
+            0.09499996155500412,
+            0.04999998211860657,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.800000011920929,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        },
+        {
+          "name": "M_Waterfront_Black_bronze_steel",
+          "baseColor": [
+            0.044999971985816956,
+            0.04999998211860657,
+            0.054999977350234985,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.800000011920929,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        },
+        {
+          "name": "Break_WoodInterior",
+          "baseColor": [
+            0.41999998688697815,
+            0.25,
+            0.10999999940395355,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.9200000166893005,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        }
+      ],
+      "preview": "Preview/Bench_Slatted_Catalog.png"
+    },
+    {
+      "name": "Tree_Conifer",
+      "kind": "tree",
+      "source": "Assets/ThirdParty/Kenney/Survival/Models/FBX format/tree.fbx",
+      "source_sha256": "28d8960b47cd8bdc06193da92c30e071aceb905088639a06a2e5390450827baf",
+      "source_scale": 7,
+      "source_blend": "Source/Tree_Conifer.blend",
+      "license": "CC0-1.0",
+      "measurements": {
+        "bounds_min": [
+          -1.9689390659332275,
+          -1.8418278694152832,
+          -5.2848527332116646e-08
+        ],
+        "bounds_max": [
+          1.9010670185089111,
+          1.8418283462524414,
+          9.876802444458008
+        ],
+        "dimensions": [
+          3.8700060844421387,
+          3.6836562156677246,
+          9.876802444458008
+        ]
+      },
+      "states": [
+        {
+          "state": "Intact",
+          "parts": [
+            {
+              "name": "Tree_Conifer_Intact_tree",
+              "vertices": 242,
+              "triangles": 444,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.9689487218856812,
+                -1.8418368101119995,
+                -1.0013580322265625e-05
+              ],
+              "bounds_max": [
+                1.9010766744613647,
+                1.8418372869491577,
+                9.876811981201172
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.0339360237121582,
+                2.384185791015625e-07,
+                4.938400745391846
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Tree_Conifer/Intact.fbx",
+          "glb": "Exports/Tree_Conifer/Intact.glb",
+          "fbx_sha256": "83ecfaac48c97a88eb41f7e1bc7210c5694994807a252f1297a5a71b49cf698d",
+          "glb_sha256": "4f6dabbcb85d84291deea527e569c8ceb91a8c9f49673501abf23d01f0bfb19f"
+        },
+        {
+          "state": "Damaged",
+          "parts": [
+            {
+              "name": "Damaged_P00_StaticStump",
+              "vertices": 32,
+              "triangles": 60,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7000131011009216,
+                -0.7000131011009216,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7000131011009216,
+                0.7000131011009216,
+                1.8765925168991089
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.0,
+                0.9382912516593933
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_P01_UpperTrunk",
+              "vertices": 24,
+              "triangles": 44,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.3697859048843384,
+                -0.437510222196579,
+                1.7979921102523804
+              ],
+              "bounds_max": [
+                0.696580171585083,
+                0.4375106990337372,
+                3.2313623428344727
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.16339713335037231,
+                2.384185791015625e-07,
+                2.5146772861480713
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_P02_LowerCrown",
+              "vertices": 68,
+              "triangles": 120,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.4602911472320557,
+                -1.5013504028320312,
+                -0.09452009201049805
+              ],
+              "bounds_max": [
+                1.9311628341674805,
+                1.5013508796691895,
+                5.401736259460449
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.23543590307235718,
+                2.384185791015625e-07,
+                2.6536080837249756
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            },
+            {
+              "name": "Damaged_P03_UpperCrown",
+              "vertices": 150,
+              "triangles": 280,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.7252509593963623,
+                -1.8418368101119995,
+                2.174118757247925
+              ],
+              "bounds_max": [
+                2.191354990005493,
+                1.8418372869491577,
+                9.757080078125
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.2330520749092102,
+                2.384185791015625e-07,
+                5.965599536895752
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Tree_Conifer/Damaged.fbx",
+          "glb": "Exports/Tree_Conifer/Damaged.glb",
+          "fbx_sha256": "25dbfb29f693c8259ef4717395d795ae0caf194ec91472e122d4c53bad216117",
+          "glb_sha256": "37e8a374f590d15bf1bace234aa18c85b8267705420cb9657bcf31c6cf397b51"
+        },
+        {
+          "state": "Fractured",
+          "parts": [
+            {
+              "name": "Fractured_P00_StaticStump",
+              "vertices": 32,
+              "triangles": 60,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7000131011009216,
+                -0.7000131011009216,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7000131011009216,
+                0.7000131011009216,
+                1.8765925168991089
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.0,
+                0.9382912516593933
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P01_UpperTrunk",
+              "vertices": 24,
+              "triangles": 44,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.4375104606151581,
+                -0.437510222196579,
+                1.8765925168991089
+              ],
+              "bounds_max": [
+                0.4375104606151581,
+                0.4375106990337372,
+                3.168632984161377
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                2.384185791015625e-07,
+                2.5226128101348877
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P02_LowerCrown",
+              "vertices": 68,
+              "triangles": 120,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.7675464153289795,
+                -1.5013504028320312,
+                0.007999897003173828
+              ],
+              "bounds_max": [
+                1.699674367904663,
+                1.5013508796691895,
+                5.256124496459961
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.03393608331680298,
+                2.384185791015625e-07,
+                2.6320621967315674
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            },
+            {
+              "name": "Fractured_P03_UpperCrown",
+              "vertices": 150,
+              "triangles": 280,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.9689487218856812,
+                -1.8418368101119995,
+                2.511281728744507
+              ],
+              "bounds_max": [
+                1.9010766744613647,
+                1.8418372869491577,
+                9.876811981201172
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.0339360237121582,
+                2.384185791015625e-07,
+                6.194046974182129
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 1,
+          "fbx": "Exports/Tree_Conifer/Fractured.fbx",
+          "glb": "Exports/Tree_Conifer/Fractured.glb",
+          "fbx_sha256": "d293239ebc86d2bb957e365ea562f9c40cbe9448c986fecd5f05ba1ebd51c14a",
+          "glb_sha256": "aebfc9781eaea5b41cb3bfcf7b9269403da4d9c6ce157ac16a33f4bcf7657172"
+        },
+        {
+          "state": "Broken",
+          "parts": [
+            {
+              "name": "P00_StaticStump",
+              "vertices": 32,
+              "triangles": 60,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7000131011009216,
+                -0.7000131011009216,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7000131011009216,
+                0.7000131011009216,
+                1.8765925168991089
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.0,
+                0.9382912516593933
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P01_UpperTrunk",
+              "vertices": 24,
+              "triangles": 44,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.07860040664672852,
+                -1.9855127334594727,
+                5.960464477539063e-08
+              ],
+              "bounds_max": [
+                1.3547695875167847,
+                -1.1104917526245117,
+                1.0663658380508423
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6380846500396729,
+                -1.5480022430419922,
+                0.5331829190254211
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P02_LowerCrown",
+              "vertices": 68,
+              "triangles": 120,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.9711124897003174,
+                -1.5013504028320312,
+                0.014999985694885254
+              ],
+              "bounds_max": [
+                3.5110316276550293,
+                1.5013508796691895,
+                3.406453847885132
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.7699596285820007,
+                2.384185791015625e-07,
+                1.7107269763946533
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            },
+            {
+              "name": "P03_UpperCrown",
+              "vertices": 150,
+              "triangles": 280,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.2834148406982422,
+                -0.2938343286514282,
+                0.03000009059906006
+              ],
+              "bounds_max": [
+                7.866375923156738,
+                3.3898396492004395,
+                3.9466052055358887
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                4.074895858764648,
+                1.5480027198791504,
+                1.9883025884628296
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 1,
+          "fbx": "Exports/Tree_Conifer/Broken.fbx",
+          "glb": "Exports/Tree_Conifer/Broken.glb",
+          "fbx_sha256": "35bcbb00b3af7b1ae5d4171c9ce0457dceca11bdb037a6aca22c1ac26462b74e",
+          "glb_sha256": "afec429c517bcb75dc33f4982af0a02b95f5e8ad9f08a4b61d8e309438672447"
+        }
+      ],
+      "max_live_physics_bodies": 1,
+      "notes": [
+        "Offline authored state variants only; no runtime code or physical simulation.",
+        "Intact/Damaged/Broken share the root pivot and metre scale.",
+        "Per-piece centre pivots are baked into transforms; uniform root scaling is supported.",
+        "Collider suggestions are authoring metadata, not installed Rigidbody components.",
+        "Fractured is the unposed aligned assembly for future inactive-to-dynamic activation.",
+        "Broken is an optional static rubble pose, not the initial physical activation pose.",
+        "Source meshes with open artist sheets received opaque 8 mm inward shells."
+      ],
+      "materials": [
+        {
+          "name": "Kenney_Survival_Colormap",
+          "baseColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.05000000074505806,
+          "roughness": 0.8199999928474426,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": true
+        },
+        {
+          "name": "Break_WoodInterior",
+          "baseColor": [
+            0.41999998688697815,
+            0.25,
+            0.10999999940395355,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.9200000166893005,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        }
+      ],
+      "preview": "Preview/Tree_Conifer_Catalog.png"
+    },
+    {
+      "name": "Tree_Autumn",
+      "kind": "tree",
+      "source": "Assets/ThirdParty/Kenney/Survival/Models/FBX format/tree-autumn.fbx",
+      "source_sha256": "0320189d3814674538c1e1f9183ae0332b7041efe842abd4fe58b853a1790060",
+      "source_scale": 7,
+      "source_blend": "Source/Tree_Autumn.blend",
+      "license": "CC0-1.0",
+      "measurements": {
+        "bounds_min": [
+          -1.9689390659332275,
+          -1.8418278694152832,
+          -5.2848527332116646e-08
+        ],
+        "bounds_max": [
+          1.9010670185089111,
+          1.8418283462524414,
+          9.876802444458008
+        ],
+        "dimensions": [
+          3.8700060844421387,
+          3.6836562156677246,
+          9.876802444458008
+        ]
+      },
+      "states": [
+        {
+          "state": "Intact",
+          "parts": [
+            {
+              "name": "Tree_Autumn_Intact_tree-autumn",
+              "vertices": 210,
+              "triangles": 384,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.9689579010009766,
+                -1.8418442010879517,
+                -1.0013580322265625e-05
+              ],
+              "bounds_max": [
+                1.9010858535766602,
+                1.8418446779251099,
+                9.876811981201172
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.0339360237121582,
+                2.384185791015625e-07,
+                4.938400745391846
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Tree_Autumn/Intact.fbx",
+          "glb": "Exports/Tree_Autumn/Intact.glb",
+          "fbx_sha256": "20d67fb2c32a9afddd3b6a200709753454818499152bf552bae56e5cee9b5266",
+          "glb_sha256": "069dda0de9dff55ba4ab715dda63caa9059f9202137a9eb14af0337bcd7374fe"
+        },
+        {
+          "state": "Damaged",
+          "parts": [
+            {
+              "name": "Damaged_P00_StaticStump",
+              "vertices": 32,
+              "triangles": 60,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7000131011009216,
+                -0.7000131011009216,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7000131011009216,
+                0.7000131011009216,
+                1.8765925168991089
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.0,
+                0.9382912516593933
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_P01_UpperTrunk",
+              "vertices": 24,
+              "triangles": 44,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.3697859048843384,
+                -0.437510222196579,
+                1.7979921102523804
+              ],
+              "bounds_max": [
+                0.696580171585083,
+                0.4375106990337372,
+                3.2313623428344727
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.16339713335037231,
+                2.384185791015625e-07,
+                2.5146772861480713
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_P02_LowerCrown",
+              "vertices": 78,
+              "triangles": 140,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.7252631187438965,
+                -1.8418442010879517,
+                -0.09452009201049805
+              ],
+              "bounds_max": [
+                2.060210943222046,
+                1.8418446779251099,
+                5.411007881164551
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.16747409105300903,
+                2.384185791015625e-07,
+                2.6582438945770264
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            },
+            {
+              "name": "Damaged_P03_UpperCrown",
+              "vertices": 108,
+              "triangles": 200,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9040945172309875,
+                -1.573182463645935,
+                4.363897800445557
+              ],
+              "bounds_max": [
+                2.191354990005493,
+                1.5731831789016724,
+                9.757080078125
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6436302065849304,
+                3.5762786865234375e-07,
+                7.060488700866699
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Tree_Autumn/Damaged.fbx",
+          "glb": "Exports/Tree_Autumn/Damaged.glb",
+          "fbx_sha256": "f2b6a27eed8a54ff60d94245bdbe55657540d65814b75717168d6e9134fc5408",
+          "glb_sha256": "29ba2df2eec741a317e4262d674ae792a8c25f9d4aa90036b5f25dd30febc778"
+        },
+        {
+          "state": "Fractured",
+          "parts": [
+            {
+              "name": "Fractured_P00_StaticStump",
+              "vertices": 32,
+              "triangles": 60,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7000131011009216,
+                -0.7000131011009216,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7000131011009216,
+                0.7000131011009216,
+                1.8765925168991089
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.0,
+                0.9382912516593933
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P01_UpperTrunk",
+              "vertices": 24,
+              "triangles": 44,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.4375104606151581,
+                -0.437510222196579,
+                1.8765925168991089
+              ],
+              "bounds_max": [
+                0.4375104606151581,
+                0.4375106990337372,
+                3.168632984161377
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                2.384185791015625e-07,
+                2.5226128101348877
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P02_LowerCrown",
+              "vertices": 78,
+              "triangles": 140,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.9689579010009766,
+                -1.8418442010879517,
+                0.007999897003173828
+              ],
+              "bounds_max": [
+                1.9010858535766602,
+                1.8418446779251099,
+                5.264134407043457
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.0339360237121582,
+                2.384185791015625e-07,
+                2.6360671520233154
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            },
+            {
+              "name": "Fractured_P03_UpperCrown",
+              "vertices": 108,
+              "triangles": 200,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.5313663482666016,
+                -1.573182463645935,
+                4.72902250289917
+              ],
+              "bounds_max": [
+                1.463493824005127,
+                1.5731831789016724,
+                9.876811981201172
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.03393620252609253,
+                3.5762786865234375e-07,
+                7.30291748046875
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 1,
+          "fbx": "Exports/Tree_Autumn/Fractured.fbx",
+          "glb": "Exports/Tree_Autumn/Fractured.glb",
+          "fbx_sha256": "043fcc2a9999265822f300b18c56b4e531a5642e2da2f7f4c1e8d0e3d69b52a2",
+          "glb_sha256": "105acd3c4b85dd52e0910751e2e86f46dac849e83085f1fee746deb165aff6c2"
+        },
+        {
+          "state": "Broken",
+          "parts": [
+            {
+              "name": "P00_StaticStump",
+              "vertices": 32,
+              "triangles": 60,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7000131011009216,
+                -0.7000131011009216,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7000131011009216,
+                0.7000131011009216,
+                1.8765925168991089
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.0,
+                0.9382912516593933
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": true,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P01_UpperTrunk",
+              "vertices": 24,
+              "triangles": 44,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.07860040664672852,
+                -1.9855127334594727,
+                5.960464477539063e-08
+              ],
+              "bounds_max": [
+                1.3547695875167847,
+                -1.1104917526245117,
+                1.0663658380508423
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap",
+                "Break_WoodInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6380846500396729,
+                -1.5480022430419922,
+                0.5331829190254211
+              ],
+              "collider_suggestion": "capsule",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P02_LowerCrown",
+              "vertices": 78,
+              "triangles": 140,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.9711124897003174,
+                -1.8418442010879517,
+                0.014999985694885254
+              ],
+              "bounds_max": [
+                3.520303726196289,
+                1.8418446779251099,
+                3.800474166870117
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.7745956778526306,
+                2.384185791015625e-07,
+                1.9077370166778564
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            },
+            {
+              "name": "P03_UpperCrown",
+              "vertices": 108,
+              "triangles": 200,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                2.473193645477295,
+                -0.02517998218536377,
+                0.03000009059906006
+              ],
+              "bounds_max": [
+                7.866375923156738,
+                3.121185779571533,
+                3.1254489421844482
+              ],
+              "materials": [
+                "Kenney_Survival_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                5.169785022735596,
+                1.5480029582977295,
+                1.5777244567871094
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": 1
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 1,
+          "fbx": "Exports/Tree_Autumn/Broken.fbx",
+          "glb": "Exports/Tree_Autumn/Broken.glb",
+          "fbx_sha256": "d2a41f21344fec6c62dc46de6a03ee8ee18166b1f6490d2b6cdcb6df21720fe0",
+          "glb_sha256": "87fd9605a1b6d4f287c31eee166d9d3384d97f247910ff1bc527d65d131d2c07"
+        }
+      ],
+      "max_live_physics_bodies": 1,
+      "notes": [
+        "Offline authored state variants only; no runtime code or physical simulation.",
+        "Intact/Damaged/Broken share the root pivot and metre scale.",
+        "Per-piece centre pivots are baked into transforms; uniform root scaling is supported.",
+        "Collider suggestions are authoring metadata, not installed Rigidbody components.",
+        "Fractured is the unposed aligned assembly for future inactive-to-dynamic activation.",
+        "Broken is an optional static rubble pose, not the initial physical activation pose.",
+        "Source meshes with open artist sheets received opaque 8 mm inward shells."
+      ],
+      "materials": [
+        {
+          "name": "Kenney_Survival_Colormap",
+          "baseColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.05000000074505806,
+          "roughness": 0.8199999928474426,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": true
+        },
+        {
+          "name": "Break_WoodInterior",
+          "baseColor": [
+            0.41999998688697815,
+            0.25,
+            0.10999999940395355,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.9200000166893005,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        }
+      ],
+      "preview": "Preview/Tree_Autumn_Catalog.png"
+    },
+    {
+      "name": "Car_Sedan",
+      "kind": "car",
+      "source": "Assets/ThirdParty/Kenney/Cars/Models/FBX format/sedan.fbx",
+      "source_sha256": "0affa82e6b09440844b2d69dfccfa1ec962e5915b08c2740efe9abe3964ac579",
+      "source_scale": 1.5,
+      "source_blend": "Source/Car_Sedan.blend",
+      "license": "CC0-1.0",
+      "measurements": {
+        "bounds_min": [
+          -1.125,
+          -1.8749998807907104,
+          -8.940696716308594e-08
+        ],
+        "bounds_max": [
+          1.125,
+          1.9499999284744263,
+          1.9499999284744263
+        ],
+        "dimensions": [
+          2.25,
+          3.8249998092651367,
+          1.9500000476837158
+        ]
+      },
+      "states": [
+        {
+          "state": "Intact",
+          "parts": [
+            {
+              "name": "Car_Sedan_Intact_wheel-front-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9000001549720764,
+                -1.4399999380111694,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                -0.3750000298023224,
+                -0.5399999618530273,
+                0.9000000953674316
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375001072883606,
+                -0.9899999499320984,
+                0.4500001072883606
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Car_Sedan_Intact_body",
+              "vertices": 358,
+              "triangles": 704,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.125,
+                -1.8749998807907104,
+                0.22499984502792358
+              ],
+              "bounds_max": [
+                1.125,
+                1.9499999284744263,
+                1.9499999284744263
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.03750002384185791,
+                1.0874998569488525
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Car_Sedan_Intact_wheel-back-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.3750000298023224,
+                0.5399999618530273,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.9000000357627869,
+                1.4399999380111694,
+                0.8999999761581421
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375000476837158,
+                0.9899999499320984,
+                0.44999992847442627
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Car_Sedan_Intact_wheel-back-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9000001549720764,
+                0.5399999618530273,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                -0.3750000298023224,
+                1.4399999380111694,
+                0.8999999761581421
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375001072883606,
+                0.9899999499320984,
+                0.44999992847442627
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Car_Sedan_Intact_wheel-front-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.3750000298023224,
+                -1.4399999380111694,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.9000000357627869,
+                -0.5399999618530273,
+                0.9000000953674316
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375000476837158,
+                -0.9899999499320984,
+                0.4500001072883606
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 4,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 5,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Car_Sedan/Intact.fbx",
+          "glb": "Exports/Car_Sedan/Intact.glb",
+          "fbx_sha256": "c3c94b76c08c5ec1089e4433c98db66780635a9897809c86817764fe041aa7de",
+          "glb_sha256": "b84bd478283368a55210734b4f4ec327d573e529407f39fc13791020aed0be9a"
+        },
+        {
+          "state": "Damaged",
+          "parts": [
+            {
+              "name": "Damaged_wheel-front-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9000001549720764,
+                -1.4399999380111694,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                -0.3750000298023224,
+                -0.5399999618530273,
+                0.9000000953674316
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375001072883606,
+                -0.9899999499320984,
+                0.4500001072883606
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_body",
+              "vertices": 358,
+              "triangles": 704,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.125,
+                -1.8749998807907104,
+                -0.1328824758529663
+              ],
+              "bounds_max": [
+                1.125,
+                1.9499999284744263,
+                1.9499999284744263
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.03750002384185791,
+                0.90855872631073
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_wheel-back-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.3750000298023224,
+                0.5399999618530273,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.9000000357627869,
+                1.4399999380111694,
+                0.8999999761581421
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375000476837158,
+                0.9899999499320984,
+                0.44999992847442627
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_wheel-back-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9000001549720764,
+                0.5399999618530273,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                -0.3750000298023224,
+                1.4399999380111694,
+                0.8999999761581421
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375001072883606,
+                0.9899999499320984,
+                0.44999992847442627
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Damaged_wheel-front-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.3750000298023224,
+                -1.4399999380111694,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.9000000357627869,
+                -0.5399999618530273,
+                0.9000000953674316
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375000476837158,
+                -0.9899999499320984,
+                0.4500001072883606
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 4,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 5,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Car_Sedan/Damaged.fbx",
+          "glb": "Exports/Car_Sedan/Damaged.glb",
+          "fbx_sha256": "1626055efdca788df0d212a35795917fe09e812a58c59cb2880a79a956bdfeac",
+          "glb_sha256": "5b236f039006c7baaf2729e0dd01bbed317aed0c253df3e1832322971ad10de5"
+        },
+        {
+          "state": "Fractured",
+          "parts": [
+            {
+              "name": "Fractured_P00_FrontBody",
+              "vertices": 448,
+              "triangles": 876,
+              "nonManifoldEdges": 4,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 4,
+              "bounds_min": [
+                -0.9750099778175354,
+                -0.0007992386817932129,
+                0.2249898910522461
+              ],
+              "bounds_max": [
+                0.9750099778175354,
+                1.9500099420547485,
+                1.9500099420547485
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.9746053218841553,
+                1.0874998569488525
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P01_RearBody",
+              "vertices": 470,
+              "triangles": 928,
+              "nonManifoldEdges": 4,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 4,
+              "bounds_min": [
+                -1.1250100135803223,
+                -1.8750098943710327,
+                0.2249901294708252
+              ],
+              "bounds_max": [
+                1.1250100135803223,
+                0.0014853477478027344,
+                1.9500099420547485
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                -0.936762273311615,
+                1.0875000953674316
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P02_wheel-back-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.3750000298023224,
+                0.5399999618530273,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.9000000357627869,
+                1.4399999380111694,
+                0.8999999761581421
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375000476837158,
+                0.9899999499320984,
+                0.44999992847442627
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P03_wheel-back-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9000001549720764,
+                0.5399999618530273,
+                -8.940696716308594e-08
+              ],
+              "bounds_max": [
+                -0.3750000298023224,
+                1.4399999380111694,
+                0.8999999761581421
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375001072883606,
+                0.9899999499320984,
+                0.44999992847442627
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P04_wheel-front-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.3750000298023224,
+                -1.4399999380111694,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                0.9000000357627869,
+                -0.5399999618530273,
+                0.9000000953674316
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375000476837158,
+                -0.9899999499320984,
+                0.4500001072883606
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 4,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P05_wheel-front-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.9000001549720764,
+                -1.4399999380111694,
+                8.940696716308594e-08
+              ],
+              "bounds_max": [
+                -0.3750000298023224,
+                -0.5399999618530273,
+                0.9000000953674316
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375001072883606,
+                -0.9899999499320984,
+                0.4500001072883606
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 5,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 6,
+          "maximum_dynamic_candidates": 6,
+          "fbx": "Exports/Car_Sedan/Fractured.fbx",
+          "glb": "Exports/Car_Sedan/Fractured.glb",
+          "fbx_sha256": "74785d2d0d723815ac82cedbb3103eb08f5477f05e309f8fa680de3db3a5f215",
+          "glb_sha256": "7e336c30193e9f661fd409f4b2e4d90c63722152ef7efdf8054bc56daa321c71"
+        },
+        {
+          "state": "Broken",
+          "parts": [
+            {
+              "name": "P00_FrontBody",
+              "vertices": 448,
+              "triangles": 876,
+              "nonManifoldEdges": 4,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 4,
+              "bounds_min": [
+                -0.9750099778175354,
+                -0.027846097946166992,
+                0.029988646507263184
+              ],
+              "bounds_max": [
+                0.9750099778175354,
+                1.9333088397979736,
+                2.009610891342163
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                0.9527313113212585,
+                1.0197997093200684
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P01_RearBody",
+              "vertices": 470,
+              "triangles": 928,
+              "nonManifoldEdges": 4,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 4,
+              "bounds_min": [
+                -1.1250100135803223,
+                -1.8667863607406616,
+                0.019989192485809326
+              ],
+              "bounds_max": [
+                1.1250100135803223,
+                0.01744234561920166,
+                1.9018634557724
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.0,
+                -0.92467200756073,
+                0.9609262943267822
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P02_wheel-back-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.17371636629104614,
+                0.5399999618530273,
+                5.960464477539063e-08
+              ],
+              "bounds_max": [
+                1.1012840270996094,
+                1.4399999380111694,
+                0.7051078081130981
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375001668930054,
+                0.9899999499320984,
+                0.35255393385887146
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P03_wheel-back-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.071920394897461,
+                0.5399999618530273,
+                0.0
+              ],
+              "bounds_max": [
+                -0.20307964086532593,
+                1.4399999380111694,
+                0.9277788400650024
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375000476837158,
+                0.9899999499320984,
+                0.463889479637146
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P04_wheel-front-left",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                0.17371636629104614,
+                -1.4399999380111694,
+                0.0
+              ],
+              "bounds_max": [
+                1.1012839078903198,
+                -0.5399999618530273,
+                0.7051078081130981
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                0.6375001668930054,
+                -0.9899999499320984,
+                0.3525539040565491
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 4,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P05_wheel-front-right",
+              "vertices": 168,
+              "triangles": 332,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -1.071920394897461,
+                -1.4399999380111694,
+                0.0
+              ],
+              "bounds_max": [
+                -0.20307964086532593,
+                -0.5399999618530273,
+                0.927778959274292
+              ],
+              "materials": [
+                "Kenney_Cars_Colormap"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.6375000476837158,
+                -0.9899999499320984,
+                0.463889479637146
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 5,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 6,
+          "maximum_dynamic_candidates": 6,
+          "fbx": "Exports/Car_Sedan/Broken.fbx",
+          "glb": "Exports/Car_Sedan/Broken.glb",
+          "fbx_sha256": "aec670fc3a5f948e2086c168f27b82ff88bb922ff66d3c3596d8806eb6fb5344",
+          "glb_sha256": "40ee3d7ca50a77370ed09ab62a6292ff5fa22f28dcd65a2685c9433fddd56532"
+        }
+      ],
+      "max_live_physics_bodies": 6,
+      "notes": [
+        "Offline authored state variants only; no runtime code or physical simulation.",
+        "Intact/Damaged/Broken share the root pivot and metre scale.",
+        "Per-piece centre pivots are baked into transforms; uniform root scaling is supported.",
+        "Collider suggestions are authoring metadata, not installed Rigidbody components.",
+        "Fractured is the unposed aligned assembly for future inactive-to-dynamic activation.",
+        "Broken is an optional static rubble pose, not the initial physical activation pose.",
+        "Source meshes with open artist sheets received opaque 8 mm inward shells."
+      ],
+      "materials": [
+        {
+          "name": "Kenney_Cars_Colormap",
+          "baseColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.05000000074505806,
+          "roughness": 0.8199999928474426,
+          "alphaMode": "BLEND",
+          "hasPackedAtlas": true
+        },
+        {
+          "name": "Break_MetalInterior",
+          "baseColor": [
+            0.23999999463558197,
+            0.27000001072883606,
+            0.28999999165534973,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.9200000166893005,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        }
+      ],
+      "preview": "Preview/Car_Sedan_Catalog.png"
+    },
+    {
+      "name": "Container_A",
+      "kind": "container",
+      "source": "Assets/ThirdParty/Kenney/Industrial/Models/FBX format/shipping-container-a.fbx",
+      "source_sha256": "b55604a70991f0d0fe6ba02b2c64d842636adfa65be0d32ff5d598834876804e",
+      "source_scale": 3.915,
+      "source_blend": "Source/Container_A.blend",
+      "license": "CC0-1.0",
+      "measurements": {
+        "bounds_min": [
+          -0.7293654084205627,
+          -1.6102396249771118,
+          -1.0744636114168316e-07
+        ],
+        "bounds_max": [
+          0.7293640971183777,
+          1.6102396249771118,
+          1.3627331256866455
+        ],
+        "dimensions": [
+          1.4587295055389404,
+          3.2204792499542236,
+          1.362733244895935
+        ]
+      },
+      "states": [
+        {
+          "state": "Intact",
+          "parts": [
+            {
+              "name": "Container_A_Intact_shipping-container-a",
+              "vertices": 612,
+              "triangles": 1092,
+              "nonManifoldEdges": 6,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 6,
+              "bounds_min": [
+                -0.729375422000885,
+                -1.610249638557434,
+                -1.0132789611816406e-05
+              ],
+              "bounds_max": [
+                0.7293741106987,
+                1.610249638557434,
+                1.3627431392669678
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -6.556510925292969e-07,
+                0.0,
+                0.681366503238678
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Container_A/Intact.fbx",
+          "glb": "Exports/Container_A/Intact.glb",
+          "fbx_sha256": "d389846dec146f80684d45debe870db37c16908f9e6c7ead204faacff42c644d",
+          "glb_sha256": "d37d935ec858ebe10d4cecbc114a2f41a80b37f77184654cf29f1543f7b17237"
+        },
+        {
+          "state": "Damaged",
+          "parts": [
+            {
+              "name": "Damaged_Container",
+              "vertices": 612,
+              "triangles": 1092,
+              "nonManifoldEdges": 2,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 2,
+              "bounds_min": [
+                -0.729375422000885,
+                -1.610249638557434,
+                -0.005831360816955566
+              ],
+              "bounds_max": [
+                0.7155274748802185,
+                1.610249638557434,
+                1.3627434968948364
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -0.006923973560333252,
+                0.0,
+                0.6784560680389404
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": false,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 1,
+          "maximum_dynamic_candidates": 0,
+          "fbx": "Exports/Container_A/Damaged.fbx",
+          "glb": "Exports/Container_A/Damaged.glb",
+          "fbx_sha256": "f9dc1916cf3ad09925a1df0172e9a16169021fe71fe33eae6eb90ef9ab20424f",
+          "glb_sha256": "2be2f310e8ff708ec5b3fe0b2fbbab5343713b3c2a347516d7dc7c4f974e3b64"
+        },
+        {
+          "state": "Fractured",
+          "parts": [
+            {
+              "name": "Fractured_P00_ContainerSection",
+              "vertices": 336,
+              "triangles": 608,
+              "nonManifoldEdges": 1,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 1,
+              "bounds_min": [
+                -0.7293751239776611,
+                -1.610249638557434,
+                -9.953975677490234e-06
+              ],
+              "bounds_max": [
+                0.7293741703033447,
+                -0.7407000064849854,
+                1.3627431392669678
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -5.066394805908203e-07,
+                -1.1754748821258545,
+                0.6813666224479675
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P01_ContainerSection",
+              "vertices": 212,
+              "triangles": 392,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7293752431869507,
+                -0.7407203912734985,
+                -1.0013580322265625e-05
+              ],
+              "bounds_max": [
+                0.7293740510940552,
+                0.09662437438964844,
+                1.3627431392669678
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -5.960464477539062e-07,
+                -0.32204800844192505,
+                0.6813665628433228
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P02_ContainerSection",
+              "vertices": 212,
+              "triangles": 392,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7293753623962402,
+                0.0966043770313263,
+                -1.0073184967041016e-05
+              ],
+              "bounds_max": [
+                0.7293739318847656,
+                0.8373346924781799,
+                1.3627430200576782
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -7.152557373046875e-07,
+                0.4669695198535919,
+                0.681366503238678
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "Fractured_P03_ContainerSection",
+              "vertices": 344,
+              "triangles": 624,
+              "nonManifoldEdges": 5,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 5,
+              "bounds_min": [
+                -0.729375422000885,
+                0.8373144865036011,
+                -1.0132789611816406e-05
+              ],
+              "bounds_max": [
+                0.7293738722801208,
+                1.610249638557434,
+                1.3627429008483887
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -7.748603820800781e-07,
+                1.2237820625305176,
+                0.6813663840293884
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 4,
+          "fbx": "Exports/Container_A/Fractured.fbx",
+          "glb": "Exports/Container_A/Fractured.glb",
+          "fbx_sha256": "0038dbed8343a9039f8fef793c462c8adc364d5f87a1024837387971a04e31f6",
+          "glb_sha256": "fb939be60f642c5c708b865b5993df3acd58893d7de47fb33a795014830606bf"
+        },
+        {
+          "state": "Broken",
+          "parts": [
+            {
+              "name": "P00_ContainerSection",
+              "vertices": 336,
+              "triangles": 608,
+              "nonManifoldEdges": 1,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 1,
+              "bounds_min": [
+                -0.7293751239776611,
+                -1.6366174221038818,
+                -1.0669231414794922e-05
+              ],
+              "bounds_max": [
+                0.7293741703033447,
+                -0.7179681658744812,
+                1.4095107316970825
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -5.066394805908203e-07,
+                -1.177292823791504,
+                0.7047499418258667
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 0,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P01_ContainerSection",
+              "vertices": 212,
+              "triangles": 392,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7293752431869507,
+                -0.7717610597610474,
+                -1.1146068572998047e-05
+              ],
+              "bounds_max": [
+                0.7293740510940552,
+                0.22541996836662292,
+                1.4546308517456055
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -5.960464477539062e-07,
+                -0.2731705605983734,
+                0.7273098826408386
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 1,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P02_ContainerSection",
+              "vertices": 212,
+              "triangles": 392,
+              "nonManifoldEdges": 0,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 0,
+              "bounds_min": [
+                -0.7293753623962402,
+                -0.08940663933753967,
+                -1.1563301086425781e-05
+              ],
+              "bounds_max": [
+                0.7293739318847656,
+                0.8767097592353821,
+                1.470664381980896
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -7.152557373046875e-07,
+                0.3936515748500824,
+                0.7353264093399048
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 2,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            },
+            {
+              "name": "P03_ContainerSection",
+              "vertices": 344,
+              "triangles": 624,
+              "nonManifoldEdges": 5,
+              "boundaryEdges": 0,
+              "multiFaceEdges": 5,
+              "bounds_min": [
+                -0.729375422000885,
+                0.7483667135238647,
+                -1.1980533599853516e-05
+              ],
+              "bounds_max": [
+                0.7293738722801208,
+                1.7158541679382324,
+                1.4676036834716797
+              ],
+              "materials": [
+                "Kenney_Industrial_Colormap",
+                "Break_MetalInterior"
+              ],
+              "hasUV": true,
+              "pivot_blender": [
+                -7.748603820800781e-07,
+                1.2321105003356934,
+                0.7337958216667175
+              ],
+              "collider_suggestion": "box",
+              "physical_candidate": true,
+              "maximum_colliders": 1,
+              "piece_id": 3,
+              "fixed_anchor": false,
+              "visual_follow_piece_id": null
+            }
+          ],
+          "fragment_count": 4,
+          "maximum_dynamic_candidates": 4,
+          "fbx": "Exports/Container_A/Broken.fbx",
+          "glb": "Exports/Container_A/Broken.glb",
+          "fbx_sha256": "681a4c5a71de586fcca79c49d046190c515cd3178884f6246f672a7ca1bb2c3d",
+          "glb_sha256": "708061247201f3174061ffa2fc718d5b86c6717af1392a0e8acead269e5c2017"
+        }
+      ],
+      "max_live_physics_bodies": 4,
+      "notes": [
+        "Offline authored state variants only; no runtime code or physical simulation.",
+        "Intact/Damaged/Broken share the root pivot and metre scale.",
+        "Per-piece centre pivots are baked into transforms; uniform root scaling is supported.",
+        "Collider suggestions are authoring metadata, not installed Rigidbody components.",
+        "Fractured is the unposed aligned assembly for future inactive-to-dynamic activation.",
+        "Broken is an optional static rubble pose, not the initial physical activation pose.",
+        "Source meshes with open artist sheets received opaque 8 mm inward shells."
+      ],
+      "materials": [
+        {
+          "name": "Kenney_Industrial_Colormap",
+          "baseColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.05000000074505806,
+          "roughness": 0.8199999928474426,
+          "alphaMode": "BLEND",
+          "hasPackedAtlas": true
+        },
+        {
+          "name": "Break_MetalInterior",
+          "baseColor": [
+            0.23999999463558197,
+            0.27000001072883606,
+            0.28999999165534973,
+            1
+          ],
+          "metallic": 0,
+          "roughness": 0.9200000166893005,
+          "alphaMode": "OPAQUE",
+          "hasPackedAtlas": false
+        }
+      ],
+      "preview": "Preview/Container_A_Catalog.png"
+    }
+  ]
+}
