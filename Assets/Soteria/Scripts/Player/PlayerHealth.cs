@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-// Guarda la vida del jugador, recibe daño y detiene sus acciones al morir.
+// Guarda la vida del jugador, recibe daño y reinicia la escena al morir.
 // Avisa a la interfaz mediante HealthChanged en lugar de dibujar la barra aqui.
 [DisallowMultipleComponent]
 public class PlayerHealth : MonoBehaviour, IDamageable
@@ -47,7 +48,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     // Los ataques enemigos llaman a esta funcion para intentar quitar vida.
     // Rechaza golpes durante la breve inmunidad entre impactos, estando muerto
-    // o con el juego pausado. Si llega a cero, para las acciones y avisa de la muerte.
+    // o con el juego pausado. Si llega a cero, para las acciones, avisa de la muerte
+    // y recarga la escena para empezar una partida nueva.
     // Devuelve cuanto daño acepto y si ese golpe mato al jugador.
     public DamageResult TakeDamage(DamageInfo damage)
     {
@@ -67,6 +69,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         {
             StopGameplay();
             Died?.Invoke();
+            RestartScene();
         }
         return new DamageResult(applied, IsDead);
     }
@@ -114,6 +117,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             animatorSpeedBeforeDeath = animator.speed;
             animator.speed = 0f;
         }
+    }
+
+    // Al morir, vuelve a cargar la escena actual. Esto devuelve al jugador,
+    // los enemigos y los objetos a su estado inicial y reinicia el spawner.
+    private void RestartScene()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     // Rellena la vida y, si estaba muerto, restaura las acciones y la animacion.
