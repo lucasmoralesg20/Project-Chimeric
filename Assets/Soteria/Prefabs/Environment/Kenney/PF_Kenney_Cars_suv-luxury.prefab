@@ -62,6 +62,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3448296932808470364}
+  - component: {fileID: 8095319587980480221}
+  - component: {fileID: 1774184330954110221}
   m_Layer: 0
   m_Name: PF_Kenney_Cars_suv-luxury
   m_TagString: Untagged
@@ -86,6 +88,39 @@ Transform:
   - {fileID: 4578030727691943751}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8095319587980480221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4245255286060888260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8603d1495ac38364abafc8857a036d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObject
+  maxHealth: 30
+  fracturedPrefab: {fileID: 2151234736847814178, guid: a203985938ca2e742b0cf2b35b281a4c, type: 3}
+  hitFeedback: {fileID: 1774184330954110221}
+--- !u!114 &1774184330954110221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4245255286060888260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d932b51de3a7c2478f74b3113350122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectHitFeedback
+  visualRoot: {fileID: 513653285329374018}
+  duration: 0.18
+  shakeDistance: 0.045
+  shakeAngle: 2
+  flashColor: {r: 1, g: 0.94, b: 0.6, a: 1}
+  flashAmount: 0.7
 --- !u!1 &5325112645547455972
 GameObject:
   m_ObjectHideFlags: 0

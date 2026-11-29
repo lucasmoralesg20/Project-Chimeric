@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 1012653984731866449}
   - component: {fileID: 5829472859903561265}
   - component: {fileID: 4746952093386195847}
-  m_Layer: 0
+  - component: {fileID: 7365841858127108756}
+  m_Layer: 8
   m_Name: Car_Sedan_Native_wheel-front-left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -113,6 +114,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -3723985478647430656, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &7365841858127108756
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 518894478052417312}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &921545377702037653
 GameObject:
   m_ObjectHideFlags: 0
@@ -125,7 +153,8 @@ GameObject:
   - component: {fileID: 2097011289452967550}
   - component: {fileID: 8351243517608660521}
   - component: {fileID: 5632865886975134227}
-  m_Layer: 0
+  - component: {fileID: 3459064077629078779}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -227,6 +256,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -2251507701130341641, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &3459064077629078779
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921545377702037653}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &1087332148268877527
 GameObject:
   m_ObjectHideFlags: 0
@@ -239,7 +295,8 @@ GameObject:
   - component: {fileID: 8296300695748168267}
   - component: {fileID: 183283125682312639}
   - component: {fileID: 9209977355544740664}
-  m_Layer: 0
+  - component: {fileID: 5209119714093833658}
+  m_Layer: 8
   m_Name: Car_Sedan_Native_wheel-back-left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -340,6 +397,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -6421981936569140522, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &5209119714093833658
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087332148268877527}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &1347140314559557556
 GameObject:
   m_ObjectHideFlags: 0
@@ -352,7 +436,8 @@ GameObject:
   - component: {fileID: 4521973466469260555}
   - component: {fileID: 166255085470857311}
   - component: {fileID: 4275421566930716455}
-  m_Layer: 0
+  - component: {fileID: 8349428675368555302}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -454,6 +539,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -9167441455566313872, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &8349428675368555302
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1347140314559557556}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &1941285991472559519
 GameObject:
   m_ObjectHideFlags: 0
@@ -463,7 +575,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4530974321812896113}
-  m_Layer: 0
+  - component: {fileID: 4449558751638012451}
+  m_Layer: 8
   m_Name: PF_Fractured_Car_Sedan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -501,6 +614,43 @@ Transform:
   - {fileID: 6949372237473631817}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4449558751638012451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941285991472559519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131789f047f24404eb2a2738db78c95f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FracturedDebris
+  fragments:
+  - {fileID: 3213042334687023989}
+  - {fileID: 7107518461141200975}
+  - {fileID: 179676394740775419}
+  - {fileID: 6237333831046687940}
+  - {fileID: 7001747059708779045}
+  - {fileID: 3459064077629078779}
+  - {fileID: 1938938790503079172}
+  - {fileID: 2383324333756524263}
+  - {fileID: 8349428675368555302}
+  - {fileID: 1964456130848823008}
+  - {fileID: 7658878896553666315}
+  - {fileID: 2640232047113227628}
+  - {fileID: 5209119714093833658}
+  - {fileID: 6664421281183060758}
+  - {fileID: 7365841858127108756}
+  - {fileID: 6568151925319982065}
+  lifetime: 5
+  fadeDuration: 1.5
+  standardFadeMaterial: {fileID: 2100000, guid: b9d17806ad26dbd40bffb4a0392106a4, type: 2}
+  celFadeShader: {fileID: 4800000, guid: 654fba3bb04e1a54eb96f8e22838759a, type: 3}
+  pushSpeed: 5
+  liftSpeed: 2
+  spreadSpeed: 1
+  spinSpeed: 2
 --- !u!1 &2777132584158448273
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,7 +663,8 @@ GameObject:
   - component: {fileID: 4054517068547220881}
   - component: {fileID: 6866239735362952521}
   - component: {fileID: 895596499069247284}
-  m_Layer: 0
+  - component: {fileID: 1964456130848823008}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -615,6 +766,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4223090289694832786, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &1964456130848823008
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2777132584158448273}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &2798126407588740460
 GameObject:
   m_ObjectHideFlags: 0
@@ -627,7 +805,8 @@ GameObject:
   - component: {fileID: 1766533945809497890}
   - component: {fileID: 5297689749139252469}
   - component: {fileID: 3189372234269186675}
-  m_Layer: 0
+  - component: {fileID: 3213042334687023989}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_00
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -729,6 +908,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4169038556509716841, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &3213042334687023989
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2798126407588740460}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &3424067951855799534
 GameObject:
   m_ObjectHideFlags: 0
@@ -741,7 +947,8 @@ GameObject:
   - component: {fileID: 18125732475061467}
   - component: {fileID: 2047409080483229684}
   - component: {fileID: 861781664938621666}
-  m_Layer: 0
+  - component: {fileID: 6568151925319982065}
+  m_Layer: 8
   m_Name: Car_Sedan_Native_wheel-front-right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -842,6 +1049,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 3061986951578780657, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &6568151925319982065
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3424067951855799534}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &4118554486198604447
 GameObject:
   m_ObjectHideFlags: 0
@@ -854,7 +1088,8 @@ GameObject:
   - component: {fileID: 1961916357335722010}
   - component: {fileID: 180860909159670659}
   - component: {fileID: 3369574249503300311}
-  m_Layer: 0
+  - component: {fileID: 6237333831046687940}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -956,6 +1191,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -3368837095559404770, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &6237333831046687940
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4118554486198604447}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &4937803082988766514
 GameObject:
   m_ObjectHideFlags: 0
@@ -968,7 +1230,8 @@ GameObject:
   - component: {fileID: 1397877204970533090}
   - component: {fileID: 2186314179264690913}
   - component: {fileID: 4012928056244554682}
-  m_Layer: 0
+  - component: {fileID: 7658878896553666315}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1070,6 +1333,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -1606390936416750406, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &7658878896553666315
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4937803082988766514}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5192442660524584808
 GameObject:
   m_ObjectHideFlags: 0
@@ -1082,7 +1372,8 @@ GameObject:
   - component: {fileID: 5791240521535813214}
   - component: {fileID: 1133823141023308618}
   - component: {fileID: 1315448080787288735}
-  m_Layer: 0
+  - component: {fileID: 179676394740775419}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1184,6 +1475,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -5732571591364420879, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &179676394740775419
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5192442660524584808}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5194902782219083444
 GameObject:
   m_ObjectHideFlags: 0
@@ -1196,7 +1514,8 @@ GameObject:
   - component: {fileID: 4999347827908118714}
   - component: {fileID: 8789348706421022066}
   - component: {fileID: 5976080057784618905}
-  m_Layer: 0
+  - component: {fileID: 7107518461141200975}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1298,6 +1617,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -9165886210338293950, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &7107518461141200975
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5194902782219083444}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5419725297754131576
 GameObject:
   m_ObjectHideFlags: 0
@@ -1310,7 +1656,8 @@ GameObject:
   - component: {fileID: 8577176966595372308}
   - component: {fileID: 6822762088416586835}
   - component: {fileID: 4514845953070828156}
-  m_Layer: 0
+  - component: {fileID: 1938938790503079172}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1412,6 +1759,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4861614876225350057, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &1938938790503079172
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5419725297754131576}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5694440144379244092
 GameObject:
   m_ObjectHideFlags: 0
@@ -1424,7 +1798,8 @@ GameObject:
   - component: {fileID: 1199468698396606795}
   - component: {fileID: 8901470081630705656}
   - component: {fileID: 2932377617888170668}
-  m_Layer: 0
+  - component: {fileID: 7001747059708779045}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1526,6 +1901,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 6491916792381703963, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &7001747059708779045
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5694440144379244092}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &7033861990827248982
 GameObject:
   m_ObjectHideFlags: 0
@@ -1538,7 +1940,8 @@ GameObject:
   - component: {fileID: 8309417804438897590}
   - component: {fileID: 8673337856457458637}
   - component: {fileID: 5433483113483917427}
-  m_Layer: 0
+  - component: {fileID: 2640232047113227628}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1640,6 +2043,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -8414629360390653015, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &2640232047113227628
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7033861990827248982}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &7046444582243324520
 GameObject:
   m_ObjectHideFlags: 0
@@ -1652,7 +2082,8 @@ GameObject:
   - component: {fileID: 8041899663448054571}
   - component: {fileID: 1360207629054523896}
   - component: {fileID: 9059751001781670358}
-  m_Layer: 0
+  - component: {fileID: 6664421281183060758}
+  m_Layer: 8
   m_Name: Car_Sedan_Native_wheel-back-right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1753,6 +2184,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -7381304977155797390, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &6664421281183060758
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7046444582243324520}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &7269147460223593442
 GameObject:
   m_ObjectHideFlags: 0
@@ -1765,7 +2223,8 @@ GameObject:
   - component: {fileID: 8810342186015341400}
   - component: {fileID: 5931580665671324780}
   - component: {fileID: 1949059797996356685}
-  m_Layer: 0
+  - component: {fileID: 2383324333756524263}
+  m_Layer: 8
   m_Name: Car_Sedan_Cell_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1867,3 +2326,30 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -6492648910246541451, guid: 7bea0b7426854b54f85907ac63a85eb2, type: 3}
+--- !u!54 &2383324333756524263
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269147460223593442}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3

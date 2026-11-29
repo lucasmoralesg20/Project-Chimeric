@@ -1,5 +1,7 @@
 using UnityEngine;
 
+// Traduce el estado fisico del jugador a parametros del Animator.
+// Elige y ajusta las animaciones; PlayerMovement sigue siendo quien mueve al personaje.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerAnimation : MonoBehaviour
@@ -23,6 +25,7 @@ public class PlayerAnimation : MonoBehaviour
 
     private static readonly int SpeedId = Animator.StringToHash("Speed");
     private static readonly int SprintingId = Animator.StringToHash("Sprinting");
+    private static readonly int LocomotionRateId = Animator.StringToHash("LocomotionRate");
     private static readonly int JumpId = Animator.StringToHash("Jump");
     private static readonly int JumpingId = Animator.StringToHash("Jumping");
     private static readonly int FallingId = Animator.StringToHash("Falling");
@@ -30,6 +33,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int JumpStartTimeId = Animator.StringToHash("JumpStartTime");
     private static readonly int JumpFallTimeId = Animator.StringToHash("JumpFallTime");
     private PlayerMovement movement;
+    private PlayerAttack playerAttack;
     private int observedJumpSequence;
     private bool jumpAnimationActive;
     private bool fallAnimationActive;
@@ -38,9 +42,12 @@ public class PlayerAnimation : MonoBehaviour
     private float unsupportedTime;
     private float lastSupportedHeight;
 
+    // Unity lo llama una vez para buscar movimiento, ataque, Rigidbody y Animator.
+    // Guarda la altura inicial y deshabilita el script si no hay un controller valido.
     private void Awake()
     {
         movement = GetComponent<PlayerMovement>();
+        playerAttack = GetComponentInChildren<PlayerAttack>(true);
         if (body == null)
         {
             body = GetComponent<Rigidbody>();
@@ -59,12 +66,16 @@ public class PlayerAnimation : MonoBehaviour
         }
     }
 
+    // Cada frame actualiza por separado las animaciones de caminar/correr y de salto.
     private void Update()
     {
         UpdateMovementAnimation();
         UpdateJumpAnimation();
     }
 
+    // Update la llama para coordinar preparacion, subida, caida y aterrizaje.
+    // Sigue el salto real de PlayerMovement y envia al Animator el punto de cada clip
+    // que debe mostrar. Tambien filtra pequeños desniveles al caminar.
     private void UpdateJumpAnimation()
     {
         if (movement == null)
@@ -72,7 +83,7 @@ public class PlayerAnimation : MonoBehaviour
             return;
         }
 
-        if (movement.IsGrounded || movement.IsPreparingJump)
+        if (movement.IsGrounded)
         {
             unsupportedTime = 0f;
             lastSupportedHeight = body.position.y;
@@ -82,10 +93,13 @@ public class PlayerAnimation : MonoBehaviour
             unsupportedTime += Time.deltaTime;
         }
 
+        // Una caida sin pulsar salto debe superar tanto el tiempo sin apoyo como
+        // la distancia minima: un pequeño escalon no deberia activar la pose de caida.
         bool confirmedDrop = !movement.IsGrounded &&
             unsupportedTime >= fallAnimationDelay &&
             lastSupportedHeight - body.position.y >= minimumFallDistance;
 
+        // Un numero de salto nuevo indica que PlayerMovement acepto otra peticion.
         if (observedJumpSequence != movement.JumpSequence)
         {
             observedJumpSequence = movement.JumpSequence;
@@ -95,6 +109,16 @@ public class PlayerAnimation : MonoBehaviour
             jumpFallTime = 0f;
             animator.ResetTrigger(JumpId);
             animator.SetTrigger(JumpId);
+        }
+
+        if (jumpAnimationActive && !fallAnimationActive &&
+            !movement.IsPreparingJump && !movement.HasLaunchedJump)
+        {
+            // Si se cancelo la preparacion, se cancela su animacion de salto.
+            // Una caida real aun puede activar Falling mediante los filtros.
+            jumpAnimationActive = false;
+            jumpStartTime = 0f;
+            animator.ResetTrigger(JumpId);
         }
 
         if (movement.IsPreparingJump)
@@ -109,8 +133,8 @@ public class PlayerAnimation : MonoBehaviour
         if (!fallAnimationActive && !movement.IsPreparingJump &&
             movement.VerticalVelocity <= 0f && (jumpAnimationActive || confirmedDrop))
         {
-            // Intentional jumps switch at the apex. Walking off a ledge must first
-            // exceed both filters so brief ground-check gaps do not raise the arms.
+            // Un salto solicitado pasa a caida al dejar de subir. Una caida al
+            // caminar necesita superar los filtros de tiempo y distancia.
             jumpFallTime = 0f;
             jumpAnimationActive = true;
             fallAnimationActive = true;
@@ -119,13 +143,15 @@ public class PlayerAnimation : MonoBehaviour
 
         if (fallAnimationActive)
         {
+            // En el aire mantiene una pose previa al apoyo; al tocar suelo
+            // permite completar la animacion de aterrizaje.
             float limit = movement.IsGrounded ? 1f : landingHoldNormalizedTime;
             jumpFallTime = Mathf.MoveTowards(jumpFallTime, limit, Time.deltaTime / fallClipDuration);
             if (movement.IsGrounded &&
                 (jumpFallTime >= 1f || movement.MovementVelocity.sqrMagnitude > 0.01f))
             {
-                // Moving on landing blends straight into locomotion instead of sliding
-                // across the ground during the stationary recovery pose.
+                // Si ya se esta moviendo al aterrizar, vuelve directamente
+                // a caminar/correr para evitar deslizarse con la pose de reposo.
                 jumpAnimationActive = false;
                 fallAnimationActive = false;
             }
@@ -138,16 +164,20 @@ public class PlayerAnimation : MonoBehaviour
         animator.SetBool(GroundedId, movement.IsGrounded);
     }
 
+    // Update la llama para enviar velocidad y sprint al Animator. Al detenerse,
+    // marca velocidad cero de inmediato; al avanzar, suaviza los cambios.
+    // Ajusta tambien el ritmo de las piernas durante un ataque en movimiento.
     private void UpdateMovementAnimation()
     {
-        // A lunge belongs to Attack; it must not request Walk by itself.
+        // El avance del propio golpe no debe activar por si solo la animacion de caminar.
         Vector3 velocity = movement != null ? movement.MovementVelocity : body.linearVelocity;
         float horizontalSpeed = new Vector2(velocity.x, velocity.z).magnitude;
         animator.SetBool(SprintingId, movement != null && movement.SprintRequested);
+        animator.SetFloat(LocomotionRateId, playerAttack != null ? playerAttack.LocomotionAnimationRate : 1f);
 
         if (horizontalSpeed <= 0.1f)
         {
-            // Stopping must release locomotion immediately, including from Sprint.
+            // Detenerse debe abandonar caminar o correr sin retraso.
             animator.SetFloat(SpeedId, 0f);
         }
         else

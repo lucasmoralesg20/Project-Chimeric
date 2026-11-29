@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 5109296417952073946}
   - component: {fileID: 5217528573438874039}
   - component: {fileID: 8154243678843081931}
-  m_Layer: 0
+  - component: {fileID: 5082375530045848607}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -114,6 +115,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -8842362374934465195, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &5082375530045848607
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2667446536710585941}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &2965060342908031270
 GameObject:
   m_ObjectHideFlags: 0
@@ -126,7 +154,8 @@ GameObject:
   - component: {fileID: 1539983880103629826}
   - component: {fileID: 1781994838528542875}
   - component: {fileID: 6005838282161086453}
-  m_Layer: 0
+  - component: {fileID: 3441157371728968243}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_00
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -228,6 +257,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -1903306197684313564, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &3441157371728968243
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2965060342908031270}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &4145274401588117813
 GameObject:
   m_ObjectHideFlags: 0
@@ -240,7 +296,8 @@ GameObject:
   - component: {fileID: 4778712618159174424}
   - component: {fileID: 859338623426937668}
   - component: {fileID: 438169107437127314}
-  m_Layer: 0
+  - component: {fileID: 8016922402988386368}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -342,6 +399,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4585334564137143124, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &8016922402988386368
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4145274401588117813}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &4361917587213871321
 GameObject:
   m_ObjectHideFlags: 0
@@ -354,7 +438,8 @@ GameObject:
   - component: {fileID: 6269010962502747608}
   - component: {fileID: 6029527414333501527}
   - component: {fileID: 1839407932754401897}
-  m_Layer: 0
+  - component: {fileID: 8868120953079999868}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -456,6 +541,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 8652271017107324647, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &8868120953079999868
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4361917587213871321}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5376527046860962257
 GameObject:
   m_ObjectHideFlags: 0
@@ -468,7 +580,8 @@ GameObject:
   - component: {fileID: 8683291390076547763}
   - component: {fileID: 4016141840581508475}
   - component: {fileID: 5691969601327414967}
-  m_Layer: 0
+  - component: {fileID: 6301426828460575791}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -570,6 +683,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -3577270714038493553, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &6301426828460575791
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5376527046860962257}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5452370992071865482
 GameObject:
   m_ObjectHideFlags: 0
@@ -579,7 +719,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 694500451821196353}
-  m_Layer: 0
+  - component: {fileID: 337916076800316790}
+  m_Layer: 8
   m_Name: PF_Fractured_Lamp_Boulevard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -609,6 +750,35 @@ Transform:
   - {fileID: 8132113513465043251}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &337916076800316790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5452370992071865482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131789f047f24404eb2a2738db78c95f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FracturedDebris
+  fragments:
+  - {fileID: 3441157371728968243}
+  - {fileID: 5082375530045848607}
+  - {fileID: 6301426828460575791}
+  - {fileID: 8016922402988386368}
+  - {fileID: 8868120953079999868}
+  - {fileID: 6956816170040249163}
+  - {fileID: 5961828422964453307}
+  - {fileID: 3365190134394008343}
+  lifetime: 5
+  fadeDuration: 1.5
+  standardFadeMaterial: {fileID: 2100000, guid: b9d17806ad26dbd40bffb4a0392106a4, type: 2}
+  celFadeShader: {fileID: 4800000, guid: 654fba3bb04e1a54eb96f8e22838759a, type: 3}
+  pushSpeed: 5
+  liftSpeed: 2
+  spreadSpeed: 1
+  spinSpeed: 2
 --- !u!1 &6247227161354342344
 GameObject:
   m_ObjectHideFlags: 0
@@ -621,7 +791,8 @@ GameObject:
   - component: {fileID: 7139276436523499890}
   - component: {fileID: 9216306982187238300}
   - component: {fileID: 4298420014529519469}
-  m_Layer: 0
+  - component: {fileID: 6956816170040249163}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -723,6 +894,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -6982720525753239610, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &6956816170040249163
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6247227161354342344}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &7343902645662323273
 GameObject:
   m_ObjectHideFlags: 0
@@ -735,7 +933,8 @@ GameObject:
   - component: {fileID: 5087308801181860262}
   - component: {fileID: 7875476855067461525}
   - component: {fileID: 3965748089994013014}
-  m_Layer: 0
+  - component: {fileID: 5961828422964453307}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -838,6 +1037,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 4633669906822907274, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &5961828422964453307
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7343902645662323273}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &7762431347925935906
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,7 +1076,8 @@ GameObject:
   - component: {fileID: 4409631727579105858}
   - component: {fileID: 4667813180361136945}
   - component: {fileID: 1230621282587108595}
-  m_Layer: 0
+  - component: {fileID: 3365190134394008343}
+  m_Layer: 8
   m_Name: Lamp_Boulevard_Cell_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -952,3 +1179,30 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -7174838404530604155, guid: 359a34e944e9c13448ec9793bfed76a3, type: 3}
+--- !u!54 &3365190134394008343
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7762431347925935906}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3

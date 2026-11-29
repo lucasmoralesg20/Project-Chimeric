@@ -42,6 +42,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7480839184011476280}
+  - component: {fileID: 8404399226537308359}
+  - component: {fileID: 3643229961621315566}
   m_Layer: 0
   m_Name: PF_Kenney_Survival_tree-autumn
   m_TagString: Untagged
@@ -66,6 +68,39 @@ Transform:
   - {fileID: 3376584543483566598}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8404399226537308359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5224294311341594541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8603d1495ac38364abafc8857a036d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObject
+  maxHealth: 20
+  fracturedPrefab: {fileID: 6551053896299690796, guid: c69544c4f28a1dc41a832af7e991f4a4, type: 3}
+  hitFeedback: {fileID: 3643229961621315566}
+--- !u!114 &3643229961621315566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5224294311341594541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d932b51de3a7c2478f74b3113350122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectHitFeedback
+  visualRoot: {fileID: 400026160466203296}
+  duration: 0.18
+  shakeDistance: 0.045
+  shakeAngle: 2
+  flashColor: {r: 1, g: 0.94, b: 0.6, a: 1}
+  flashAmount: 0.7
 --- !u!1 &5806977466215650107
 GameObject:
   m_ObjectHideFlags: 0

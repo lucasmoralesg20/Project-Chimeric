@@ -117,6 +117,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7009875098512264067}
+  - component: {fileID: 3289260345494716746}
+  - component: {fileID: 6514864153892277109}
   m_Layer: 0
   m_Name: PF_Kenney_Survival_tree
   m_TagString: Untagged
@@ -141,6 +143,39 @@ Transform:
   - {fileID: 1849956332626767362}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3289260345494716746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8935071154029750600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8603d1495ac38364abafc8857a036d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObject
+  maxHealth: 20
+  fracturedPrefab: {fileID: 465477444439328371, guid: 7725504dbf650ce42bc2acb60e8a0db9, type: 3}
+  hitFeedback: {fileID: 6514864153892277109}
+--- !u!114 &6514864153892277109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8935071154029750600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d932b51de3a7c2478f74b3113350122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectHitFeedback
+  visualRoot: {fileID: 1971331503003005373}
+  duration: 0.18
+  shakeDistance: 0.045
+  shakeAngle: 2
+  flashColor: {r: 1, g: 0.94, b: 0.6, a: 1}
+  flashAmount: 0.7
 --- !u!1 &9095656038758930036
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,16 +1,44 @@
 using UnityEngine;
 
+// Muestra la stamina del jugador cambiando el ancho del relleno de su barra.
+// Escucha a PlayerStamina: la cantidad real de energia se controla en ese otro script.
+[DisallowMultipleComponent]
 public class StaminaUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField] private PlayerStamina stamina;
+    [SerializeField] private RectTransform fill;
+
+    // Al habilitarse durante Play, se suscribe a StaminaChanged para recibir cambios
+    // y dibuja enseguida la reserva actual, sin esperar a que se gaste o regenere.
+    private void OnEnable()
     {
-        
+        if (!Application.isPlaying || stamina == null || fill == null)
+        {
+            return;
+        }
+        stamina.StaminaChanged += Refresh;
+        Refresh(stamina.CurrentStamina, stamina.MaxStamina);
     }
 
-    // Update is called once per frame
-    void Update()
+    // PlayerStamina la llama mediante su evento cada vez que cambia la reserva.
+    // Convierte actual/maxima a un valor de 0 a 1 y lo usa como ancho del relleno.
+    // Por ejemplo, 50 de 100 ocupa la mitad de la barra.
+    private void Refresh(float current, float maximum)
     {
-        
+        if (fill != null)
+        {
+            float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
+            fill.anchorMax = new Vector2(ratio, 1f);
+        }
+    }
+
+    // Al deshabilitarse, deja de escuchar el evento para no recibir avisos oculto
+    // ni acumular suscripciones duplicadas al volver a mostrar la barra.
+    private void OnDisable()
+    {
+        if (stamina != null)
+        {
+            stamina.StaminaChanged -= Refresh;
+        }
     }
 }

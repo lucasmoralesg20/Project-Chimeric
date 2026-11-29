@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 4969313360465806651}
   - component: {fileID: 5221668327467489741}
   - component: {fileID: 5871838763471467063}
-  m_Layer: 0
+  - component: {fileID: 2865879075624869450}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -114,6 +115,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -5792671698027151261, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &2865879075624869450
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353487755525461500}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &581738859045749567
 GameObject:
   m_ObjectHideFlags: 0
@@ -126,7 +154,8 @@ GameObject:
   - component: {fileID: 3349046601713464744}
   - component: {fileID: 7088144556917021182}
   - component: {fileID: 3554738389591512}
-  m_Layer: 0
+  - component: {fileID: 8911518026254904428}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -228,6 +257,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4965934131225903540, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &8911518026254904428
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 581738859045749567}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &1520292054784275813
 GameObject:
   m_ObjectHideFlags: 0
@@ -240,7 +296,8 @@ GameObject:
   - component: {fileID: 5629985539718284920}
   - component: {fileID: 2859136615441644250}
   - component: {fileID: 3748226008948691468}
-  m_Layer: 0
+  - component: {fileID: 6193232776611302682}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -342,6 +399,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -2550578404222294395, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &6193232776611302682
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520292054784275813}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &2929586694253949341
 GameObject:
   m_ObjectHideFlags: 0
@@ -354,7 +438,8 @@ GameObject:
   - component: {fileID: 1724971791566185614}
   - component: {fileID: 1767891788293757332}
   - component: {fileID: 8058320198489691558}
-  m_Layer: 0
+  - component: {fileID: 5638408691227597655}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -456,6 +541,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 890901206605310165, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &5638408691227597655
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2929586694253949341}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &3384052065687326549
 GameObject:
   m_ObjectHideFlags: 0
@@ -468,7 +580,8 @@ GameObject:
   - component: {fileID: 3647007831942559149}
   - component: {fileID: 2452554023186597443}
   - component: {fileID: 325407778149643270}
-  m_Layer: 0
+  - component: {fileID: 1741942229087550326}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -570,6 +683,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -531298121987729282, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &1741942229087550326
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3384052065687326549}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &3517769992808364908
 GameObject:
   m_ObjectHideFlags: 0
@@ -582,7 +722,8 @@ GameObject:
   - component: {fileID: 7670353958587990512}
   - component: {fileID: 7663757882129482723}
   - component: {fileID: 9147841555712773826}
-  m_Layer: 0
+  - component: {fileID: 9040923220204367985}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_00
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -684,6 +825,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -6871642795766495392, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &9040923220204367985
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517769992808364908}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &4403444810916107528
 GameObject:
   m_ObjectHideFlags: 0
@@ -693,7 +861,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 409605017746286824}
-  m_Layer: 0
+  - component: {fileID: 6551053896299690796}
+  m_Layer: 8
   m_Name: PF_Fractured_Tree_Autumn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -727,6 +896,39 @@ Transform:
   - {fileID: 3818246626188282355}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6551053896299690796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4403444810916107528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131789f047f24404eb2a2738db78c95f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FracturedDebris
+  fragments:
+  - {fileID: 9040923220204367985}
+  - {fileID: 2241124079159894637}
+  - {fileID: 1741942229087550326}
+  - {fileID: 2865879075624869450}
+  - {fileID: 3706987805488863383}
+  - {fileID: 5638408691227597655}
+  - {fileID: 9131858643763201197}
+  - {fileID: 8911518026254904428}
+  - {fileID: 6193232776611302682}
+  - {fileID: 3935404636351290777}
+  - {fileID: 5104439544508450981}
+  - {fileID: 9173376688487510811}
+  lifetime: 5
+  fadeDuration: 1.5
+  standardFadeMaterial: {fileID: 2100000, guid: b9d17806ad26dbd40bffb4a0392106a4, type: 2}
+  celFadeShader: {fileID: 4800000, guid: 654fba3bb04e1a54eb96f8e22838759a, type: 3}
+  pushSpeed: 5
+  liftSpeed: 2
+  spreadSpeed: 1
+  spinSpeed: 2
 --- !u!1 &4734774231386313241
 GameObject:
   m_ObjectHideFlags: 0
@@ -739,7 +941,8 @@ GameObject:
   - component: {fileID: 5998022621690733871}
   - component: {fileID: 8777470157214074120}
   - component: {fileID: 7087650624332807817}
-  m_Layer: 0
+  - component: {fileID: 5104439544508450981}
+  m_Layer: 8
   m_Name: Tree_Autumn_Original_OriginalIsland_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -840,6 +1043,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 1613070488692183353, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &5104439544508450981
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4734774231386313241}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5053287182052003927
 GameObject:
   m_ObjectHideFlags: 0
@@ -852,7 +1082,8 @@ GameObject:
   - component: {fileID: 8489809322991375964}
   - component: {fileID: 5572465229033781072}
   - component: {fileID: 8685216782685351518}
-  m_Layer: 0
+  - component: {fileID: 2241124079159894637}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -954,6 +1185,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -5689277789517162372, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &2241124079159894637
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5053287182052003927}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5417637418407296478
 GameObject:
   m_ObjectHideFlags: 0
@@ -966,7 +1224,8 @@ GameObject:
   - component: {fileID: 2735443256855158603}
   - component: {fileID: 5587462935840030404}
   - component: {fileID: 3097606974629119922}
-  m_Layer: 0
+  - component: {fileID: 3706987805488863383}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1068,6 +1327,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -3259042568970430620, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &3706987805488863383
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5417637418407296478}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &5440962264226235975
 GameObject:
   m_ObjectHideFlags: 0
@@ -1080,7 +1366,8 @@ GameObject:
   - component: {fileID: 4489860100977600201}
   - component: {fileID: 8597181590084907798}
   - component: {fileID: 9078732766229072961}
-  m_Layer: 0
+  - component: {fileID: 9131858643763201197}
+  m_Layer: 8
   m_Name: Tree_Autumn_Cell_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1182,6 +1469,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 6264880333413715824, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &9131858643763201197
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5440962264226235975}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &6670632011033848039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1194,7 +1508,8 @@ GameObject:
   - component: {fileID: 5787710232793238455}
   - component: {fileID: 1562903065775233434}
   - component: {fileID: 426239630609869014}
-  m_Layer: 0
+  - component: {fileID: 9173376688487510811}
+  m_Layer: 8
   m_Name: Tree_Autumn_Original_OriginalIsland_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1295,6 +1610,33 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 433791078334081448, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &9173376688487510811
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6670632011033848039}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3
 --- !u!1 &8299876688834695562
 GameObject:
   m_ObjectHideFlags: 0
@@ -1307,7 +1649,8 @@ GameObject:
   - component: {fileID: 3684850713069873692}
   - component: {fileID: 6675898703840462819}
   - component: {fileID: 337348499153884463}
-  m_Layer: 0
+  - component: {fileID: 3935404636351290777}
+  m_Layer: 8
   m_Name: Tree_Autumn_Original_OriginalIsland_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1408,3 +1751,30 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 1994764062598285022, guid: 3a5ba08350c577e409ba7274d5c11c36, type: 3}
+--- !u!54 &3935404636351290777
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8299876688834695562}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 3

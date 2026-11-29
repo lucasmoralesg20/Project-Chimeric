@@ -115,6 +115,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2671463675269146533}
+  - component: {fileID: 1940420285618461916}
+  - component: {fileID: 581336191242090945}
   m_Layer: 0
   m_Name: PF_Kenney_Cars_firetruck
   m_TagString: Untagged
@@ -139,6 +141,39 @@ Transform:
   - {fileID: 5909644730711993957}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1940420285618461916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2844906002569352327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8603d1495ac38364abafc8857a036d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObject
+  maxHealth: 40
+  fracturedPrefab: {fileID: 673019562226053124, guid: a31b4528970c1854297f9bc204a5506f, type: 3}
+  hitFeedback: {fileID: 581336191242090945}
+--- !u!114 &581336191242090945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2844906002569352327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d932b51de3a7c2478f74b3113350122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectHitFeedback
+  visualRoot: {fileID: 5065277655970846021}
+  duration: 0.18
+  shakeDistance: 0.045
+  shakeAngle: 2
+  flashColor: {r: 1, g: 0.94, b: 0.6, a: 1}
+  flashAmount: 0.7
 --- !u!1 &4640814200676260274
 GameObject:
   m_ObjectHideFlags: 0

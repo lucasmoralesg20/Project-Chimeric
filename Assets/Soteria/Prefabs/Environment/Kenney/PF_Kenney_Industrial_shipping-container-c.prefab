@@ -41,6 +41,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3770379018205782820}
+  - component: {fileID: 8551738550770837379}
+  - component: {fileID: 2989363586261957904}
   m_Layer: 0
   m_Name: PF_Kenney_Industrial_shipping-container-c
   m_TagString: Untagged
@@ -65,6 +67,39 @@ Transform:
   - {fileID: 2732991983359171446}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8551738550770837379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2857629574209315636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8603d1495ac38364abafc8857a036d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObject
+  maxHealth: 40
+  fracturedPrefab: {fileID: 9136518751502976117, guid: e47fc1c7b304914499bceaec28bd6c04, type: 3}
+  hitFeedback: {fileID: 2989363586261957904}
+--- !u!114 &2989363586261957904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2857629574209315636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d932b51de3a7c2478f74b3113350122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectHitFeedback
+  visualRoot: {fileID: 1465988060851680174}
+  duration: 0.18
+  shakeDistance: 0.045
+  shakeAngle: 2
+  flashColor: {r: 1, g: 0.94, b: 0.6, a: 1}
+  flashAmount: 0.7
 --- !u!1 &8446212576567908783
 GameObject:
   m_ObjectHideFlags: 0

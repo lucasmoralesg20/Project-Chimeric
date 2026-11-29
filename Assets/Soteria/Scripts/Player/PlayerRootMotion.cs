@@ -1,5 +1,7 @@
 using UnityEngine;
 
+// Lleva el desplazamiento de la animacion al movimiento fisico del jugador.
+// Root motion significa que el propio clip propone un avance, como el de un golpe.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Animator))]
 public class PlayerRootMotion : MonoBehaviour
@@ -10,6 +12,9 @@ public class PlayerRootMotion : MonoBehaviour
     private Animator animator;
     private Quaternion motionRootBasis;
 
+    // Unity lo llama una vez para buscar Animator y PlayerMovement, comprobar
+    // la raiz del rig y exigir animacion en pasos de fisica (Update Mode Fixed).
+    // Guarda la diferencia de orientacion entre el modelo y el Animator.
     private void Awake()
     {
         animator = GetComponent<Animator>();
@@ -29,10 +34,14 @@ public class PlayerRootMotion : MonoBehaviour
             return;
         }
 
-        // The Blender rig has a rotated bind axis relative to the Animator.
+        // El rig de Blender tiene un eje girado respecto al Animator; se guarda
+        // esa diferencia para convertir correctamente el avance del clip.
         motionRootBasis = Quaternion.Inverse(animator.transform.rotation) * motionRoot.rotation;
     }
 
+    // Unity la llama al evaluar el movimiento de la animacion. Convierte el avance
+    // del clip a la orientacion correcta y lo entrega a PlayerMovement, que decide
+    // si debe sumarlo al Rigidbody. No mueve directamente al hijo visual.
     private void OnAnimatorMove()
     {
         if (!isActiveAndEnabled || movement == null)
@@ -40,8 +49,8 @@ public class PlayerRootMotion : MonoBehaviour
             return;
         }
 
-        // Keep the Animator child at its origin. The player's Rigidbody owns travel.
-        // Height and facing remain owned by gravity/jump and PlayerMovement.
+        // El Rigidbody controla el desplazamiento real. La altura sigue dependiendo
+        // del salto/gravedad, y la orientacion la decide PlayerMovement.
         Vector3 localDelta = animator.transform.InverseTransformDirection(animator.deltaPosition);
         Vector3 worldDelta = animator.transform.TransformDirection(motionRootBasis * localDelta);
         movement.ApplyAnimationRootMotion(worldDelta);

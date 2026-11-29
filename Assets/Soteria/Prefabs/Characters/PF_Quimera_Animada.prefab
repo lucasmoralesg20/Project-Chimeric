@@ -253,8 +253,16 @@ MonoBehaviour:
   playerInput: {fileID: 0}
   leftHandCollider: {fileID: 3385781232074018530}
   rightHandCollider: {fileID: 6816164839740920241}
+  damage: 10
+  damageLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  staminaCost: 10
   movementSpeedMultiplier: 0.15
   rotationSpeedMultiplier: 0.2
+  movingAttackSpeedMultiplier: 0.8
+  movingAttackRotationMultiplier: 0.6
+  upperBodyBlendDuration: 0.08
 --- !u!114 &8960552998160216525
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Gestiona el ataque del jugador: inicio, animacion, manos que pueden golpear y daño.
+// AttackHitbox comunica los contactos y los eventos del clip abren o cierran las manos.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Animator))]
 public class PlayerAttack : MonoBehaviour
@@ -10,32 +14,71 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private Collider leftHandCollider;
     [SerializeField] private Collider rightHandCollider;
 
+    [Header("Dano por golpe")]
+    [SerializeField, Min(0f)] private float damage = 10f;
+    [SerializeField] private LayerMask damageLayers = 1;
+
+    [Header("Stamina")]
+    [SerializeField, Min(0f)] private float staminaCost = 10f;
+
     [Header("Control durante el ataque")]
     [Tooltip("Fraccion de la velocidad base de movimiento. No modifica el root motion.")]
     [SerializeField, Range(0f, 1f)] private float movementSpeedMultiplier = 0.15f;
     [Tooltip("Fraccion de la velocidad normal de giro mientras dura el ataque.")]
     [SerializeField, Range(0f, 1f)] private float rotationSpeedMultiplier = 0.2f;
 
+    [Header("Ataque en movimiento")]
+    [SerializeField, Range(0f, 1f)] private float movingAttackSpeedMultiplier = 0.8f;
+    [SerializeField, Range(0f, 1f)] private float movingAttackRotationMultiplier = 0.6f;
+    [SerializeField, Min(0.01f)] private float upperBodyBlendDuration = 0.08f;
+
     private static readonly int AttackTriggerId = Animator.StringToHash("Attack");
     private static readonly int AttackStateId = Animator.StringToHash("Base Layer.Attack");
     private static readonly int AttackTagId = Animator.StringToHash("Attack");
+    private static readonly int JumpTagId = Animator.StringToHash("Jump");
+    private static readonly int MovingAttackId = Animator.StringToHash("MovingAttack");
+    private static readonly int LocomotionRateId = Animator.StringToHash("LocomotionRate");
+    private static readonly int AttackPlaybackRateId = Animator.StringToHash("AttackPlaybackRate");
+    private static readonly int UpperAttackStateId = Animator.StringToHash("Upper Body Attack.Attack");
+    private const string UpperBodyLayerName = "Upper Body Attack";
     private const float AttackStartTimeout = 1f;
 
     private Animator animator;
     private InputAction attackAction;
     private PlayerMovement movement;
+    private PlayerStamina stamina;
     private bool isAttacking;
     private bool attackStateEntered;
+    private bool movingAttack;
+    private int upperBodyLayer = -1;
     private float attackStartDeadline;
+    private Transform damageSource;
+    private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
 
     public bool IsAttacking => isAttacking;
-    public float MovementSpeedMultiplier => movementSpeedMultiplier;
-    public float RotationSpeedMultiplier => rotationSpeedMultiplier;
+    public bool IsMovingAttack => isAttacking && movingAttack;
+    // Identifica cada tramo en el que las manos pueden hacer daño.
+    // PlayerFeedback lo usa para no repetir sonido y sacudida por cada objeto tocado.
+    public int HitWindowSequence { get; private set; }
+    public float MovementSpeedMultiplier => IsMovingAttack
+        ? movingAttackSpeedMultiplier : movementSpeedMultiplier;
+    public float RotationSpeedMultiplier => IsMovingAttack
+        ? movingAttackRotationMultiplier : rotationSpeedMultiplier;
+    public float LocomotionAnimationRate => IsMovingAttack ? movingAttackSpeedMultiplier : 1f;
 
+    // Avisa solo si el objetivo acepto daño en vida o escudo. El bool indica mano derecha.
+    public event Action<DamageInfo, DamageResult, bool> HitConfirmed;
+
+    // Unity lo llama al cargar el componente. Busca Animator, movimiento, stamina
+    // y control de ataque. Si faltan estados de animacion o colliders, muestra el
+    // error y se deshabilita para evitar un ataque configurado a medias.
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        upperBodyLayer = animator.GetLayerIndex(UpperBodyLayerName);
         movement = GetComponentInParent<PlayerMovement>();
+        stamina = GetComponentInParent<PlayerStamina>();
+        damageSource = movement != null ? movement.transform : transform.root;
 
         if (playerInput == null)
         {
@@ -55,24 +98,40 @@ public class PlayerAttack : MonoBehaviour
         DisableHandColliders();
     }
 
+    // Al habilitarse, deja el ataque en reposo: manos sin daño, registro vacio
+    // y capa de ataque del torso sin peso, es decir, sin influir en la pose.
     private void OnEnable()
     {
         DisableHandColliders();
         isAttacking = false;
         attackStateEntered = false;
+        movingAttack = false;
+        hitTargets.Clear();
+        if (animator != null && upperBodyLayer >= 0)
+        {
+            animator.SetBool(MovingAttackId, false);
+            animator.SetLayerWeight(upperBodyLayer, 0f);
+        }
     }
 
+    // Cada frame comprueba si termino el ataque, ajusta la mezcla del torso
+    // y llama a TryAttack si el jugador acaba de pulsar el boton de ataque.
     private void Update()
     {
         UpdateAttackState();
+        UpdateUpperBodyWeight();
 
-        // PlayerInput owns the action map, just as it does for PlayerMovement.
+        // PlayerInput gestiona las acciones, igual que en PlayerMovement.
         if (attackAction.WasPressedThisFrame())
         {
             TryAttack();
         }
     }
 
+    // Intenta empezar un ataque. Rechaza pausa, salto y ataques ya en curso;
+    // despues cobra stamina y pide al Animator que reproduzca el golpe.
+    // Con stamina positiva puede gastar lo que quede aunque no cubra todo el coste.
+    // Devuelve true si acepto el ataque y false si no pudo iniciarlo.
     public bool TryAttack()
     {
         if (!isActiveAndEnabled || isAttacking || Time.timeScale <= 0f ||
@@ -83,19 +142,40 @@ public class PlayerAttack : MonoBehaviour
             return false;
         }
 
+        if (stamina != null && !stamina.TrySpendUpTo(staminaCost))
+        {
+            return false;
+        }
+
         DisableHandColliders();
+        hitTargets.Clear();
         isAttacking = true;
+        // Decide al empezar si el golpe sera en movimiento. Soltar el control
+        // a mitad del puñetazo no debe cambiar de clip bruscamente.
+        movingAttack = movement != null && movement.HasMovementInput;
         attackStateEntered = false;
         attackStartDeadline = Time.time + AttackStartTimeout;
+        animator.SetBool(MovingAttackId, movingAttack);
         animator.ResetTrigger(AttackTriggerId);
         animator.SetTrigger(AttackTriggerId);
         return true;
     }
 
+    // Update la llama para seguir el ataque dentro del Animator. Lo termina cuando
+    // sale de su estado, se desactiva la animacion o pasa el plazo sin llegar a entrar.
+    // Tambien cancela el golpe en movimiento si comienza una animacion de salto/caida.
     private void UpdateAttackState()
     {
         if (!isAttacking)
         {
+            return;
+        }
+
+        // La capa base confirma el salto o la caida. En ese caso, el torso deja
+        // de atacar para que pueda verse la animacion de cuerpo completo.
+        if (movingAttack && IsLayerStateTagged(0, JumpTagId))
+        {
+            FinishAttack();
             return;
         }
 
@@ -110,38 +190,81 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
+    // Devuelve true si la capa base o la del torso esta en un estado etiquetado
+    // como Attack, o esta entrando en el. Sirve para reconocer ambos tipos de golpe.
     private bool IsAttackStateActive()
     {
-        if (animator.GetCurrentAnimatorStateInfo(0).tagHash == AttackTagId)
+        return IsLayerStateTagged(0, AttackTagId) || IsLayerStateTagged(upperBodyLayer, AttackTagId);
+    }
+
+    // Comprueba la etiqueta del estado actual de una capa y del siguiente
+    // si hay una transicion. Una capa inexistente devuelve false.
+    private bool IsLayerStateTagged(int layer, int tag)
+    {
+        if (layer < 0)
+        {
+            return false;
+        }
+
+        if (animator.GetCurrentAnimatorStateInfo(layer).tagHash == tag)
         {
             return true;
         }
 
-        return animator.IsInTransition(0) &&
-               animator.GetNextAnimatorStateInfo(0).tagHash == AttackTagId;
+        return animator.IsInTransition(layer) && animator.GetNextAnimatorStateInfo(layer).tagHash == tag;
     }
 
+    // Update la llama para hacer aparecer o desaparecer suavemente el ataque
+    // del torso. Su peso va de 0 (no influye) a 1 (influye por completo),
+    // permitiendo que las piernas sigan con su animacion de movimiento.
+    private void UpdateUpperBodyWeight()
+    {
+        if (upperBodyLayer < 0 || !animator.isActiveAndEnabled)
+        {
+            return;
+        }
+
+        bool exiting = animator.IsInTransition(upperBodyLayer) &&
+            animator.GetNextAnimatorStateInfo(upperBodyLayer).tagHash != AttackTagId;
+        bool showAttack = IsMovingAttack && !exiting && IsLayerStateTagged(upperBodyLayer, AttackTagId);
+        float weight = Mathf.MoveTowards(animator.GetLayerWeight(upperBodyLayer), showAttack ? 1f : 0f,
+            Time.deltaTime / Mathf.Max(0.01f, upperBodyBlendDuration));
+        animator.SetLayerWeight(upperBodyLayer, weight);
+    }
+
+    // Cierra los colliders de daño y borra el estado de ataque y su capa del torso.
+    // Se usa tanto al terminar normalmente como al cancelar o deshabilitar el ataque.
     private void FinishAttack()
     {
         DisableHandColliders();
         isAttacking = false;
         attackStateEntered = false;
+        movingAttack = false;
 
         if (animator != null && animator.runtimeAnimatorController != null)
         {
             animator.ResetTrigger(AttackTriggerId);
+            if (upperBodyLayer >= 0)
+            {
+                animator.SetBool(MovingAttackId, false);
+                animator.SetLayerWeight(upperBodyLayer, 0f);
+            }
         }
     }
 
-    // These public, parameterless methods appear in the Animation Event menu.
+    // Un evento del clip llama a esta funcion en el momento en que golpea la mano
+    // izquierda. Activa su collider y prepara un nuevo registro de objetivos si toca.
     public void EnableLeftHandCollider()
     {
         if (isActiveAndEnabled && isAttacking && leftHandCollider != null)
         {
+            BeginHitWindowIfNeeded();
             leftHandCollider.enabled = true;
         }
     }
 
+    // Un evento del clip cierra el tramo de daño de la mano izquierda.
+    // A partir de aqui, tocar un objetivo con esa mano ya no debe dañarlo.
     public void DisableLeftHandCollider()
     {
         if (leftHandCollider != null)
@@ -150,14 +273,18 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
+    // Un evento del clip activa el daño de la mano derecha durante su golpe.
+    // Si ambas manos se abren juntas, comparten el mismo registro de objetivos.
     public void EnableRightHandCollider()
     {
         if (isActiveAndEnabled && isAttacking && rightHandCollider != null)
         {
+            BeginHitWindowIfNeeded();
             rightHandCollider.enabled = true;
         }
     }
 
+    // Un evento del clip desactiva el daño de la mano derecha al terminar su golpe.
     public void DisableRightHandCollider()
     {
         if (rightHandCollider != null)
@@ -166,26 +293,109 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
+    // Abre a la vez el daño de ambas manos. Puede elegirse desde un evento
+    // de animacion para un golpe que utilice las dos manos juntas.
     public void EnableHandColliders()
     {
         EnableLeftHandCollider();
         EnableRightHandCollider();
     }
 
+    // Cierra el daño de las dos manos. Lo usan la preparacion, el final del ataque
+    // y los eventos de animacion que necesiten cerrar ambas a la vez.
     public void DisableHandColliders()
     {
         DisableLeftHandCollider();
         DisableRightHandCollider();
     }
 
+    // Empieza un nuevo tramo de golpe solo si las dos manos estaban cerradas.
+    // Vaciar hitTargets permite golpear otra vez al mismo objeto con el siguiente
+    // puñetazo; mientras una mano siga abierta, no se reinicia el registro.
+    private void BeginHitWindowIfNeeded()
+    {
+        // Golpes separados pueden dañar una vez cada uno. Dos manos abiertas
+        // a la vez comparten un golpe y no duplican el daño al mismo objeto.
+        if ((leftHandCollider == null || !leftHandCollider.enabled) &&
+            (rightHandCollider == null || !rightHandCollider.enabled))
+        {
+            hitTargets.Clear();
+            HitWindowSequence++;
+        }
+    }
+
+    // AttackHitbox la llama cuando una mano toca algo. Comprueba que sea un objetivo
+    // permitido y que aun no haya recibido este golpe, y llama a su TakeDamage.
+    // Si el objetivo acepta daño, emite HitConfirmed y devuelve true; si lo rechaza,
+    // devuelve false y permite volver a intentarlo durante el mismo tramo de golpe.
+    public bool TryDamageTarget(Collider handCollider, Collider other)
+    {
+        if (!isActiveAndEnabled || !isAttacking || Time.timeScale <= 0f ||
+            handCollider == null || !handCollider.enabled || other == null || !other.enabled ||
+            (handCollider != leftHandCollider && handCollider != rightHandCollider) ||
+            (damageLayers.value & (1 << other.gameObject.layer)) == 0 ||
+            other.transform.IsChildOf(damageSource))
+        {
+            return false;
+        }
+
+        // Busca la capacidad de recibir daño en el objeto tocado o en sus padres:
+        // asi la mano no necesita saber si golpea un enemigo, un banco o un coche.
+        IDamageable receiver = other.GetComponentInParent<IDamageable>();
+        if (receiver == null || !hitTargets.Add(receiver))
+        {
+            return false;
+        }
+
+        Vector3 direction = other.bounds.center - damageSource.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            direction = damageSource.forward;
+        }
+
+        Vector3 point = FindImpactPoint(handCollider.bounds.center, other.bounds, direction.normalized);
+        var hit = new DamageInfo(damage, point, direction, damageSource.gameObject);
+        DamageResult result = receiver.TakeDamage(hit);
+        if (!result.WasApplied)
+        {
+            hitTargets.Remove(receiver);
+            return false;
+        }
+
+        HitConfirmed?.Invoke(hit, result, handCollider == rightHandCollider);
+        return true;
+    }
+
+    // Calcula un punto en la superficie de la caja que envuelve al objetivo.
+    // TryDamageTarget lo usa para colocar las particulas del impacto cerca
+    // del contacto, en lugar de dentro del objeto cuando la mano ya lo atraviesa.
+    private static Vector3 FindImpactPoint(Vector3 handCenter, Bounds targetBounds, Vector3 direction)
+    {
+        // La mano puede estar dentro del objeto. Busca la cara de entrada sobre
+        // sus limites; este calculo tambien sirve para colliders no convexos.
+        Vector3 clamped = targetBounds.ClosestPoint(handCenter);
+        float reach = targetBounds.size.magnitude + 0.1f;
+        var ray = new Ray(clamped - direction * reach, direction);
+        return targetBounds.IntersectRay(ray, out float distance)
+            ? ray.GetPoint(distance) : clamped;
+    }
+
+    // Unity lo llama al deshabilitar el componente y cancela cualquier golpe activo.
     private void OnDisable()
     {
         FinishAttack();
     }
 
+    // Awake la usa para comprobar los enlaces que necesita este sistema:
+    // accion de entrada, parametros y estados del Animator y dos manos tipo trigger.
+    // Devuelve false y explica el problema en Console si falta alguno.
     private bool HasValidSetup()
     {
         bool hasTrigger = false;
+        bool hasMovingAttack = false;
+        bool hasLocomotionRate = false;
+        bool hasAttackPlaybackRate = false;
         if (animator.runtimeAnimatorController != null)
         {
             foreach (AnimatorControllerParameter parameter in animator.parameters)
@@ -194,19 +404,23 @@ public class PlayerAttack : MonoBehaviour
                     parameter.type == AnimatorControllerParameterType.Trigger)
                 {
                     hasTrigger = true;
-                    break;
                 }
+                hasMovingAttack |= parameter.nameHash == MovingAttackId && parameter.type == AnimatorControllerParameterType.Bool;
+                hasLocomotionRate |= parameter.nameHash == LocomotionRateId && parameter.type == AnimatorControllerParameterType.Float;
+                hasAttackPlaybackRate |= parameter.nameHash == AttackPlaybackRateId && parameter.type == AnimatorControllerParameterType.Float;
             }
         }
 
-        if (attackAction == null || !hasTrigger || !animator.HasState(0, AttackStateId) ||
+        if (attackAction == null || !hasTrigger || !hasMovingAttack || !hasLocomotionRate || !hasAttackPlaybackRate ||
+            !animator.HasState(0, AttackStateId) || upperBodyLayer < 0 || !animator.HasState(upperBodyLayer, UpperAttackStateId) ||
             leftHandCollider == null || rightHandCollider == null ||
             leftHandCollider == rightHandCollider ||
             !leftHandCollider.isTrigger || !rightHandCollider.isTrigger)
         {
             Debug.LogError(
                 "PlayerAttack necesita Player/Attack, el Trigger Attack, el estado " +
-                "Base Layer.Attack y dos colliders distintos de manos con Is Trigger.", this);
+                "Base Layer.Attack, Upper Body Attack.Attack, MovingAttack, LocomotionRate, " +
+                "AttackPlaybackRate y dos colliders distintos de manos con Is Trigger.", this);
             return false;
         }
 
