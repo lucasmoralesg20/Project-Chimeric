@@ -1,0 +1,109 @@
+# Project Chimeric
+
+Chimeric es un juego de acción en tercera persona para Windows, desarrollado en Unity como trabajo final de máster. El jugador controla una quimera en **Soteria Waterfront**, una isla urbana. Romper elementos del entorno y derrotar enemigos alimenta la progresión durante la partida: al alcanzar un umbral, la quimera crece y el jugador elige una mejora que puede cambiar tanto sus parámetros como sus posibilidades de movimiento.
+
+Esta guía está pensada para quien evalúa el proyecto. Para entenderlo no hace falta leer todos los scripts de principio a fin: conviene empezar por una partida y seguir después los recorridos descritos aquí. Los nombres en código sirven para localizar cada responsabilidad en Unity.
+
+## 1. Abrir y recorrer el proyecto
+
+- Editor: **Unity 6000.3.6f1**. Plataforma objetivo: **Windows**.
+- Renderizado: **Built-in Render Pipeline**. Dependencias principales: **Input System**, **Cinemachine**, **AI Navigation** y **uGUI/TextMesh Pro**. El manifiesto y su archivo de bloqueo están en `Packages/`.
+- El código de juego está en [`Assets/Soteria/Scripts`](Assets/Soteria/Scripts). La escena principal es [`SoteriaWaterfront.unity`](Assets/Soteria/Scenes/SoteriaWaterfront.unity). Los prefabs del jugador y del enemigo son `PF_Chimera` y `PF_Enemy_Basic`.
+- Usa **Git LFS** antes de abrir el proyecto para que los modelos, imágenes y demás binarios no queden como archivos de texto de referencia.
+
+```sh
+git lfs install
+git clone https://github.com/lucasmoralesg20/Project-Chimeric.git
+cd Project-Chimeric
+git lfs pull
+```
+
+Añade la carpeta a Unity Hub y abre la escena principal. El clon debe corresponder a la misma revisión que este documento. Si la distribución de código no incluye los recursos o dependencias de terceros que usa la escena, instálalos desde sus fuentes autorizadas antes de evaluar el aspecto final. Una build de Windows y un clon de las fuentes son dos formas distintas de revisar el juego.
+
+| Acción | Control |
+| --- | --- |
+| Movimiento | WASD |
+| Cámara | Ratón |
+| Salto | Espacio |
+| Esprintar | Shift |
+| Dash | E |
+| Ataque | Clic izquierdo |
+| Liberar o volver a capturar el cursor | Escape / clic en la vista Game |
+
+**Recorrido sugerido:** rompe un objeto pequeño, observa el indicador de destrucción y continúa hasta subir de nivel. Lee las tres cartas, elige una y observa qué cambia al volver al juego. Acércate a un enemigo con escudo: distingue el momento en que prepara el golpe de aquel en que realmente puede hacer daño. Si el jugador muere, observa que vuelve a empezar sin las mejoras de la partida anterior. No es necesario que aparezca una mejora concreta para seguir el recorrido.
+
+### Recursos de la copia pública
+
+El repositorio contiene scripts, escenas, prefabs, configuración y los modelos de Tripo del soldado. Los siete FBX originales de animación de Mixamo del soldado y los paquetes externos de efectos no se distribuyen como fuentes. Antes de abrir el clon para una evaluación visual completa, coloca los clips autorizados en `Assets/Soteria/Art/Characters/Soldier/Animations/`, con los nombres indicados por sus archivos `.fbx.meta`, y conserva los metadatos del repositorio. Sin esos clips, el comportamiento visual del soldado no representa al del proyecto local. La escena y el código pueden inspeccionarse por separado. Los recursos de Mixamo están disponibles en [Mixamo](https://www.mixamo.com/).
+
+## 2. Arquitectura: quién decide y quién muestra
+
+| Área | Componentes de entrada | Responsabilidad |
+| --- | --- | --- |
+| Jugador | `PlayerInput`, `PlayerMovement`, `PlayerRootMotion`, `PlayerAnimation` | Traducir órdenes en movimiento, acciones y animación. |
+| Combate | `PlayerAttack`, `AttackHitbox`, `IDamageable` | Abrir la ventana de impacto, encontrar un receptor y resolver el resultado del golpe. |
+| Estado del jugador | `PlayerHealth`, `PlayerStamina`, `PlayerDestructionPoints` | Mantener vida, estamina y progreso de la partida. |
+| Progresión | `UpgradeData`, `UpgradeMenu`, `UpgradeCard` | Definir mejoras, sortear ofertas, pausar y aplicar la elección. |
+| Enemigos | `EnemySpawner`, `EnemyChase`, `EnemyAttack`, `EnemyShield`, `EnemyHealth` | Colocar, perseguir, atacar, defenderse y resolver bajas. |
+| Presentación | `PlayerHealthBar`, `StaminaUI`, `PlayerFeedback`, `ThirdPersonCamera`, `EnemyAnimation` | Reflejar el estado sin convertirse en la fuente de verdad de las reglas. |
+
+La **escena** conecta objetos: el HUD, la cámara, el generador y el menú. Los **prefabs** reúnen los componentes reutilizables y sus referencias. Los **ScriptableObjects** de mejora describen opciones; no guardan la partida. Si un comportamiento funciona en un prefab pero no en Waterfront, revisa los valores y referencias sobrescritos en la instancia de escena antes de cambiar código.
+
+## 3. Movimiento, animación y cámara
+
+`PlayerMovement` lee las acciones de entrada y resuelve el movimiento respecto a la cámara. El Rigidbody y las comprobaciones de apoyo determinan cuándo se puede saltar y cuándo se recupera el estado de suelo. `PlayerAnimation` traslada el estado de movimiento al Animator y `PlayerRootMotion` participa en la aplicación del desplazamiento de animación. `ThirdPersonCamera` controla orientación y encuadre; la distancia y el desplazamiento de seguimiento se suavizan al cambiar el tamaño de la quimera.
+
+`PlayerStamina` concentra los costes. El dash exige su coste completo; el ataque base puede gastar lo que queda si la reserva todavía es positiva. La recuperación tiene un retardo después del gasto. Así, que el jugador pueda atacar con poca estamina no significa que también pueda iniciar un dash. La UI representa los valores actuales del componente, no un cálculo separado de los costes.
+
+**Garras Pegajosas.** La carta desbloquea el salto en pared en `PlayerMovement`. No basta con que el modelo parezca una pared: el collider tocado debe llevar `WallJumpSurface`, el contacto debe ser reciente y su normal debe indicar una superficie adecuada. El deslizamiento limita la caída y el salto empuja en la dirección de la normal, alejando a la quimera de la pared. El salto extra se recupera al tocar suelo. Ese rearme no vuelve a sortear la carta ni elimina el desbloqueo.
+
+## 4. De un golpe a un cambio en el juego
+
+1. **Inicio.** `PlayerAttack` comprueba si puede atacar, coordina el gasto e inicia la animación correspondiente. Las ventanas de impacto determinan cuándo los colliders de las manos pueden registrar contactos.
+2. **Contacto.** `AttackHitbox` pasa el collider tocado al ataque. El sistema busca el `IDamageable` en el objeto o en sus padres y aplica el filtro de capas. El registro pertenece al receptor, no a cada mano: dos colliders del mismo enemigo pueden representar un único impacto. Una ventana nueva permite volver a golpear al mismo receptor.
+3. **Resultado.** `TakeDamage` recibe un `DamageInfo` y devuelve un `DamageResult`. Esto permite distinguir un golpe rechazado, un golpe absorbido por el escudo y un golpe que destruye el objetivo. Un rechazo puede permitir reintentar el contacto en la misma ventana; una absorción cuenta como contacto aceptado aunque no baje la vida.
+4. **Destrucción o baja.** `DestructibleObject` desactiva la representación y los colliders originales y crea la versión fracturada. `FracturedDebris` suelta y dispersa los fragmentos; `RendererFade` controla su desvanecimiento antes de retirarlos. El resultado letal da **1 punto** por objeto y **3** por enemigo. Con curación por destrucción, romper el objeto también cura; derrotar al enemigo no activa esa curación.
+5. **Feedback.** El ataque confirmado alimenta los efectos de impacto y cámara. El hit-stop es una pausa breve de presentación; no decide por sí solo si el golpe hizo daño.
+
+**Para comprobarlo en el Inspector:** localiza los colliders habilitados por el ataque, sus capas y el receptor que está en el objeto padre. Si un efecto visual aparece pero no baja la vida, sigue primero el resultado del golpe; un escudo que absorbe daño es distinto de una ventana que nunca se abrió.
+
+## 5. Destrucción, crecimiento y elección de mejora
+
+`PlayerDestructionPoints` comienza con un umbral de 10. Al cruzarlo, mantiene los puntos sobrantes, incrementa el nivel, multiplica la escala de la quimera por 1,10 e incrementa el umbral en un 20 % redondeado hacia arriba. En Waterfront, el HUD refleja el progreso y un evento activa el panel tras un retardo de 0,6 segundos de tiempo real. **Ejemplo:** si tienes 9/10 y un enemigo aporta 3, la quimera sube a nivel 2 y quedan 2/12 hacia el siguiente nivel.
+
+`UpgradeMenu` copia el catálogo y sortea tres cartas sin repetir en la misma oferta. Cada `UpgradeCard` muestra nombre, descripción y valor; el botón pasa el `UpgradeData` al menú para que se lo aplique al componente responsable. Las mejoras marcadas `onlyOnce` dejan de aparecer tras elegirlas durante esa partida. El catálogo contiene mejoras de vida máxima y regeneración, curación por destrucción, capacidad y regeneración de estamina, salto, duración del dash y salto en pared.
+
+Antes de pausar, el menú cancela el hit-stop para no guardar una escala de tiempo temporalmente reducida. Guarda la escala anterior, pausa y libera el cursor; al aceptar la elección, se cierra y restaura tiempo y cursor. Los parámetros modificados pertenecen a la partida y no se escriben en el catálogo.
+
+### Vida, HUD y reinicio
+
+`PlayerHealth` emite `HealthChanged` para que `PlayerHealthBar` dibuje el valor. Una mejora de +20 de vida máxima aumenta también en 20 la vida actual: **60/100 pasa a 80/120**, por lo que siguen faltando 40 puntos. No es lo mismo que curar a tope. La curación tiene como límite la vida máxima y no revive al jugador.
+
+Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena. El desarrollador comprobó que las mejoras no persisten al morir. Eso no convierte una recarga manual ni la opción de rellenar vida en pruebas equivalentes del reinicio de partida.
+
+## 6. Enemigos: aparición, persecución y ataque
+
+**Aparición.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. La rampa parte de un límite bajo y llega a 15 en cinco minutos de juego: es un tope, no un número garantizado ni una regla de victoria. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
+
+**Persecución.** `EnemyChase` dirige al agente hacia el entorno del jugador y deja de perseguir durante estados incompatibles, como un ataque o el retroceso. Si un enemigo no aparece, el primer lugar para mirar es el spawner y su ruta; si aparece pero no llega, revisa al agente y su estado de persecución.
+
+**Ataque.** `EnemyAttack` distingue guardia, preparación, golpe activo y recuperación. La preparación comprueba distancia, desnivel y ruta navegable. El golpe solo puede resolver daño durante su ventana activa y al tocar un collider válido del jugador. Dos enemigos pueden conectar casi juntos y producir una sola reducción visible: `PlayerHealth` comparte un breve intervalo entre daños aceptados.
+
+**Escudo y animación.** `EnemyShield` protege mientras está intacto y el enemigo no está en su fase activa; el golpe que lo rompe no transfiere el exceso a la vida. `EnemyAnimation` sincroniza el avance del clip con la fase del ataque y muestra reacciones de impacto y de muerte. El controlador visual no reemplaza la regla de cuándo está habilitada la hitbox.
+
+## 7. Puntos de inspección para la evaluación
+
+| Si quieres comprobar… | Dónde mirar primero |
+| --- | --- |
+| Qué controla el jugador y qué detecta como suelo | `PlayerControls.inputactions`, `PF_Chimera`, Rigidbody, capas y configuración de suelo. |
+| Qué fue un golpe real | `PlayerAttack`, eventos de animación, colliders de las manos y `DamageResult`. |
+| Por qué una pared no permite saltar | Bandera de desbloqueo, `WallJumpSurface` en el collider exacto y estado de movimiento. |
+| Por qué no se abre el panel | `PlayerDestructionPoints`, umbral y conexión de `onLevelUp` con el panel en Waterfront. |
+| Por qué una carta no modifica el HUD | Botón → `UpgradeCard` → `UpgradeMenu` → componente del jugador → evento y suscriptor visual. |
+| Por qué no aparece o no ataca un enemigo | `EnemySpawner`, NavMesh, agente de `PF_Enemy_Basic` y fase de `EnemyAttack`. |
+
+## 8. Alcance y recursos
+
+La escena de referencia configura un tipo de enemigo cuerpo a cuerpo con escudo. Sus variantes de animación no equivalen a tipos de enemigo distintos. La destrucción descrita aquí corresponde a objetos con reemplazo fracturado, no a un sistema general de colapso estructural de la ciudad. El reinicio al morir tampoco equivale a una condición de victoria. Se documenta lo conectado en la escena; la confirmación del reinicio de mejoras es una observación de juego, no una validación independiente de todas las cartas ni de la build de entrega.
+
+Conserva los archivos `.meta` junto a sus recursos, porque Unity guarda las referencias por GUID. Las cachés, ajustes de usuario, logs y builds no son código fuente. Los recursos Kenney incluyen sus avisos CC0. Los modelos, fuentes y efectos de terceros deben instalarse o distribuirse según la licencia de cada recurso; que Unity pueda importarlos no implica permiso para publicar sus fuentes.
