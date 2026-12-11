@@ -18,7 +18,7 @@ cd Project-Chimeric
 git lfs pull
 ```
 
-Añade la carpeta a Unity Hub y abre la escena principal. El clon debe corresponder a la misma revisión que este documento. Si la distribución de código no incluye los recursos o dependencias de terceros que usa la escena, instálalos desde sus fuentes autorizadas antes de evaluar el aspecto final. Una build de Windows y un clon de las fuentes son dos formas distintas de revisar el juego.
+Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull` para descargar los recursos binarios incluidos en el proyecto. Una build de Windows y un clon de las fuentes son dos formas distintas de revisar el juego.
 
 | Acción | Control |
 | --- | --- |
@@ -32,9 +32,9 @@ Añade la carpeta a Unity Hub y abre la escena principal. El clon debe correspon
 
 **Recorrido sugerido:** rompe un objeto pequeño, observa el indicador de destrucción y continúa hasta subir de nivel. Lee las tres cartas, elige una y observa qué cambia al volver al juego. Acércate a un enemigo con escudo: distingue el momento en que prepara el golpe de aquel en que realmente puede hacer daño. Si el jugador muere, observa que vuelve a empezar sin las mejoras de la partida anterior. No es necesario que aparezca una mejora concreta para seguir el recorrido.
 
-### Recursos de la copia pública
+### Recursos del proyecto Unity
 
-El repositorio contiene scripts, escenas, prefabs, configuración y los modelos de Tripo del soldado. Los siete FBX originales de animación de Mixamo del soldado y los paquetes externos de efectos no se distribuyen como fuentes. Antes de abrir el clon para una evaluación visual completa, coloca los clips autorizados en `Assets/Soteria/Art/Characters/Soldier/Animations/`, con los nombres indicados por sus archivos `.fbx.meta`, y conserva los metadatos del repositorio. Sin esos clips, el comportamiento visual del soldado no representa al del proyecto local. La escena y el código pueden inspeccionarse por separado. Los recursos de Mixamo están disponibles en [Mixamo](https://www.mixamo.com/).
+El repositorio contiene los archivos actuales de `Assets`, `Packages` y `ProjectSettings`: scripts, escenas, prefabs, configuración, modelos, los siete FBX de animación del soldado y los paquetes de efectos presentes en Unity. Los recursos conservan sus archivos `.meta` y los binarios se descargan mediante Git LFS.
 
 ## 2. Arquitectura: quién decide y quién muestra
 
