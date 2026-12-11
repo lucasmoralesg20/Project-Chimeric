@@ -14,29 +14,22 @@ public class PlayerVisualFeedback : MonoBehaviour
     [Header("Reaccion al conectar")]
     [SerializeField, Min(0.01f)] private float recoilDuration = 0.14f;
     [SerializeField, Min(0f)] private float recoilDistance = 0.01f;
-    [SerializeField, Min(0f)] private float hitStopDuration = 0.035f;
-    [SerializeField, Min(0f)] private float breakHitStopDuration = 0.055f;
 
     [Header("Aterrizaje sutil, sin modificar huesos")]
     [SerializeField, Range(0f, 0.05f)] private float maximumSquash = 0.02f;
     [SerializeField, Min(0.05f)] private float landingDuration = 0.1f;
 
     private Animator animator;
-    private static readonly int AttackPlaybackRateId = Animator.StringToHash("AttackPlaybackRate");
     private bool hasAttackPlaybackRate;
     private Vector3 restPosition;
     private Vector3 restScale;
     private Vector3 bodyPositionKick;
     private Vector3 squash = Vector3.one;
     private Tween recoilTween;
-    private Tween hitStopTween;
     private Sequence landingTween;
-    private bool animationPaused;
-    private float attackPlaybackRateBeforePause;
     private bool initialized;
     private bool visualOffsetApplied;
 
-    public bool IsHitStopped => animationPaused;
     public Vector3 VisualScaleMultiplier => squash;
 
     // Unity lo llama una vez para buscar el Animator, comprobar si admite cambiar
@@ -45,14 +38,7 @@ public class PlayerVisualFeedback : MonoBehaviour
     private void Awake()
     {
         animator = GetComponent<Animator>();
-        foreach (AnimatorControllerParameter parameter in animator.parameters)
-        {
-            if (parameter.nameHash == AttackPlaybackRateId && parameter.type == AnimatorControllerParameterType.Float)
-            {
-                hasAttackPlaybackRate = true;
-                break;
-            }
-        }
+
         if (visualRoot == null)
         {
             Debug.LogError("PlayerVisualFeedback necesita el contenedor visual.", this);
@@ -134,7 +120,6 @@ public class PlayerVisualFeedback : MonoBehaviour
         float strength = destroyed ? 1.35f : 1f;
         recoilTween = Own(DOTween.Punch(() => bodyPositionKick, v => bodyPositionKick = v,
             Vector3.back * recoilDistance * strength, recoilDuration, 5, 0.2f));
-        PauseAnimation(destroyed ? breakHitStopDuration : hitStopDuration);
     }
 
     // PlayerFeedback la llama al aterrizar con una intensidad entre 0 y 1.
@@ -173,48 +158,14 @@ public class PlayerVisualFeedback : MonoBehaviour
         return tween.SetTarget(this).SetLink(gameObject, LinkBehaviour.KillOnDisable);
     }
 
-    // PlayHit la llama para pausar la reproduccion del golpe durante duration segundos.
-    // Guarda su velocidad y programa ResumeAnimation; las piernas pueden seguir
-    // con la animacion de caminar/correr porque cambia solo AttackPlaybackRate.
-    private void PauseAnimation(float duration)
-    {
-        if (duration <= 0f || !hasAttackPlaybackRate)
-        {
-            return;
-        }
-
-        hitStopTween?.Kill();
-        if (!animationPaused)
-        {
-            attackPlaybackRateBeforePause = animator.GetFloat(AttackPlaybackRateId);
-        }
-        animationPaused = true;
-        // AttackPlaybackRate controla el golpe; no pausa el Animator completo.
-        animator.SetFloat(AttackPlaybackRateId, 0f);
-        hitStopTween = Own(DOVirtual.DelayedCall(duration, ResumeAnimation, false));
-    }
-
-    // Se ejecuta al acabar la espera o al cancelar el efecto. Recupera la velocidad
-    // que tenia el ataque antes de la pausa y borra la marca de pausa activa.
-    private void ResumeAnimation()
-    {
-        if (animationPaused && animator != null)
-        {
-            animator.SetFloat(AttackPlaybackRateId, attackPlaybackRateBeforePause);
-        }
-        animationPaused = false;
-    }
-
     // Detiene las animaciones de retroceso, compresion y pausa. Recupera la velocidad
     // del ataque y la forma del visual para dejar al personaje en su estado normal.
     public void CancelFeedback()
     {
         recoilTween?.Kill();
         landingTween?.Kill();
-        hitStopTween?.Kill();
         bodyPositionKick = Vector3.zero;
         squash = Vector3.one;
-        ResumeAnimation();
         RestoreVisualTransform();
     }
 

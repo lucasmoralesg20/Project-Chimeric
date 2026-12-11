@@ -7,6 +7,7 @@ public class EnemyShield : MonoBehaviour
 {
     [SerializeField, Min(1f)] private float maximumDurability = 20f;
     [SerializeField] private Transform shieldVisual;
+    [SerializeField] private bool animateLowering = true;
     [SerializeField] private Vector3 loweredOffset = new Vector3(0f, -0.7f, 0f);
     [SerializeField] private Vector3 loweredRotation = new Vector3(0f, 0f, -45f);
 
@@ -39,7 +40,7 @@ public class EnemyShield : MonoBehaviour
         }
         guardPosition = shieldVisual.localPosition;
         guardRotation = shieldVisual.localRotation;
-        shieldRenderer = shieldVisual.GetComponent<Renderer>();
+        shieldRenderer = shieldVisual.GetComponentInChildren<Renderer>();
         if (shieldRenderer != null)
         {
             colors = new MaterialPropertyBlock();
@@ -101,7 +102,7 @@ public class EnemyShield : MonoBehaviour
         {
             return;
         }
-        bool lowered = attack != null && attack.IsAttacking;
+        bool lowered = animateLowering && attack != null && attack.IsAttacking;
         Vector3 position = guardPosition + (lowered ? loweredOffset : Vector3.zero);
         Quaternion rotation = guardRotation *
             (lowered ? Quaternion.Euler(loweredRotation) : Quaternion.identity);

@@ -24,6 +24,16 @@ public class PlayerFeedback : MonoBehaviour
     private int lastHitWindow = -1;
     private bool brokeInWindow;
 
+    [Header("Hit-stop")]
+    public float hitStopDuration = 0.05f;
+    public float breakHitStopDuration = 0.08f;
+    public float slowDownHitstop = 0.35f;
+
+    private float pendingHitStop;
+    private float hitStopEndsAt;
+    private float previousTimeScale;
+    private bool hitStopActive;
+
     // Pide una sacudida con una intensidad. CameraImpactFeedback escucha este aviso.
     public event Action<float> CameraImpulse;
 
@@ -75,6 +85,39 @@ public class PlayerFeedback : MonoBehaviour
             visual.PlayHit(result.Destroyed);
         }
         CameraImpulse?.Invoke(result.Destroyed ? breakImpulse : hitImpulse);
+        float duration = result.Destroyed ? breakHitStopDuration : hitStopDuration;
+        pendingHitStop = Mathf.Max(pendingHitStop, duration);
+    }
+    private void LateUpdate()
+    {
+        if (hitStopActive)
+        {
+            if (Time.unscaledTime >= hitStopEndsAt)
+            {
+                EndHitStop();
+            }
+
+            return;
+        }
+
+        if (pendingHitStop > 0f && Time.timeScale > 0f)
+        {
+            previousTimeScale = Time.timeScale;
+            hitStopEndsAt = Time.unscaledTime + pendingHitStop;
+            hitStopActive = true;
+            Time.timeScale = previousTimeScale * slowDownHitstop;
+        }
+
+        pendingHitStop = 0f;
+    }
+
+    private void EndHitStop()
+    {
+        if (hitStopActive)
+        {
+            Time.timeScale = previousTimeScale;
+            hitStopActive = false;
+        }
     }
 
     // PlayerMovement la llama mediante Landed al tocar suelo. Ignora caidas muy
@@ -104,6 +147,8 @@ public class PlayerFeedback : MonoBehaviour
     // visual que estuviera activa para no dejar al personaje deformado o pausado.
     private void OnDisable()
     {
+        pendingHitStop = 0f;
+        EndHitStop();
         if (attack != null)
         {
             attack.HitConfirmed -= OnHitConfirmed;
@@ -116,5 +161,10 @@ public class PlayerFeedback : MonoBehaviour
         {
             visual.CancelFeedback();
         }
+    }
+    public void CancelHitStop()
+    {
+        pendingHitStop = 0f;
+        EndHitStop();
     }
 }

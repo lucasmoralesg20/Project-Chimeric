@@ -130,4 +130,13 @@ public class PlayerStamina : MonoBehaviour
             SetStamina(maxStamina);
         }
     }
+    public void IncreaseMaxStamina(float amount)
+    {
+        maxStamina += amount;
+        SetStamina(CurrentStamina + amount);
+    }
+    public void IncreaseStaminaRegen(float amount)
+    {
+        regenerationPerSecond += amount;
+    }
 }

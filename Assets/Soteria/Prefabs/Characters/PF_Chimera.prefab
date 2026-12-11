@@ -81,7 +81,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6290112680207796230}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 704c3db5dc0d1a74bb707b73db6be0fc, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -190,6 +190,11 @@ MonoBehaviour:
   jumpBufferDuration: 0.15
   sprintJumpSpeedMultiplier: 1.25
   sprintJumpAirAcceleration: 8
+  wallJumpUnlocked: 0
+  wallSlideSpeed: 2
+  wallJumpPushSpeed: 20
+  wallJumpPushDuration: 0.18
+  wallJumpAirAcceleration: 28
 --- !u!114 &198316010661528969
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -251,6 +256,9 @@ MonoBehaviour:
   minimumAirTime: 0.12
   minimumLandingSpeed: 4
   fullLandingSpeed: 25
+  hitStopDuration: 0.05
+  breakHitStopDuration: 0.08
+  slowDownHitstop: 0.35
 --- !u!114 &5775289769370842164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -340,6 +348,22 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: 3385781232074018530, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Size.z
+      value: 0.714307
+      objectReference: {fileID: 0}
+    - target: {fileID: 3385781232074018530, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Center.x
+      value: 0.000000008956004
+      objectReference: {fileID: 0}
+    - target: {fileID: 3385781232074018530, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Center.y
+      value: -0.000000014386955
+      objectReference: {fileID: 0}
+    - target: {fileID: 3385781232074018530, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Center.z
+      value: -0.09006363
+      objectReference: {fileID: 0}
     - target: {fileID: 4233451491021064570, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
       propertyPath: m_Layer
       value: 6
@@ -415,6 +439,26 @@ PrefabInstance:
     - target: {fileID: 5937521334268121262, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
       propertyPath: m_Layer
       value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6816164839740920241, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.3294954
+      objectReference: {fileID: 0}
+    - target: {fileID: 6816164839740920241, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Size.z
+      value: 0.7920009
+      objectReference: {fileID: 0}
+    - target: {fileID: 6816164839740920241, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Center.x
+      value: -0.000000029720539
+      objectReference: {fileID: 0}
+    - target: {fileID: 6816164839740920241, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Center.y
+      value: 0.000000013815572
+      objectReference: {fileID: 0}
+    - target: {fileID: 6816164839740920241, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
+      propertyPath: m_Center.z
+      value: -0.12900741
       objectReference: {fileID: 0}
     - target: {fileID: 6864393166795429030, guid: 0bb4ff8749ee53043aad306b30ba95eb, type: 3}
       propertyPath: m_Layer
@@ -546,8 +590,6 @@ MonoBehaviour:
   visualRoot: {fileID: 8525160697753957737}
   recoilDuration: 0.14
   recoilDistance: 0.01
-  hitStopDuration: 0.035
-  breakHitStopDuration: 0.055
   maximumSquash: 0.02
   landingDuration: 0.1
 --- !u!4 &8525160697753957737 stripped

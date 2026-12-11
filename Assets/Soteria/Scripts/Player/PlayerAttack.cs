@@ -55,6 +55,8 @@ public class PlayerAttack : MonoBehaviour
     private Transform damageSource;
     private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
 
+    public PlayerDestructionPoints playerPoints;
+    public PlayerHealth playerHealth;
     public bool IsAttacking => isAttacking;
     public bool IsMovingAttack => isAttacking && movingAttack;
     // Identifica cada tramo en el que las manos pueden hacer daño.
@@ -361,6 +363,19 @@ public class PlayerAttack : MonoBehaviour
         {
             hitTargets.Remove(receiver);
             return false;
+        }
+
+        if (result.Destroyed)
+        {
+            if (receiver is EnemyHealth enemy)
+            {
+                playerPoints.AddPoints(3, "eliminar " + enemy.name);
+            }
+            else if (receiver is DestructibleObject destructible)
+            {
+                playerPoints.AddPoints(1, "destruir " + destructible.name);
+                playerHealth.HealOnDestruction();
+            }
         }
 
         HitConfirmed?.Invoke(hit, result, handCollider == rightHandCollider);

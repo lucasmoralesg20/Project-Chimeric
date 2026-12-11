@@ -16,6 +16,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private EnemyShield shield;
     private EnemyKnockback knockback;
     private EnemyAttack attack;
+    private EnemyAnimation enemyAnimation;
     private Collider[] bodyColliders;
 
     public float CurrentHealth { get; private set; }
@@ -34,6 +35,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         shield = GetComponent<EnemyShield>();
         knockback = GetComponent<EnemyKnockback>();
         attack = GetComponent<EnemyAttack>();
+        enemyAnimation = GetComponent<EnemyAnimation>();
         bodyColliders = GetComponentsInChildren<Collider>(true);
     }
 
@@ -60,6 +62,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         // El empuje es menor al bloquear y mayor al romperlo.
         if (shield != null && shield.TryAbsorb(damage, out DamageResult blocked))
         {
+            if (enemyAnimation != null)
+            {
+                enemyAnimation.PlayImpact();
+            }
             if (knockback != null)
             {
                 knockback.Apply(damage.Direction, blocked.ShieldBroken
@@ -72,6 +78,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         CurrentHealth = Mathf.Max(0f, CurrentHealth - applied);
         if (CurrentHealth > 0f)
         {
+            if (enemyAnimation != null)
+            {
+                enemyAnimation.PlayImpact();
+            }
             if (attack != null)
             {
                 attack.Interrupt();
@@ -86,6 +96,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         // Desde aqui es una muerte: se apagan las acciones y los colliders antes
         // de avisar al spawner y pedir la destruccion del objeto.
         IsDead = true;
+        if (shield != null)
+        {
+            shield.enabled = false;
+        }
         if (attack != null)
         {
             attack.enabled = false;
@@ -108,7 +122,15 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
 
         Died?.Invoke(this);
-        Destroy(gameObject);
+        if (enemyAnimation != null)
+        {
+            enemyAnimation.PlayDeath();
+            Destroy(gameObject, enemyAnimation.DeathDuration + 0.15f);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
         return new DamageResult(applied, true);
     }
 }

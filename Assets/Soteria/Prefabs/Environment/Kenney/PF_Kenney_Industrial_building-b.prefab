@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5731775598697763689}
   - component: {fileID: 5236480353934902978}
+  - component: {fileID: 8760627440885940792}
   m_Layer: 0
   m_Name: Building body 1.6
   m_TagString: Untagged
@@ -53,6 +54,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.2204041, y: 7.3, z: 10.550001}
   m_Center: {x: 11.9372225, y: 3.625, z: 2.6124995}
+--- !u!114 &8760627440885940792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1177303216198740092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4e42ebf8832934b917f60982a76c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallJumpSurface
 --- !u!1 &1279520881061863073
 GameObject:
   m_ObjectHideFlags: 0
@@ -63,6 +76,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6508378481511817650}
   - component: {fileID: 7006300814268165608}
+  - component: {fileID: 954131745797238269}
   m_Layer: 0
   m_Name: Building body 1.3
   m_TagString: Untagged
@@ -106,6 +120,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.3056064, y: 16.050001, z: 15.8}
   m_Center: {x: 1.6278026, y: 8.000001, z: -0.0125}
+--- !u!114 &954131745797238269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1279520881061863073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4e42ebf8832934b917f60982a76c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallJumpSurface
 --- !u!1 &2540415480983139986
 GameObject:
   m_ObjectHideFlags: 0
@@ -153,6 +179,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2819971538258195978}
   - component: {fileID: 6044006866692183673}
+  - component: {fileID: 2341924112411059896}
   m_Layer: 0
   m_Name: Building body 1.1
   m_TagString: Untagged
@@ -196,6 +223,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 9.816819, y: 16.2125, z: 15.8}
   m_Center: {x: -8.139016, y: 8.08125, z: -0.0125}
+--- !u!114 &2341924112411059896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2829481913150584595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4e42ebf8832934b917f60982a76c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallJumpSurface
 --- !u!1 &3939629131486587184
 GameObject:
   m_ObjectHideFlags: 0
@@ -239,6 +278,7 @@ GameObject:
   m_Component:
   - component: {fileID: 950441877702667355}
   - component: {fileID: 8903023854894956003}
+  - component: {fileID: 1981005412066953061}
   m_Layer: 0
   m_Name: Building body 1.2
   m_TagString: Untagged
@@ -282,6 +322,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.3056064, y: 18.424997, z: 15.8}
   m_Center: {x: -1.6278037, y: 9.187499, z: -0.0125}
+--- !u!114 &1981005412066953061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3948865355208140779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4e42ebf8832934b917f60982a76c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallJumpSurface
 --- !u!1 &6714461476904055716
 GameObject:
   m_ObjectHideFlags: 0
@@ -292,6 +344,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6801676517408404005}
   - component: {fileID: 5818859311929606169}
+  - component: {fileID: 4508021096084988516}
   m_Layer: 0
   m_Name: Building body 1.5
   m_TagString: Untagged
@@ -335,6 +388,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.6744452, y: 15.675, z: 10.575002}
   m_Center: {x: 9.039798, y: 7.8125, z: 2.624999}
+--- !u!114 &4508021096084988516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6714461476904055716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4e42ebf8832934b917f60982a76c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallJumpSurface
 --- !u!1 &9141483979786366502
 GameObject:
   m_ObjectHideFlags: 0
@@ -345,6 +410,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5592803460973171179}
   - component: {fileID: 3689330497946344660}
+  - component: {fileID: 8479317867632753875}
   m_Layer: 0
   m_Name: Building body 1.4
   m_TagString: Untagged
@@ -388,6 +454,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4.021974, y: 7.3, z: 10.550002}
   m_Center: {x: 5.241593, y: 3.625, z: 2.6124992}
+--- !u!114 &8479317867632753875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9141483979786366502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4e42ebf8832934b917f60982a76c17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallJumpSurface
 --- !u!1001 &6942685681682309868
 PrefabInstance:
   m_ObjectHideFlags: 0
