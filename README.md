@@ -18,7 +18,7 @@ cd Project-Chimeric
 git lfs pull
 ```
 
-Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull` para descargar los recursos binarios incluidos en el proyecto. Una build de Windows y un clon de las fuentes son dos formas distintas de revisar el juego.
+Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull` para descargar los recursos binarios incluidos en el proyecto. Para revisar las fuentes en Unity, clona con Git LFS: «Download ZIP» en GitHub puede incluir referencias en lugar de los binarios, según la configuración del repositorio. Ese ZIP de código no es la build jugable de Windows, que se abre sin Unity ni Git.
 
 | Acción | Control |
 | --- | --- |
@@ -89,7 +89,7 @@ Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena
 
 **Ataque.** `EnemyAttack` distingue guardia, preparación, golpe activo y recuperación. La preparación comprueba distancia, desnivel y ruta navegable. El golpe solo puede resolver daño durante su ventana activa y al tocar un collider válido del jugador. Dos enemigos pueden conectar casi juntos y producir una sola reducción visible: `PlayerHealth` comparte un breve intervalo entre daños aceptados.
 
-**Escudo y animación.** `EnemyShield` protege mientras está intacto y el enemigo no está en su fase activa; el golpe que lo rompe no transfiere el exceso a la vida. `EnemyAnimation` sincroniza el avance del clip con la fase del ataque y muestra reacciones de impacto y de muerte. El controlador visual no reemplaza la regla de cuándo está habilitada la hitbox.
+**Escudo y animación.** `EnemyShield` protege mientras está intacto y el enemigo no está en su fase activa; el golpe que lo rompe no transfiere el exceso a la vida. `EnemyAnimation` sincroniza el avance del clip con la fase del ataque y muestra reacciones de impacto y de muerte. El controlador visual no reemplaza la regla de cuándo está habilitada la hitbox. Los dos clips de martillo comparten el reloj de fases de `EnemyAttack`. En la fase activa, `EnemyAnimation` recorre el segmento del 25 % al 65 % de cada clip mediante `AttackTime`. Cambiar la duración de la fase estira la animación y la ventana de impacto; cambiar el límite de un clip solo ajusta qué poses se ven durante la fase.
 
 ## 7. Puntos de inspección para la evaluación
 
