@@ -34,6 +34,13 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField, Min(1f)] private float sprintJumpSpeedMultiplier = 1.25f;
     [SerializeField, Min(0f)] private float sprintJumpAirAcceleration = 8f;
 
+    // Se desbloquea mediante una mejora y limita la velocidad de caida en fachadas.
+    [SerializeField] private bool wallJumpUnlocked;
+    [SerializeField] private float wallSlideSpeed = 2f;
+    [SerializeField] private float wallJumpPushSpeed = 20f;
+    [SerializeField] private float wallJumpPushDuration = 0.18f;
+    [SerializeField] private float wallJumpAirAcceleration = 28f;
+
     private InputAction jumpAction;
     private float jumpRequestExpiresAt = float.NegativeInfinity;
     private float lastGroundedTime = float.NegativeInfinity;
@@ -56,6 +63,12 @@ public class PlayerMovement : MonoBehaviour
     private float airborneTime;
     private float peakFallSpeed;
     private Vector3 sprintJumpVelocity;
+    private bool wallJumpUsed;
+    private Collider wallCollider;
+    private Vector3 wallNormal;
+    private float lastWallContactTime = float.NegativeInfinity;
+    private Vector3 wallJumpVelocity;
+    private float wallJumpPushEndTime = float.NegativeInfinity;
 
     // Avisa al aterrizar e indica la mayor velocidad de caida y el tiempo en el aire.
     // PlayerFeedback escucha este aviso para producir la reaccion del aterrizaje.
@@ -74,6 +87,9 @@ public class PlayerMovement : MonoBehaviour
     public bool IsPreparingJump { get; private set; }
     public bool HasLaunchedJump { get; private set; }
     public bool IsSprintJump { get; private set; }
+    public bool IsWallJump { get; private set; }
+    public bool IsSlidingOnWall { get; private set; }
+    public bool WallJumpUnlocked => wallJumpUnlocked;
     public bool IsDashing => Time.time < dashEndTime;
     public bool IsJumping => IsPreparingJump || !IsGrounded;
     // Aumenta al aceptar un salto. PlayerAnimation detecta el cambio para iniciar su clip.
@@ -91,7 +107,7 @@ public class PlayerMovement : MonoBehaviour
         body = GetComponent<Rigidbody>();
         playerAttack = GetComponentInChildren<PlayerAttack>(true);
         stamina = GetComponent<PlayerStamina>();
-        IsGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadius,
+        IsGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadius * transform.lossyScale.y,
             groundLayers, QueryTriggerInteraction.Ignore) && body.linearVelocity.y <= 0.1f;
         lastGroundedTime = IsGrounded ? Time.time : float.NegativeInfinity;
         jumpConsumedUntilGrounded = !IsGrounded;
@@ -143,7 +159,7 @@ public class PlayerMovement : MonoBehaviour
         // Busca suelo alrededor de Ground Check e ignora los colliders de tipo trigger.
         bool isGrounded = Physics.CheckSphere(
             groundCheck.position,
-            groundCheckRadius,
+            groundCheckRadius * transform.lossyScale.y,
             groundLayers,
             QueryTriggerInteraction.Ignore
         );
@@ -158,7 +174,9 @@ public class PlayerMovement : MonoBehaviour
         {
             lastGroundedTime = Time.time;
             jumpConsumedUntilGrounded = false;
+            wallJumpUsed = false;
             IsSprintJump = false;
+            IsWallJump = false;
             sprintJumpVelocity = Vector3.zero;
             // Solo avisa al pasar del aire al suelo, no en todos los pasos sobre suelo.
             if (!wasGrounded)
@@ -191,36 +209,13 @@ public class PlayerMovement : MonoBehaviour
 
         UpdateSprint(isAttacking);
         UpdateJump(ref velocity, isGrounded, isAttacking, moveDirection);
+        UpdateWallJump(ref velocity, isGrounded, isAttacking, moveDirection);
 
         bool isDashing = IsDashing;
 
         if (isDashing)
         {
             moveDirection = dashDirection;
-        }
-
-        if (moveDirection.sqrMagnitude > 0.001f)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(
-                moveDirection,
-                Vector3.up
-            );
-
-            if (isDashing)
-            {
-                body.MoveRotation(targetRotation);
-            }
-            else
-            {
-                Quaternion nextRotation = Quaternion.RotateTowards(
-                    body.rotation,
-                    targetRotation,
-                    rotationSpeed * (isAttacking ? playerAttack.RotationSpeedMultiplier : 1f)
-                        * Time.fixedDeltaTime
-                );
-
-                body.MoveRotation(nextRotation);
-            }
         }
 
         // Elige la velocidad segun la accion actual. Un ataque puede reducirla.
@@ -250,6 +245,43 @@ public class PlayerMovement : MonoBehaviour
                 sprintJumpAirAcceleration * Time.fixedDeltaTime);
             planarVelocity = sprintJumpVelocity;
         }
+        // Primero asegura la salida de la pared. Despues conserva la velocidad
+        // y permite corregirla con aceleracion, sin invertirla de golpe al pulsar.
+        if (IsWallJump && !IsGrounded)
+        {
+            if (Time.time < wallJumpPushEndTime)
+            {
+                planarVelocity = wallJumpVelocity;
+            }
+            else
+            {
+                Vector3 currentAirVelocity = new Vector3(velocity.x, 0f, velocity.z);
+                planarVelocity = Vector3.MoveTowards(currentAirVelocity, planarVelocity,
+                    wallJumpAirAcceleration * Time.fixedDeltaTime);
+            }
+        }
+
+        // En el salto de pared mira hacia su movimiento real. Mantener el boton
+        // hacia el edificio no gira el modelo antes de que cambie la trayectoria.
+        Vector3 facingDirection = IsWallJump ? planarVelocity : moveDirection;
+        if (facingDirection.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
+            if (isDashing || (IsWallJump && Time.time < wallJumpPushEndTime))
+            {
+                body.MoveRotation(targetRotation);
+            }
+            else
+            {
+                Quaternion nextRotation = Quaternion.RotateTowards(
+                    body.rotation,
+                    targetRotation,
+                    rotationSpeed * (isAttacking ? playerAttack.RotationSpeedMultiplier : 1f)
+                        * Time.fixedDeltaTime
+                );
+                body.MoveRotation(nextRotation);
+            }
+        }
         velocity.x = planarVelocity.x;
         velocity.z = planarVelocity.z;
         MovementVelocity = planarVelocity;
@@ -257,7 +289,11 @@ public class PlayerMovement : MonoBehaviour
         body.linearVelocity = velocity;
 
         // La gravedad extra permite ajustar por separado la subida y la caida.
-        if (!isGrounded || velocity.y > 0f)
+        if (IsSlidingOnWall)
+        {
+            body.AddForce(-Physics.gravity, ForceMode.Acceleration);
+        }
+        else if (!isGrounded || velocity.y > 0f)
         {
             float gravityMultiplier;
 
@@ -354,12 +390,96 @@ public class PlayerMovement : MonoBehaviour
         IsGrounded = false;
         IsPreparingJump = false;
         HasLaunchedJump = true;
+        IsWallJump = false;
         jumpConsumedUntilGrounded = true;
         lastGroundedTime = float.NegativeInfinity;
         IsSprintJump = SprintRequested;
         sprintJumpVelocity = IsSprintJump
             ? Vector3.ProjectOnPlane(moveDirection, Vector3.up) * sprintSpeed * sprintJumpSpeedMultiplier
             : Vector3.zero;
+    }
+
+    // OnCollisionEnter y OnCollisionStay entregan los contactos fisicos.
+    // Solo una fachada marcada y con normal lateral puede servir de pared.
+    private void OnCollisionEnter(Collision collision)
+    {
+        CheckWallContact(collision);
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        CheckWallContact(collision);
+    }
+
+    private void CheckWallContact(Collision collision)
+    {
+        if (collision.collider.GetComponent<WallJumpSurface>() == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            Vector3 normal = collision.GetContact(i).normal;
+            if (Mathf.Abs(normal.y) < 0.2f)
+            {
+                wallCollider = collision.collider;
+                wallNormal = Vector3.ProjectOnPlane(normal, Vector3.up).normalized;
+                lastWallContactTime = Time.time;
+                return;
+            }
+        }
+    }
+
+    private void OnCollisionExit(Collision collision)
+    {
+        if (collision.collider == wallCollider)
+        {
+            wallCollider = null;
+            lastWallContactTime = float.NegativeInfinity;
+        }
+    }
+
+    // FixedUpdate comprueba el contacto, el desbloqueo y si queda el salto extra.
+    // Soltar la direccion conserva el deslizamiento y el salto disponible.
+    // Una direccion activa que no apunta hacia la pared permite soltarse.
+    private void UpdateWallJump(ref Vector3 velocity, bool hasSupport,
+        bool isAttacking, Vector3 moveDirection)
+    {
+        bool touchingWall = wallCollider != null && wallCollider.enabled &&
+            wallCollider.gameObject.activeInHierarchy &&
+            Time.time <= lastWallContactTime + Time.fixedDeltaTime * 1.5f;
+
+        bool hasMoveInput = moveDirection.sqrMagnitude > 0.001f;
+        bool wantsToLeaveWall = hasMoveInput &&
+            Vector3.Dot(moveDirection.normalized, wallNormal) >= -0.1f;
+        bool canWallJump = wallJumpUnlocked && !wallJumpUsed && !hasSupport &&
+            touchingWall && !wantsToLeaveWall && !isAttacking && !IsDashing && !IsPreparingJump;
+
+        IsSlidingOnWall = canWallJump && velocity.y <= 0f;
+
+        if (!canWallJump)
+        {
+            return;
+        }
+
+        if (Time.time <= jumpRequestExpiresAt)
+        {
+            jumpRequestExpiresAt = float.NegativeInfinity;
+            JumpSequence++;
+            LaunchJump(ref velocity, wallNormal);
+            IsSprintJump = false;
+            IsWallJump = true;
+            sprintJumpVelocity = Vector3.zero;
+            wallJumpUsed = true;
+            wallJumpVelocity = wallNormal * wallJumpPushSpeed;
+            wallJumpPushEndTime = Time.time + wallJumpPushDuration;
+            IsSlidingOnWall = false;
+        }
+        else if (IsSlidingOnWall)
+        {
+            velocity.y = -wallSlideSpeed;
+        }
     }
 
     // Al deshabilitar el componente, Unity llama a esta funcion para cancelar
@@ -373,9 +493,14 @@ public class PlayerMovement : MonoBehaviour
         IsPreparingJump = false;
         HasLaunchedJump = false;
         IsSprintJump = false;
+        IsWallJump = false;
         sprintJumpVelocity = Vector3.zero;
         dashEndTime = float.NegativeInfinity;
         dashRequested = false;
+        IsSlidingOnWall = false;
+        wallCollider = null;
+        lastWallContactTime = float.NegativeInfinity;
+        wallJumpPushEndTime = float.NegativeInfinity;
     }
 
     // PlayerRootMotion envia el desplazamiento producido por el clip de animacion.
@@ -383,7 +508,8 @@ public class PlayerMovement : MonoBehaviour
     // en saltos de sprint y ataques en movimiento, que ya controlan su propio avance.
     public void ApplyAnimationRootMotion(Vector3 displacement)
     {
-        if (!isActiveAndEnabled || body == null || IsSprintJump || (playerAttack != null && playerAttack.IsMovingAttack))
+        if (!isActiveAndEnabled || body == null || IsSprintJump || IsWallJump ||
+            IsSlidingOnWall || (playerAttack != null && playerAttack.IsMovingAttack))
         {
             return;
         }
@@ -391,5 +517,22 @@ public class PlayerMovement : MonoBehaviour
         velocity.x += displacement.x / Time.fixedDeltaTime;
         velocity.z += displacement.z / Time.fixedDeltaTime;
         body.linearVelocity = velocity;
+    }
+    public void IncreaseJumpPower(float amount)
+    {
+        jumpSpeed += amount;
+    }
+    public void IncreaseDashDuration(float amount)
+    {
+        dashDuration += amount;
+    }
+    public void MakeDashFree()
+    {
+        dashStaminaCost = 0f;
+    }
+
+    public void UnlockWallJump()
+    {
+        wallJumpUnlocked = true;
     }
 }

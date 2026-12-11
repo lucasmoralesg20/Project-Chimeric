@@ -31,6 +31,7 @@ public class EnemyAttack : MonoBehaviour
     private EnemyChase chase;
     private EnemyKnockback knockback;
     private EnemyHealth health;
+    private EnemyAnimation enemyAnimation;
     private NavMeshAgent agent;
     private Renderer attackRenderer;
     private MaterialPropertyBlock colors;
@@ -49,6 +50,17 @@ public class EnemyAttack : MonoBehaviour
     public bool IsAttacking => isActiveAndEnabled && Phase == AttackPhase.Attacking;
     public bool BlocksMovement => isActiveAndEnabled && Phase != AttackPhase.Guarding;
 
+    // EnemyAnimation usa este avance para sincronizar el clip con el daño real.
+    public float PhaseProgress
+    {
+        get
+        {
+            float duration = Phase == AttackPhase.Windup ? windupDuration :
+                Phase == AttackPhase.Attacking ? activeDuration : recoveryDuration;
+            return Mathf.Clamp01(elapsed / duration);
+        }
+    }
+
     // Unity lo llama una vez para localizar persecucion, vida, empuje y navegacion.
     // Guarda el color y la forma originales del aviso visual y empieza con su
     // collider de ataque cerrado para que el enemigo no dañe estando en reposo.
@@ -57,6 +69,7 @@ public class EnemyAttack : MonoBehaviour
         chase = GetComponent<EnemyChase>();
         knockback = GetComponent<EnemyKnockback>();
         health = GetComponent<EnemyHealth>();
+        enemyAnimation = GetComponent<EnemyAnimation>();
         agent = GetComponent<NavMeshAgent>();
         if (bodyRenderer == null)
         {
@@ -183,6 +196,10 @@ public class EnemyAttack : MonoBehaviour
         agent.ResetPath();
         agent.isStopped = true;
         SetPhase(AttackPhase.Windup);
+        if (enemyAnimation != null)
+        {
+            enemyAnimation.PlayAttack();
+        }
         return true;
     }
 

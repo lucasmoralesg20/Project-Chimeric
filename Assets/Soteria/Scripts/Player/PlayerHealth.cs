@@ -28,6 +28,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public event Action<float, float> HealthChanged;
     // Se emite cuando un golpe deja la vida a cero.
     public event Action Died;
+    private float healthRegenPerSecond;
+    private float healthPerDestroyedObject;
 
     // Unity lo llama al cargar el componente. Localiza las acciones que debera
     // parar al morir y establece la vida inicial en el maximo configurado.
@@ -39,6 +41,37 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         animator = GetComponentInChildren<Animator>(true);
         CurrentHealth = maxHealth;
     }
+    private void Update()
+    {
+        Heal(healthRegenPerSecond * Time.deltaTime);
+    }
+
+    public void IncreaseHealthRegen(float amount)
+    {
+        healthRegenPerSecond += amount;
+    }
+
+    public void IncreaseHealingOnDestruction(float amount)
+    {
+        healthPerDestroyedObject += amount;
+    }
+
+    public void HealOnDestruction()
+    {
+        Heal(healthPerDestroyedObject);
+    }
+
+    private void Heal(float amount)
+    {
+        if (amount <= 0f || IsDead || CurrentHealth >= maxHealth)
+        {
+            return;
+        }
+
+        CurrentHealth = Mathf.Min(CurrentHealth + amount, maxHealth);
+        HealthChanged?.Invoke(CurrentHealth, maxHealth);
+    }
+
 
     // Al habilitarse, comunica la vida actual para que la interfaz pueda dibujarla.
     private void OnEnable()

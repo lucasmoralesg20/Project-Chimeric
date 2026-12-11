@@ -7,7 +7,16 @@ public class StaminaUI : MonoBehaviour
 {
     [SerializeField] private PlayerStamina stamina;
     [SerializeField] private RectTransform fill;
+    private RectTransform bar;
+    private float initialWidth;
+    private float initialMaxStamina;
 
+    private void Awake()
+    {
+        bar = GetComponent<RectTransform>();
+        initialWidth = bar.rect.width;
+        initialMaxStamina = stamina.MaxStamina;
+    }
     // Al habilitarse durante Play, se suscribe a StaminaChanged para recibir cambios
     // y dibuja enseguida la reserva actual, sin esperar a que se gaste o regenere.
     private void OnEnable()
@@ -25,6 +34,8 @@ public class StaminaUI : MonoBehaviour
     // Por ejemplo, 50 de 100 ocupa la mitad de la barra.
     private void Refresh(float current, float maximum)
     {
+        float newWidth = initialWidth * (maximum / initialMaxStamina);
+        bar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, newWidth);
         if (fill != null)
         {
             float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
