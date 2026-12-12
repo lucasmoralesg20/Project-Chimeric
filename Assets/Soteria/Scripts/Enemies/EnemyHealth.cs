@@ -122,15 +122,23 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
 
         Died?.Invoke(this);
+
+        DroneBody droneBody = GetComponent<DroneBody>();
+
         if (enemyAnimation != null)
         {
             enemyAnimation.PlayDeath();
             Destroy(gameObject, enemyAnimation.DeathDuration + 0.15f);
         }
+        else if (droneBody != null)
+        {
+            droneBody.FallAndFade();
+        }
         else
         {
             Destroy(gameObject);
         }
+
         return new DamageResult(applied, true);
     }
 }

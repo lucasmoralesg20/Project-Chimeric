@@ -8,7 +8,7 @@ Esta guía está pensada para quien evalúa el proyecto. Para entenderlo no hace
 
 - Editor: **Unity 6000.3.6f1**. Plataforma objetivo: **Windows**.
 - Renderizado: **Built-in Render Pipeline**. Dependencias principales: **Input System**, **Cinemachine**, **AI Navigation** y **uGUI/TextMesh Pro**. El manifiesto y su archivo de bloqueo están en `Packages/`.
-- El código de juego está en [`Assets/Soteria/Scripts`](Assets/Soteria/Scripts). La escena principal es [`SoteriaWaterfront.unity`](Assets/Soteria/Scenes/SoteriaWaterfront.unity). Los prefabs del jugador y del enemigo son `PF_Chimera` y `PF_Enemy_Basic`.
+- El código de juego está en [`Assets/Soteria/Scripts`](Assets/Soteria/Scripts). La escena principal es [`SoteriaWaterfront.unity`](Assets/Soteria/Scenes/SoteriaWaterfront.unity). El prefab del jugador es `PF_Chimera`; los de enemigos son `PF_Enemy_Basic`, `Drone` y `Tank`.
 - Usa **Git LFS** antes de abrir el proyecto para que los modelos, imágenes y demás binarios no queden como archivos de texto de referencia.
 
 ```sh
@@ -83,13 +83,22 @@ Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena
 
 ## 6. Enemigos: aparición, persecución y ataque
 
-**Aparición.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. La rampa parte de un límite bajo y llega a 15 en cinco minutos de juego: es un tope, no un número garantizado ni una regla de victoria. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
+**Aparición del soldado.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. La rampa parte de un límite bajo y llega a 15 en cinco minutos de juego: es un tope, no un número garantizado ni una regla de victoria. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
 
 **Persecución.** `EnemyChase` dirige al agente hacia el entorno del jugador y deja de perseguir durante estados incompatibles, como un ataque o el retroceso. Si un enemigo no aparece, el primer lugar para mirar es el spawner y su ruta; si aparece pero no llega, revisa al agente y su estado de persecución.
 
 **Ataque.** `EnemyAttack` distingue guardia, preparación, golpe activo y recuperación. La preparación comprueba distancia, desnivel y ruta navegable. El golpe solo puede resolver daño durante su ventana activa y al tocar un collider válido del jugador. Dos enemigos pueden conectar casi juntos y producir una sola reducción visible: `PlayerHealth` comparte un breve intervalo entre daños aceptados.
 
 **Escudo y animación.** `EnemyShield` protege mientras está intacto y el enemigo no está en su fase activa; el golpe que lo rompe no transfiere el exceso a la vida. `EnemyAnimation` sincroniza el avance del clip con la fase del ataque y muestra reacciones de impacto y de muerte. El controlador visual no reemplaza la regla de cuándo está habilitada la hitbox. Los dos clips de martillo comparten el reloj de fases de `EnemyAttack`. En la fase activa, `EnemyAnimation` recorre el segmento del 25 % al 65 % de cada clip mediante `AttackTime`. Cambiar la duración de la fase estira la animación y la ventana de impacto; cambiar el límite de un clip solo ajusta qué poses se ven durante la fase.
+
+### Dron y tanque: dos variantes colocadas en Waterfront
+
+El **dron** y el **tanque** son instancias de escena con referencias a la quimera. No forman parte de las oleadas: el campo `enemyPrefab` de `EnemySpawner` sigue apuntando al soldado con escudo. Esto separa dos preguntas: qué enemigos puede contener Waterfront y cuáles repone el generador durante una partida.
+
+- **Dron.** [`DroneFollow`](Assets/Soteria/Scripts/Enemies/DroneFollow.cs) usa el agente de NavMesh para acercarse y orbitar alrededor del jugador. [`DroneShooter`](Assets/Soteria/Scripts/Enemies/DroneShooter.cs) actúa durante la órbita: comprueba distancia y orientación, traza un rayo y aplica daño si el primer impacto válido corresponde a la vida del jugador. El `LineRenderer` dibuja el disparo; no causa daño. Al morir, `EnemyHealth` delega en `DroneBody`, que interrumpe el movimiento visual de flotación y activa la caída y el fundido.
+- **Tanque.** [`TankAttack`](Assets/Soteria/Scripts/Enemies/TankAttack.cs) usa el NavMesh para acercarse. Al entrar en alcance se detiene, se orienta y entra en una fase de carga. Al disparar toma como destino un punto del NavMesh cercano al jugador; el proyectil visual de **DOTween** describe un arco hasta ese punto. Al llegar, el código resuelve una sola vez el área de efecto y agrupa los colliders por receptor. Puede dañar al jugador y destruir props. Un prop destruido por el tanque no pasa por la rama de recompensas de `PlayerAttack`.
+
+En el Inspector de `SoteriaWaterfront`, revisa el objetivo de `DroneFollow` y la referencia a `PlayerHealth` de `TankAttack`: pertenecen a las instancias de escena. En los prefabs quedan los puntos de origen, las referencias visuales y las capas que filtran el daño. Estas conexiones describen el código y la escena guardada; no acreditan una prueba de una partida ni de la build de Windows.
 
 ## 7. Puntos de inspección para la evaluación
 
@@ -100,7 +109,8 @@ Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena
 | Por qué una pared no permite saltar | Bandera de desbloqueo, `WallJumpSurface` en el collider exacto y estado de movimiento. |
 | Por qué no se abre el panel | `PlayerDestructionPoints`, umbral y conexión de `onLevelUp` con el panel en Waterfront. |
 | Por qué una carta no modifica el HUD | Botón → `UpgradeCard` → `UpgradeMenu` → componente del jugador → evento y suscriptor visual. |
-| Por qué no aparece o no ataca un enemigo | `EnemySpawner`, NavMesh, agente de `PF_Enemy_Basic` y fase de `EnemyAttack`. |
+| Por qué no aparece o no ataca el soldado | `EnemySpawner`, NavMesh, agente de `PF_Enemy_Basic` y fase de `EnemyAttack`. |
+| Qué conecta al dron y al tanque con el jugador | Instancias de Waterfront: objetivo de `DroneFollow`, `PlayerHealth` de `TankAttack` y capas de daño de cada prefab. |
 
 ## 8. Alcance y recursos
 
