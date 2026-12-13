@@ -55,7 +55,9 @@ La **escena** conecta objetos: el HUD, la cámara, el generador y el menú. Los 
 
 `PlayerStamina` concentra los costes. El dash exige su coste completo; el ataque base puede gastar lo que queda si la reserva todavía es positiva. La recuperación tiene un retardo después del gasto. Así, que el jugador pueda atacar con poca estamina no significa que también pueda iniciar un dash. La UI representa los valores actuales del componente, no un cálculo separado de los costes.
 
-**Garras Pegajosas.** La carta desbloquea el salto en pared en `PlayerMovement`. No basta con que el modelo parezca una pared: el collider tocado debe llevar `WallJumpSurface`, el contacto debe ser reciente y su normal debe indicar una superficie adecuada. El deslizamiento limita la caída y el salto empuja en la dirección de la normal, alejando a la quimera de la pared. El salto extra se recupera al tocar suelo. Ese rearme no vuelve a sortear la carta ni elimina el desbloqueo.
+**Dash animado.** Cuando se acepta el dash, `PlayerMovement` registra una nueva secuencia y su duración física. `PlayerAnimation` usa `DashMotionTime` para sincronizar la entrada, la embestida y la recuperación con el clip del Animator. Si una mejora alarga el dash, normalmente se prolonga la parte central, no las poses de entrada y salida. Si no alcanza la estamina, no se inicia una secuencia ni se dispara esa animación.
+
+**Garras Pegajosas.** La carta desbloquea el salto en pared en `PlayerMovement`. No basta con que el modelo parezca una pared: el collider tocado debe llevar `WallJumpSurface`, el contacto debe ser reciente y su normal debe indicar una superficie adecuada. El deslizamiento limita la caída y el salto empuja en la dirección de la normal, alejando a la quimera de la pared. El salto extra se recupera al tocar suelo. Ese rearme no vuelve a sortear la carta ni elimina el desbloqueo. **Piernas de Kaiju** aumenta la velocidad vertical inicial tanto del salto de suelo como del de pared; el empuje horizontal de pared tiene su propio ajuste.
 
 ## 4. De un golpe a un cambio en el juego
 
@@ -66,6 +68,10 @@ La **escena** conecta objetos: el HUD, la cámara, el generador y el menú. Los 
 5. **Feedback.** El ataque confirmado alimenta los efectos de impacto y cámara. El hit-stop es una pausa breve de presentación; no decide por sí solo si el golpe hizo daño.
 
 **Para comprobarlo en el Inspector:** localiza los colliders habilitados por el ataque, sus capas y el receptor que está en el objeto padre. Si un efecto visual aparece pero no baja la vida, sigue primero el resultado del golpe; un escudo que absorbe daño es distinto de una ventana que nunca se abrió.
+
+### Embestida: del contacto del Rigidbody al empuje
+
+Al empezar un dash, `PlayerMovement` abre un registro de impactos distinto del de las manos. Durante el desplazamiento entrega los contactos físicos a `PlayerAttack`: si el receptor acepta el daño, no puede recibir otro golpe de esa misma embestida aunque tenga varios colliders. La embestida usa la misma resolución de bajas y recompensas que el ataque de mano, pero transmite a `EnemyHealth` un indicador de dash y un multiplicador de retroceso. El escudo sigue absorbiendo daño; el dash puede apartar a un soldado aunque la vida no baje. `EnemyKnockback` aplica el desplazamiento, limitado por el espacio navegable. El Inspector de `PF_Chimera` separa el daño y el empuje del dash de su duración y de los parámetros de animación.
 
 ## 5. Destrucción, crecimiento y elección de mejora
 
@@ -91,14 +97,21 @@ Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena
 
 **Escudo y animación.** `EnemyShield` protege mientras está intacto y el enemigo no está en su fase activa; el golpe que lo rompe no transfiere el exceso a la vida. `EnemyAnimation` sincroniza el avance del clip con la fase del ataque y muestra reacciones de impacto y de muerte. El controlador visual no reemplaza la regla de cuándo está habilitada la hitbox. Los dos clips de martillo comparten el reloj de fases de `EnemyAttack`. En la fase activa, `EnemyAnimation` recorre el segmento del 25 % al 65 % de cada clip mediante `AttackTime`. Cambiar la duración de la fase estira la animación y la ventana de impacto; cambiar el límite de un clip solo ajusta qué poses se ven durante la fase.
 
-### Dron y tanque: dos variantes colocadas en Waterfront
+### Dron y tanque: refuerzos con horarios propios
 
-El **dron** y el **tanque** son instancias de escena con referencias a la quimera. No forman parte de las oleadas: el campo `enemyPrefab` de `EnemySpawner` sigue apuntando al soldado con escudo. Esto separa dos preguntas: qué enemigos puede contener Waterfront y cuáles repone el generador durante una partida.
+Waterfront combina tres tipos: soldado con escudo, dron y tanque. El generador conserva la rampa del soldado y habilita dos grupos adicionales:
+
+| Grupo | Primer minuto habilitado | Tope del grupo | Intervalo entre intentos |
+| --- | --- | --- | --- |
+| Dron | 2 | 3 | De 20 a 8 segundos |
+| Tanque | 4 | 2 | De 30 a 14 segundos |
+
+Cada grupo acelera durante los cuatro minutos siguientes a su activación. Son valores del Inspector de Waterfront, no promesas de que aparezca exactamente un enemigo en ese instante: el generador todavía comprueba cupos, espacio y ruta en NavMesh. El reloj mide tiempo de partida y se detiene con la pausa.
 
 - **Dron.** [`DroneFollow`](Assets/Soteria/Scripts/Enemies/DroneFollow.cs) usa el agente de NavMesh para acercarse y orbitar alrededor del jugador. [`DroneShooter`](Assets/Soteria/Scripts/Enemies/DroneShooter.cs) actúa durante la órbita: comprueba distancia y orientación, traza un rayo y aplica daño si el primer impacto válido corresponde a la vida del jugador. El `LineRenderer` dibuja el disparo; no causa daño. Al morir, `EnemyHealth` delega en `DroneBody`, que interrumpe el movimiento visual de flotación y activa la caída y el fundido.
-- **Tanque.** [`TankAttack`](Assets/Soteria/Scripts/Enemies/TankAttack.cs) usa el NavMesh para acercarse. Al entrar en alcance se detiene, se orienta y entra en una fase de carga. Al disparar toma como destino un punto del NavMesh cercano al jugador; el proyectil visual de **DOTween** describe un arco hasta ese punto. Al llegar, el código resuelve una sola vez el área de efecto y agrupa los colliders por receptor. Puede dañar al jugador y destruir props. Un prop destruido por el tanque no pasa por la rama de recompensas de `PlayerAttack`.
+- **Tanque.** [`TankAttack`](Assets/Soteria/Scripts/Enemies/TankAttack.cs) usa el NavMesh para acercarse. Al entrar en alcance se detiene, se orienta y entra en una fase de carga con un efecto de partículas asignado en el prefab. Al disparar toma como destino un punto del NavMesh cercano al jugador; el proyectil visual de **DOTween** describe un arco hasta ese punto. Al llegar, el código resuelve una sola vez el área de efecto y agrupa los colliders por receptor. Puede dañar al jugador y destruir props. Un prop destruido por el tanque no pasa por la rama de recompensas de `PlayerAttack`.
 
-En el Inspector de `SoteriaWaterfront`, revisa el objetivo de `DroneFollow` y la referencia a `PlayerHealth` de `TankAttack`: pertenecen a las instancias de escena. En los prefabs quedan los puntos de origen, las referencias visuales y las capas que filtran el daño. Estas conexiones describen el código y la escena guardada; no acreditan una prueba de una partida ni de la build de Windows.
+En el Inspector de `SoteriaWaterfront`, revisa los campos `drones` y `tanks` de `EnemySpawner`. Las instancias ya colocadas en la escena tienen referencias al jugador; a las creadas durante la partida el generador les asigna el objetivo después de instanciarlas. `DroneShooter` resuelve esa referencia en `Update`, no en `Awake`. En los prefabs quedan los puntos de origen, los efectos y las capas de daño. Esta descripción se basa en la configuración guardada y el código; no certifica la ejecución de la build.
 
 ## 7. Puntos de inspección para la evaluación
 
@@ -110,10 +123,12 @@ En el Inspector de `SoteriaWaterfront`, revisa el objetivo de `DroneFollow` y la
 | Por qué no se abre el panel | `PlayerDestructionPoints`, umbral y conexión de `onLevelUp` con el panel en Waterfront. |
 | Por qué una carta no modifica el HUD | Botón → `UpgradeCard` → `UpgradeMenu` → componente del jugador → evento y suscriptor visual. |
 | Por qué no aparece o no ataca el soldado | `EnemySpawner`, NavMesh, agente de `PF_Enemy_Basic` y fase de `EnemyAttack`. |
-| Qué conecta al dron y al tanque con el jugador | Instancias de Waterfront: objetivo de `DroneFollow`, `PlayerHealth` de `TankAttack` y capas de daño de cada prefab. |
+| Cuándo se habilitan los refuerzos | `EnemySpawner` en Waterfront: horario, tope y ritmo de `drones` / `tanks`. |
+| Qué conecta cada refuerzo con el jugador | Asignación del objetivo al crear el prefab, `DroneFollow`, `TankAttack` y capas de daño. |
+| Por qué la embestida aparta sin bajar vida | Contacto físico, `DamageInfo.IsDash`, escudo en `EnemyHealth` y desplazamiento de `EnemyKnockback`. |
 
 ## 8. Alcance y recursos
 
-La escena de referencia configura un tipo de enemigo cuerpo a cuerpo con escudo. Sus variantes de animación no equivalen a tipos de enemigo distintos. La destrucción descrita aquí corresponde a objetos con reemplazo fracturado, no a un sistema general de colapso estructural de la ciudad. El reinicio al morir tampoco equivale a una condición de victoria. Se documenta lo conectado en la escena; la confirmación del reinicio de mejoras es una observación de juego, no una validación independiente de todas las cartas ni de la build de entrega.
+Waterfront configura tres tipos de enemigo: soldado con escudo, dron y tanque. Los dos clips de martillo son variantes de ataque del mismo soldado, no tipos adicionales. La destrucción descrita aquí corresponde a objetos con reemplazo fracturado, no a un sistema general de colapso estructural de la ciudad. El reinicio al morir tampoco equivale a una condición de victoria. Se documenta lo conectado en la escena; la confirmación del reinicio de mejoras es una observación de juego, no una validación independiente de todas las cartas ni de la build de entrega.
 
 Conserva los archivos `.meta` junto a sus recursos, porque Unity guarda las referencias por GUID. Las cachés, ajustes de usuario, logs y builds no son código fuente. Los recursos Kenney incluyen sus avisos CC0. Los modelos, fuentes y efectos de terceros deben instalarse o distribuirse según la licencia de cada recurso; que Unity pueda importarlos no implica permiso para publicar sus fuentes.

@@ -59,7 +59,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
 
         // Un golpe absorbido no pasa a la vida, ni siquiera si rompe el escudo.
-        // El empuje es menor al bloquear y mayor al romperlo.
+        // El bloqueo reduce el empuje de un golpe normal. El dash conserva su
+        // empuje para abrir camino; el escudo sigue absorbiendo el mismo daño.
         if (shield != null && shield.TryAbsorb(damage, out DamageResult blocked))
         {
             if (enemyAnimation != null)
@@ -68,8 +69,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             }
             if (knockback != null)
             {
-                knockback.Apply(damage.Direction, blocked.ShieldBroken
-                    ? shieldBreakKnockbackMultiplier : guardedKnockbackMultiplier);
+                float shieldMultiplier = blocked.ShieldBroken
+                    ? shieldBreakKnockbackMultiplier : (damage.IsDash ? 1f : guardedKnockbackMultiplier);
+                knockback.Apply(damage.Direction, damage.KnockbackMultiplier * shieldMultiplier, damage.IsDash);
             }
             return blocked;
         }
@@ -88,7 +90,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             }
             if (knockback != null)
             {
-                knockback.Apply(damage.Direction);
+                knockback.Apply(damage.Direction, damage.KnockbackMultiplier, damage.IsDash);
             }
             return new DamageResult(applied, false);
         }

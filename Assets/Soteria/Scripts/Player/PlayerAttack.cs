@@ -16,6 +16,11 @@ public class PlayerAttack : MonoBehaviour
 
     [Header("Dano por golpe")]
     [SerializeField, Min(0f)] private float damage = 10f;
+    [SerializeField, Min(0f)] private float dashDamage = 5f;
+    [Tooltip("Multiplica la distancia de empuje al golpear con el dash.")]
+    [SerializeField, Min(0f)] private float dashKnockbackMultiplier = 2.5f;
+    [Tooltip("Parte del empuje del dash dirigida hacia el lado del enemigo para abrir camino.")]
+    [SerializeField, Range(0f, 1f)] private float dashSidewaysBias = 0.75f;
     [SerializeField] private LayerMask damageLayers = 1;
 
     [Header("Stamina")]
@@ -54,6 +59,7 @@ public class PlayerAttack : MonoBehaviour
     private float attackStartDeadline;
     private Transform damageSource;
     private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+    private readonly HashSet<IDamageable> dashHitTargets = new HashSet<IDamageable>();
 
     public PlayerDestructionPoints playerPoints;
     public PlayerHealth playerHealth;
@@ -333,10 +339,9 @@ public class PlayerAttack : MonoBehaviour
     public bool TryDamageTarget(Collider handCollider, Collider other)
     {
         if (!isActiveAndEnabled || !isAttacking || Time.timeScale <= 0f ||
-            handCollider == null || !handCollider.enabled || other == null || !other.enabled ||
+            handCollider == null || !handCollider.enabled ||
             (handCollider != leftHandCollider && handCollider != rightHandCollider) ||
-            (damageLayers.value & (1 << other.gameObject.layer)) == 0 ||
-            other.transform.IsChildOf(damageSource))
+            !CanHit(other))
         {
             return false;
         }
@@ -358,14 +363,105 @@ public class PlayerAttack : MonoBehaviour
 
         Vector3 point = FindImpactPoint(handCollider.bounds.center, other.bounds, direction.normalized);
         var hit = new DamageInfo(damage, point, direction, damageSource.gameObject);
-        DamageResult result = receiver.TakeDamage(hit);
+        DamageResult result = ApplyHit(receiver, hit);
         if (!result.WasApplied)
         {
             hitTargets.Remove(receiver);
             return false;
         }
 
-        if (result.Destroyed)
+        HitConfirmed?.Invoke(hit, result, handCollider == rightHandCollider);
+        return true;
+    }
+
+    public void BeginDashDamage()
+    {
+        dashHitTargets.Clear();
+    }
+
+    // Los contactos fisicos pueden repetirse mientras se mantiene el choque.
+    // Cada objetivo puede aceptar un solo golpe durante este dash.
+    public void TryDamageDashContact(Collision collision, Vector3 dashDirection)
+    {
+        if (!isActiveAndEnabled || Time.timeScale <= 0f || dashDamage <= 0f ||
+            collision.contactCount == 0)
+        {
+            return;
+        }
+
+        Collider other = collision.collider;
+        if (!CanHit(other))
+        {
+            return;
+        }
+
+        IDamageable receiver = other.GetComponentInParent<IDamageable>();
+        if (receiver == null || !dashHitTargets.Add(receiver))
+        {
+            return;
+        }
+
+        Vector3 point = collision.GetContact(0).point;
+        Vector3 pushDirection = GetDashPushDirection(other, dashDirection);
+        var hit = new DamageInfo(dashDamage, point, pushDirection, damageSource.gameObject,
+            dashKnockbackMultiplier, isDash: true);
+        if (!ApplyHit(receiver, hit).WasApplied)
+        {
+            dashHitTargets.Remove(receiver);
+        }
+    }
+
+    // Empuja hacia el lado que ocupa el objetivo respecto de la trayectoria.
+    // Conserva algo de avance, pero evita arrastrarlo siempre delante del jugador.
+    private Vector3 GetDashPushDirection(Collider other, Vector3 forward)
+    {
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.0001f)
+        {
+            forward = damageSource.forward;
+            forward.y = 0f;
+        }
+        forward.Normalize();
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        float side = Vector3.Dot(other.bounds.center - damageSource.position, right);
+        Vector3 outward = right * (side < 0f ? -1f : 1f);
+        Vector3 preferred = Vector3.Lerp(forward, outward, dashSidewaysBias).normalized;
+
+        // Junto a una pared o un borde, aparta al enemigo hacia el lado libre.
+        // El NavMesh seguira limitando el desplazamiento si ambos lados se cierran.
+        var agent = other.GetComponentInParent<UnityEngine.AI.NavMeshAgent>();
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            Collider body = damageSource.GetComponent<Collider>();
+            float bodyRadius = body != null
+                ? Mathf.Max(body.bounds.extents.x, body.bounds.extents.z) : 1f;
+            float clearance = bodyRadius + agent.radius + 0.25f;
+            Vector3 alternate = Vector3.Lerp(forward, -outward, dashSidewaysBias).normalized;
+            float preferredSpace = agent.Raycast(agent.nextPosition + preferred * clearance,
+                out UnityEngine.AI.NavMeshHit preferredEdge)
+                ? Vector3.Distance(agent.nextPosition, preferredEdge.position) : clearance;
+            float alternateSpace = agent.Raycast(agent.nextPosition + alternate * clearance,
+                out UnityEngine.AI.NavMeshHit alternateEdge)
+                ? Vector3.Distance(agent.nextPosition, alternateEdge.position) : clearance;
+            if (preferredSpace < clearance && alternateSpace > preferredSpace)
+            {
+                return alternate;
+            }
+        }
+        return preferred;
+    }
+
+    private bool CanHit(Collider other)
+    {
+        return other != null && other.enabled &&
+            (damageLayers.value & (1 << other.gameObject.layer)) != 0 &&
+            !other.transform.IsChildOf(damageSource);
+    }
+
+    private DamageResult ApplyHit(IDamageable receiver, DamageInfo hit)
+    {
+        DamageResult result = receiver.TakeDamage(hit);
+        if (result.WasApplied && result.Destroyed)
         {
             if (receiver is EnemyHealth enemy)
             {
@@ -378,8 +474,7 @@ public class PlayerAttack : MonoBehaviour
             }
         }
 
-        HitConfirmed?.Invoke(hit, result, handCollider == rightHandCollider);
-        return true;
+        return result;
     }
 
     // Calcula un punto en la superficie de la caja que envuelve al objetivo.

@@ -2742,6 +2742,20 @@ MonoBehaviour:
   timeToMaximumSpawn: 600
   spawnInterval: 5
   minimumSpawnInterval: 1
+  drones:
+    prefab: {fileID: 3381702273300422244, guid: ab5c14901724afa408924f5eb38c36d5, type: 3}
+    startMinute: 2
+    maxAlive: 3
+    initialInterval: 20
+    finalInterval: 8
+    rampMinutes: 4
+  tanks:
+    prefab: {fileID: 6901112935219068562, guid: b325e3427c65bcc4b8c0c7ad242efb26, type: 3}
+    startMinute: 4
+    maxAlive: 2
+    initialInterval: 30
+    finalInterval: 14
+    rampMinutes: 4
   minimumSpawnDistance: 15
   maximumSpawnDistance: 30
   minimumSpawnSeparation: 5
@@ -3719,6 +3733,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Drone
       objectReference: {fileID: 0}
+    - target: {fileID: 6231398539764442795, guid: ab5c14901724afa408924f5eb38c36d5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3745,9 +3763,17 @@ PrefabInstance:
       propertyPath: blastWarning
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 6304700117269009476, guid: b325e3427c65bcc4b8c0c7ad242efb26, type: 3}
+      propertyPath: explosionPrefab
+      value: 
+      objectReference: {fileID: 358637981425055526, guid: 8eb503696b886e04faff8fc0f480d473, type: 3}
     - target: {fileID: 6534159987900966501, guid: b325e3427c65bcc4b8c0c7ad242efb26, type: 3}
       propertyPath: m_Name
       value: Tank
+      objectReference: {fileID: 0}
+    - target: {fileID: 6534159987900966501, guid: b325e3427c65bcc4b8c0c7ad242efb26, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7282610608619400617, guid: b325e3427c65bcc4b8c0c7ad242efb26, type: 3}
       propertyPath: m_LocalPosition.x

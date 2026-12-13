@@ -11,6 +11,7 @@ public class DroneFollow : MonoBehaviour
 
     private NavMeshAgent agent;
     private EnemyHealth droneHealth;
+    private EnemyKnockback knockback;
     private float nextDestinationTime;
 
     private Vector3 orbitStartDirection;
@@ -21,18 +22,35 @@ public class DroneFollow : MonoBehaviour
     public bool IsStill => agent.velocity.sqrMagnitude <= 0.05f;
     public bool IsOrbiting => orbitTween != null;
 
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+    }
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         droneHealth = GetComponent<EnemyHealth>();
+        knockback = GetComponent<EnemyKnockback>();
     }
 
     private void Update()
     {
-        if (droneHealth.IsDead)
+        if (droneHealth.IsDead || target == null)
         {
             StopOrbit();
             return;
+        }
+
+        // Durante la embestida el empuje controla el agente; no solicita otra orbita.
+        if (knockback != null && knockback.IsActive)
+        {
+            StopOrbit();
+            return;
+        }
+        if (agent.enabled && agent.isOnNavMesh && agent.isStopped)
+        {
+            agent.isStopped = false;
         }
 
         Vector3 fromPlayer = transform.position - target.position;

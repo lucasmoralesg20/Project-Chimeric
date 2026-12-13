@@ -53,6 +53,7 @@ public class PlayerMovement : MonoBehaviour
     private InputAction dashAction;
     private bool dashRequested;
     private Vector3 dashDirection;
+    private float dashStartTime;
     private float dashEndTime;
     private float nextDashTime;
     private PlayerAttack playerAttack;
@@ -91,6 +92,13 @@ public class PlayerMovement : MonoBehaviour
     public bool IsSlidingOnWall { get; private set; }
     public bool WallJumpUnlocked => wallJumpUnlocked;
     public bool IsDashing => Time.time < dashEndTime;
+    // Estado del ultimo paso fisico: comparte instante con MovementVelocity y
+    // SprintRequested para que la animacion elija bien la salida del dash.
+    public bool IsDashMovementActive { get; private set; }
+    // Solo cambia cuando se acepta un dash; la animacion no se activa si falta stamina.
+    public int DashSequence { get; private set; }
+    public float CurrentDashDuration { get; private set; }
+    public float DashElapsedTime => Mathf.Clamp(Time.time - dashStartTime, 0f, CurrentDashDuration);
     public bool IsJumping => IsPreparingJump || !IsGrounded;
     // Aumenta al aceptar un salto. PlayerAnimation detecta el cambio para iniciar su clip.
     public int JumpSequence { get; private set; }
@@ -201,8 +209,15 @@ public class PlayerMovement : MonoBehaviour
         {
             dashDirection = moveDirection.normalized;
 
-            dashEndTime = Time.time + dashDuration;
+            CurrentDashDuration = dashDuration;
+            DashSequence++;
+            dashStartTime = Time.time;
+            dashEndTime = dashStartTime + CurrentDashDuration;
             nextDashTime = dashEndTime + dashCooldown;
+            if (playerAttack != null)
+            {
+                playerAttack.BeginDashDamage();
+            }
         }
 
         dashRequested = false;
@@ -212,6 +227,7 @@ public class PlayerMovement : MonoBehaviour
         UpdateWallJump(ref velocity, isGrounded, isAttacking, moveDirection);
 
         bool isDashing = IsDashing;
+        IsDashMovementActive = isDashing;
 
         if (isDashing)
         {
@@ -399,16 +415,24 @@ public class PlayerMovement : MonoBehaviour
             : Vector3.zero;
     }
 
-    // OnCollisionEnter y OnCollisionStay entregan los contactos fisicos.
-    // Solo una fachada marcada y con normal lateral puede servir de pared.
+    // OnCollisionEnter y OnCollisionStay tambien detectan un dash que empieza en contacto.
     private void OnCollisionEnter(Collision collision)
     {
-        CheckWallContact(collision);
+        CheckContact(collision);
     }
 
     private void OnCollisionStay(Collision collision)
     {
+        CheckContact(collision);
+    }
+
+    private void CheckContact(Collision collision)
+    {
         CheckWallContact(collision);
+        if (isActiveAndEnabled && IsDashing && playerAttack != null)
+        {
+            playerAttack.TryDamageDashContact(collision, dashDirection);
+        }
     }
 
     private void CheckWallContact(Collision collision)
@@ -496,6 +520,7 @@ public class PlayerMovement : MonoBehaviour
         IsWallJump = false;
         sprintJumpVelocity = Vector3.zero;
         dashEndTime = float.NegativeInfinity;
+        IsDashMovementActive = false;
         dashRequested = false;
         IsSlidingOnWall = false;
         wallCollider = null;
@@ -505,10 +530,10 @@ public class PlayerMovement : MonoBehaviour
 
     // PlayerRootMotion envia el desplazamiento producido por el clip de animacion.
     // Lo convierte en velocidad horizontal adicional para el Rigidbody. Lo ignora
-    // en saltos de sprint y ataques en movimiento, que ya controlan su propio avance.
+    // durante dash, saltos de sprint y ataques en movimiento, que controlan su avance.
     public void ApplyAnimationRootMotion(Vector3 displacement)
     {
-        if (!isActiveAndEnabled || body == null || IsSprintJump || IsWallJump ||
+        if (!isActiveAndEnabled || body == null || IsDashing || IsSprintJump || IsWallJump ||
             IsSlidingOnWall || (playerAttack != null && playerAttack.IsMovingAttack))
         {
             return;

@@ -9,6 +9,8 @@ public class EnemyKnockback : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float pushDistance = 1.8f;
     [SerializeField, Min(0.01f)] private float duration = 0.22f;
+    [Tooltip("Permite añadir reaccion al dash sin cambiar los golpes normales de este enemigo.")]
+    [SerializeField] private bool dashOnly;
 
     private NavMeshAgent agent;
     private Vector3 direction;
@@ -26,9 +28,9 @@ public class EnemyKnockback : MonoBehaviour
     // EnemyHealth la llama al recibir un golpe. Prepara un empuje horizontal
     // en pushDirection y multiplica la distancia segun bloqueo o rotura del escudo.
     // Detiene la ruta normal; Update realizara el desplazamiento durante varios frames.
-    public void Apply(Vector3 pushDirection, float multiplier = 1f)
+    public void Apply(Vector3 pushDirection, float multiplier = 1f, bool isDash = false)
     {
-        if (!Application.isPlaying || !isActiveAndEnabled || !agent.enabled ||
+        if ((dashOnly && !isDash) || !Application.isPlaying || !isActiveAndEnabled || !agent.enabled ||
             !agent.isOnNavMesh || multiplier <= 0f)
         {
             return;

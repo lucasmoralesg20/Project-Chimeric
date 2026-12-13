@@ -25,6 +25,7 @@ public class TankAttack : MonoBehaviour
     private float fireAt;
     private NavMeshAgent agent;
     private EnemyHealth health;
+    private EnemyKnockback knockback;
     private bool originalUpdateRotation;
     private GameObject projectile;
     private Tween flight;
@@ -32,10 +33,16 @@ public class TankAttack : MonoBehaviour
     private float nextAttackTime;
     private float nextMoveCheck;
 
+    public void SetTarget(PlayerHealth newTarget)
+    {
+        player = newTarget;
+    }
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         health = GetComponent<EnemyHealth>();
+        knockback = GetComponent<EnemyKnockback>();
         originalUpdateRotation = agent.updateRotation;
         agent.stoppingDistance = attackRange - 0.5f;
     }
@@ -45,6 +52,12 @@ public class TankAttack : MonoBehaviour
         if (!agent.isOnNavMesh || health.IsDead || player == null || player.IsDead)
         {
             StopTank();
+            return;
+        }
+
+        if (knockback != null && knockback.IsActive)
+        {
+            SetCharging(false);
             return;
         }
 

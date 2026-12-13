@@ -10,6 +10,13 @@ public class PlayerAnimation : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField, Min(0f)] private float dampTime = 0.1f;
 
+    [Header("Dash")]
+    [SerializeField] private AnimationClip dashAnimation;
+    [Tooltip("Segundos para adoptar la pose de embestida. Las mejoras prolongan la parte central del dash.")]
+    [SerializeField, Min(0f)] private float dashEntryDuration = 0.05f;
+    [Tooltip("Segundos finales para recuperar el torso antes de volver a locomocion.")]
+    [SerializeField, Min(0f)] private float dashRecoveryDuration = 0.07f;
+
     [Header("Salto en dos clips")]
     [Tooltip("El frame 38 original queda en el segundo 0.4 de Jump_Start (1.2 s).")]
     [SerializeField, Range(0f, 1f)] private float takeoffNormalizedTime = 1f / 3f;
@@ -26,6 +33,12 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int SpeedId = Animator.StringToHash("Speed");
     private static readonly int SprintingId = Animator.StringToHash("Sprinting");
     private static readonly int LocomotionRateId = Animator.StringToHash("LocomotionRate");
+    private static readonly int DashId = Animator.StringToHash("Dash");
+    private static readonly int DashingId = Animator.StringToHash("Dashing");
+    private static readonly int DashMotionTimeId = Animator.StringToHash("DashMotionTime");
+    // Limites de las fases en el clip corto: frames 2.5 y 10.9 dentro de 1-13.
+    private const float DashChargeStart = 0.125f;
+    private const float DashChargeEnd = 0.825f;
     private static readonly int JumpId = Animator.StringToHash("Jump");
     private static readonly int JumpingId = Animator.StringToHash("Jumping");
     private static readonly int FallingId = Animator.StringToHash("Falling");
@@ -34,6 +47,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int JumpFallTimeId = Animator.StringToHash("JumpFallTime");
     private PlayerMovement movement;
     private PlayerAttack playerAttack;
+    private int observedDashSequence;
     private int observedJumpSequence;
     private bool jumpAnimationActive;
     private bool fallAnimationActive;
@@ -66,11 +80,79 @@ public class PlayerAnimation : MonoBehaviour
         }
     }
 
-    // Cada frame actualiza por separado las animaciones de caminar/correr y de salto.
+    // Cada frame coordina caminar/correr, dash y salto con el movimiento real.
     private void Update()
     {
         UpdateMovementAnimation();
+        UpdateDashAnimation();
         UpdateJumpAnimation();
+    }
+
+    // Mantiene rapidas la entrada y la recuperacion, y adapta la parte central
+    // al dash aceptado. Motion Time muestra la pose sin acelerar pasos de las piernas.
+    private void UpdateDashAnimation()
+    {
+        if (movement == null)
+        {
+            return;
+        }
+
+        // Espera el estado del paso fisico que tambien actualiza velocidad y sprint.
+        // Asi la salida no elige Walk un frame antes de recibir SprintRequested.
+        bool isDashing = movement.IsDashMovementActive;
+        animator.SetBool(DashingId, isDashing);
+        if (dashAnimation == null)
+        {
+            return;
+        }
+
+        animator.SetFloat(DashMotionTimeId, isDashing
+            ? GetDashMotionTime(movement.DashElapsedTime, movement.CurrentDashDuration)
+            : 1f);
+
+        if (observedDashSequence != movement.DashSequence)
+        {
+            observedDashSequence = movement.DashSequence;
+            if (isDashing)
+            {
+                animator.ResetTrigger(DashId);
+                animator.SetTrigger(DashId);
+            }
+        }
+
+        if (!isDashing)
+        {
+            animator.ResetTrigger(DashId);
+        }
+    }
+
+    // Convierte segundos fisicos en tiempo normalizado del clip (0-1).
+    // Si un dash fuera mas corto que entrada + recuperacion, reduce ambas
+    // proporcionalmente para evitar divisiones por cero o fases que se solapen.
+    private float GetDashMotionTime(float elapsed, float duration)
+    {
+        duration = Mathf.Max(0.001f, duration);
+        float entry = Mathf.Max(0f, dashEntryDuration);
+        float recovery = Mathf.Max(0f, dashRecoveryDuration);
+        float scale = Mathf.Min(1f, duration / Mathf.Max(0.001f, entry + recovery));
+        entry *= scale;
+        recovery *= scale;
+        float recoveryStart = duration - recovery;
+
+        if (entry > 0f && elapsed < entry)
+        {
+            return Mathf.Lerp(0f, DashChargeStart, elapsed / entry);
+        }
+
+        if (elapsed < recoveryStart && recoveryStart > entry)
+        {
+            return Mathf.Lerp(DashChargeStart, DashChargeEnd,
+                (elapsed - entry) / (recoveryStart - entry));
+        }
+
+        return recovery > 0f
+            ? Mathf.Lerp(DashChargeEnd, 1f, (elapsed - recoveryStart) / recovery)
+            : 1f;
     }
 
     // Update la llama para coordinar preparacion, subida, caida y aterrizaje.

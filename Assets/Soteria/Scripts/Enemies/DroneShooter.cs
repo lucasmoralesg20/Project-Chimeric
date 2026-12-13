@@ -20,8 +20,6 @@ public class DroneShooter : MonoBehaviour
     {
         droneHealth = GetComponent<EnemyHealth>();
         follow = GetComponent<DroneFollow>();
-        playerHealth = follow.Target.GetComponent<PlayerHealth>();
-        playerBody = follow.Target.GetComponent<CapsuleCollider>();
 
         shotLine.positionCount = 2;
         shotLine.useWorldSpace = true;
@@ -32,19 +30,32 @@ public class DroneShooter : MonoBehaviour
 
     private void Update()
     {
-        if (droneHealth.IsDead)
+        if (droneHealth.IsDead || !follow.IsOrbiting ||
+            Time.timeScale <= 0f || Time.time < nextShotTime)
         {
             return;
         }
-        if (!follow.IsOrbiting || playerHealth.IsDead ||
-            Time.timeScale == 0f || Time.time < nextShotTime)
+
+        Transform target = follow.Target;
+        if (target == null)
+        {
+            return;
+        }
+
+        // El spawner puede entregar el objetivo despues de Awake.
+        if (playerHealth == null || playerHealth.transform != target)
+        {
+            playerHealth = target.GetComponent<PlayerHealth>();
+            playerBody = target.GetComponent<CapsuleCollider>();
+        }
+        if (playerHealth == null || playerBody == null || playerHealth.IsDead)
         {
             return;
         }
 
         Vector3 aim = playerBody.bounds.center - shootPoint.position;
 
-        Vector3 horizontalDirection = follow.Target.position - transform.position;
+        Vector3 horizontalDirection = target.position - transform.position;
         horizontalDirection.y = 0f;
 
         if (aim.magnitude > shotRange ||

@@ -7,6 +7,23 @@ using UnityEngine.AI;
 [DisallowMultipleComponent]
 public class EnemySpawner : MonoBehaviour
 {
+    private enum EnemyKind { Soldier, Drone, Tank }
+
+    [System.Serializable]
+    private sealed class SpawnSchedule
+    {
+        public EnemyHealth prefab;
+        [Tooltip("Minuto de partida en el que empieza a aparecer este grupo.")]
+        [Min(0f)] public float startMinute;
+        [Min(0)] public int maxAlive = 1;
+        [Min(0.1f)] public float initialInterval = 20f;
+        [Min(0.1f)] public float finalInterval = 8f;
+        [Tooltip("Minutos desde el inicio del grupo hasta el ritmo final.")]
+        [Min(0.1f)] public float rampMinutes = 4f;
+
+        [System.NonSerialized] public float nextSpawnAt;
+    }
+
     [Header("Referencias")]
     [SerializeField] private EnemyHealth enemyPrefab;
     [Tooltip("Si esta vacio, busca el objeto con tag Player.")]
@@ -25,6 +42,20 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField, Min(0.1f)] private float spawnInterval = 3f;
     [Tooltip("Segundos entre intentos al llegar a la presion maxima. Debe ser menor o igual que el intervalo inicial.")]
     [SerializeField, Min(0.1f)] private float minimumSpawnInterval = 0.5f;
+
+    [Header("Drones y tanques")]
+    [SerializeField] private SpawnSchedule drones = new SpawnSchedule
+    {
+        startMinute = 4f,
+        maxAlive = 3
+    };
+    [SerializeField] private SpawnSchedule tanks = new SpawnSchedule
+    {
+        startMinute = 6f,
+        maxAlive = 2,
+        initialInterval = 30f,
+        finalInterval = 14f
+    };
 
     [Header("Zona de aparicion alrededor del jugador")]
     [SerializeField, Min(1f)] private float minimumSpawnDistance = 12f;
@@ -61,6 +92,8 @@ public class EnemySpawner : MonoBehaviour
     {
         elapsedTime = 0f;
         spawnTimer = 0f;
+        drones.nextSpawnAt = 0f;
+        tanks.nextSpawnAt = 0f;
         UpdateSpawnDifficulty();
 
         // Tambien cuenta las capsulas que ya se colocaron bajo este spawner.
@@ -69,7 +102,7 @@ public class EnemySpawner : MonoBehaviour
             RegisterEnemy(enemy);
         }
         FindPlayerIfNeeded();
-        int missing = currentAliveLimit - aliveEnemies.Count;
+        int missing = currentAliveLimit - CountAlive(EnemyKind.Soldier);
         for (int i = 0; i < missing; i++)
         {
             TrySpawnEnemy(out _);
@@ -93,12 +126,14 @@ public class EnemySpawner : MonoBehaviour
         UpdateSpawnDifficulty();
 
         spawnTimer += Time.deltaTime;
-        if (spawnTimer < currentSpawnInterval)
+        if (spawnTimer >= currentSpawnInterval)
         {
-            return;
+            spawnTimer = 0f;
+            TrySpawnEnemy(out _);
         }
-        spawnTimer = 0f;
-        TrySpawnEnemy(out _);
+
+        UpdateTimedSpawn(drones);
+        UpdateTimedSpawn(tanks);
     }
 
     // Convierte el tiempo transcurrido en un avance de 0 (inicio) a 1 (maximo).
@@ -119,22 +154,45 @@ public class EnemySpawner : MonoBehaviour
         currentSpawnInterval = Mathf.Lerp(initialInterval, finalInterval, progress);
     }
 
+    // Al llegar a su minuto, el grupo intenta aparecer y empieza a acelerar.
+    private void UpdateTimedSpawn(SpawnSchedule group)
+    {
+        float startAt = group.startMinute * 60f;
+        if (group.prefab == null || group.maxAlive <= 0 ||
+            elapsedTime < startAt || elapsedTime < group.nextSpawnAt)
+        {
+            return;
+        }
+
+        float rampSeconds = Mathf.Max(0.1f, group.rampMinutes * 60f);
+        float progress = Mathf.Clamp01((elapsedTime - startAt) / rampSeconds);
+        float interval = Mathf.Max(0.1f, Mathf.Lerp(group.initialInterval, group.finalInterval, progress));
+
+        group.nextSpawnAt = elapsedTime + interval;
+        TrySpawnPrefab(group.prefab, group.maxAlive, out _);
+    }
+
     // Intenta crear un enemigo si hay jugador, prefab y cupo disponible.
     // Prueba posiciones aleatorias, exige suelo navegable, espacio y ruta completa.
     // Devuelve true y entrega el nuevo enemigo en spawned si lo consigue;
     // si no encuentra una posicion valida tras los intentos, devuelve false.
     public bool TrySpawnEnemy(out EnemyHealth spawned)
     {
+        return TrySpawnPrefab(enemyPrefab, currentAliveLimit, out spawned);
+    }
+
+    private bool TrySpawnPrefab(EnemyHealth prefab, int aliveLimit, out EnemyHealth spawned)
+    {
         spawned = null;
         RemoveMissingEnemies();
         if (!Application.isPlaying || !isActiveAndEnabled || Time.timeScale <= 0f ||
-            enemyPrefab == null || player == null || !player.gameObject.activeInHierarchy ||
-            aliveEnemies.Count >= currentAliveLimit)
+            prefab == null || player == null || !player.gameObject.activeInHierarchy ||
+            CountAlive(GetEnemyKind(prefab)) >= aliveLimit)
         {
             return false;
         }
 
-        NavMeshAgent prefabAgent = enemyPrefab.GetComponent<NavMeshAgent>();
+        NavMeshAgent prefabAgent = prefab.GetComponent<NavMeshAgent>();
         if (prefabAgent == null)
         {
             return false;
@@ -176,7 +234,16 @@ public class EnemySpawner : MonoBehaviour
             // Ajusta la altura segun el agente y crea al enemigo mirando al jugador.
             Vector3 position = hit.position + Vector3.up * prefabAgent.baseOffset;
             Quaternion rotation = Quaternion.LookRotation(-fromPlayer);
-            spawned = Instantiate(enemyPrefab, position, rotation, transform);
+            spawned = Instantiate(prefab, position, rotation, transform);
+            if (spawned.TryGetComponent<DroneFollow>(out var drone))
+            {
+                drone.SetTarget(player);
+            }
+            if (spawned.TryGetComponent<TankAttack>(out var tank))
+            {
+                tank.SetTarget(player.GetComponent<PlayerHealth>());
+            }
+
             RegisterEnemy(spawned);
             return true;
         }
@@ -223,6 +290,33 @@ public class EnemySpawner : MonoBehaviour
         nextPlayerSearchTime = Time.time + 1f;
         GameObject found = GameObject.FindGameObjectWithTag("Player");
         player = found != null ? found.transform : null;
+    }
+
+    private static EnemyKind GetEnemyKind(EnemyHealth enemy)
+    {
+        if (enemy.TryGetComponent<DroneFollow>(out _))
+        {
+            return EnemyKind.Drone;
+        }
+        if (enemy.TryGetComponent<TankAttack>(out _))
+        {
+            return EnemyKind.Tank;
+        }
+
+        return EnemyKind.Soldier;
+    }
+
+    private int CountAlive(EnemyKind kind)
+    {
+        int count = 0;
+        foreach (EnemyHealth enemy in aliveEnemies)
+        {
+            if (enemy != null && GetEnemyKind(enemy) == kind)
+            {
+                count++;
+            }
+        }
+        return count;
     }
 
     // Añade un enemigo vivo a la cuenta una sola vez y escucha su evento Died.
