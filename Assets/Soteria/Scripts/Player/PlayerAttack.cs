@@ -15,16 +15,30 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private Collider rightHandCollider;
 
     [Header("Dano por golpe")]
+    [Tooltip("Daño por impacto del ataque pesado.")]
     [SerializeField, Min(0f)] private float damage = 10f;
+    [SerializeField, Min(0f)] private float lightDamage = 6f;
     [SerializeField, Min(0f)] private float dashDamage = 5f;
     [Tooltip("Multiplica la distancia de empuje al golpear con el dash.")]
-    [SerializeField, Min(0f)] private float dashKnockbackMultiplier = 2.5f;
+    [SerializeField, Min(0f)] private float dashKnockbackMultiplier = 1.25f;
     [Tooltip("Parte del empuje del dash dirigida hacia el lado del enemigo para abrir camino.")]
     [SerializeField, Range(0f, 1f)] private float dashSidewaysBias = 0.75f;
     [SerializeField] private LayerMask damageLayers = 1;
 
     [Header("Stamina")]
+    [Tooltip("Coste del ataque pesado.")]
     [SerializeField, Min(0f)] private float staminaCost = 10f;
+    [SerializeField, Min(0f)] private float lightStaminaCost = 5f;
+
+    [Header("Combo ligero")]
+    [Tooltip("Primer punto del clip que acepta otro clic. 0.60 corresponde al 60 %.")]
+    [SerializeField, Range(0f, 1f)] private float comboWindowStart = 0.60f;
+    [Tooltip("Punto donde se mezcla al siguiente golpe si ya hay un clic guardado.")]
+    [SerializeField, Range(0f, 1f)] private float comboTransitionTime = 0.88f;
+    [Tooltip("Ultimo punto que acepta otro clic antes de salir del golpe.")]
+    [SerializeField, Range(0f, 1f)] private float comboWindowEnd = 0.94f;
+    [SerializeField, Min(0.01f)] private float comboBlendSeconds = 0.12f;
+    [SerializeField, Min(0.01f)] private float lightEntryBlendSeconds = 0.09f;
 
     [Header("Control durante el ataque")]
     [Tooltip("Fraccion de la velocidad base de movimiento. No modifica el root motion.")]
@@ -38,23 +52,26 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField, Min(0.01f)] private float upperBodyBlendDuration = 0.08f;
 
     private static readonly int AttackTriggerId = Animator.StringToHash("Attack");
-    private static readonly int AttackStateId = Animator.StringToHash("Base Layer.Attack");
     private static readonly int AttackTagId = Animator.StringToHash("Attack");
     private static readonly int JumpTagId = Animator.StringToHash("Jump");
     private static readonly int MovingAttackId = Animator.StringToHash("MovingAttack");
     private static readonly int LocomotionRateId = Animator.StringToHash("LocomotionRate");
     private static readonly int AttackPlaybackRateId = Animator.StringToHash("AttackPlaybackRate");
-    private static readonly int UpperAttackStateId = Animator.StringToHash("Upper Body Attack.Attack");
+    private static readonly int UpperAttackStateId = Animator.StringToHash("Upper Body Attack.Heavy1");
     private const string UpperBodyLayerName = "Upper Body Attack";
     private const float AttackStartTimeout = 1f;
 
     private Animator animator;
     private InputAction attackAction;
+    private InputAction heavyAttackAction;
     private PlayerMovement movement;
     private PlayerStamina stamina;
     private bool isAttacking;
     private bool attackStateEntered;
     private bool movingAttack;
+    private enum AttackStep { None, Light1, Light2, Light3, Heavy1, Heavy3 }
+    private AttackStep currentAttack;
+    private AttackStep queuedAttack;
     private int upperBodyLayer = -1;
     private float attackStartDeadline;
     private Transform damageSource;
@@ -96,6 +113,9 @@ public class PlayerAttack : MonoBehaviour
         attackAction = playerInput != null && playerInput.actions != null
             ? playerInput.actions.FindAction("Player/Attack")
             : null;
+        heavyAttackAction = playerInput != null && playerInput.actions != null
+            ? playerInput.actions.FindAction("Player/HeavyAttack")
+            : null;
 
         if (!HasValidSetup())
         {
@@ -114,6 +134,8 @@ public class PlayerAttack : MonoBehaviour
         isAttacking = false;
         attackStateEntered = false;
         movingAttack = false;
+        currentAttack = AttackStep.None;
+        queuedAttack = AttackStep.None;
         hitTargets.Clear();
         if (animator != null && upperBodyLayer >= 0)
         {
@@ -122,8 +144,7 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    // Cada frame comprueba si termino el ataque, ajusta la mezcla del torso
-    // y llama a TryAttack si el jugador acaba de pulsar el boton de ataque.
+    // Lee un clic nuevo. Un botón mantenido no encadena el combo.
     private void Update()
     {
         UpdateAttackState();
@@ -134,23 +155,98 @@ public class PlayerAttack : MonoBehaviour
         {
             TryAttack();
         }
+        else if (heavyAttackAction.WasPressedThisFrame())
+        {
+            RequestAttack(heavy: true);
+        }
+
+        PlayQueuedAttack();
     }
 
-    // Intenta empezar un ataque. Rechaza pausa, salto y ataques ya en curso;
-    // despues cobra stamina y pide al Animator que reproduzca el golpe.
-    // Con stamina positiva puede gastar lo que quede aunque no cubra todo el coste.
-    // Devuelve true si acepto el ataque y false si no pudo iniciarlo.
+    // Entrada pública del clic izquierdo.
     public bool TryAttack()
     {
-        if (!isActiveAndEnabled || isAttacking || Time.timeScale <= 0f ||
+        return RequestAttack(heavy: false);
+    }
+
+    private bool RequestAttack(bool heavy)
+    {
+        if (!isActiveAndEnabled || Time.timeScale <= 0f ||
             (movement != null && movement.IsJumping) ||
             animator == null || !animator.isActiveAndEnabled ||
-            animator.runtimeAnimatorController == null || IsAttackStateActive())
+            animator.runtimeAnimatorController == null)
         {
             return false;
         }
 
-        if (stamina != null && !stamina.TrySpendUpTo(staminaCost))
+        if (!isAttacking)
+        {
+            return !IsAttackStateActive() && StartAttack(heavy ? AttackStep.Heavy1 : AttackStep.Light1);
+        }
+
+        AttackStep next = NextComboAttack(heavy);
+        if (next == AttackStep.None || queuedAttack != AttackStep.None ||
+            !animator.HasState(0, StateId(next)) || !ReadComboProgress(out float progress) ||
+            progress < comboWindowStart || progress >= comboWindowEnd)
+        {
+            return false;
+        }
+
+        queuedAttack = next;
+        return true;
+    }
+
+    // Las conexiones del combo viven aquí. El nombre del enum coincide con el estado.
+    private AttackStep NextComboAttack(bool heavy)
+    {
+        switch (currentAttack)
+        {
+            case AttackStep.Light1: return heavy ? AttackStep.None : AttackStep.Light2;
+            case AttackStep.Light2: return heavy ? AttackStep.None : AttackStep.Light3;
+            case AttackStep.Light3: return heavy ? AttackStep.Heavy3 : AttackStep.None;
+            default: return AttackStep.None;
+        }
+    }
+
+    private bool ReadComboProgress(out float progress)
+    {
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        progress = state.normalizedTime;
+        return !animator.IsInTransition(0) && state.fullPathHash == StateId(currentAttack);
+    }
+
+    private void PlayQueuedAttack()
+    {
+        if (queuedAttack == AttackStep.None || Time.timeScale <= 0f ||
+            (movement != null && movement.IsJumping) ||
+            !ReadComboProgress(out float progress) || progress < comboTransitionTime)
+        {
+            return;
+        }
+
+        AttackStep next = queuedAttack;
+        queuedAttack = AttackStep.None;
+        if (progress < 1f)
+        {
+            StartAttack(next, chained: true);
+        }
+    }
+
+    private static int StateId(AttackStep step)
+    {
+        return Animator.StringToHash("Base Layer." + step);
+    }
+
+    private static bool IsLight(AttackStep step)
+    {
+        return step == AttackStep.Light1 || step == AttackStep.Light2 || step == AttackStep.Light3;
+    }
+
+    private bool StartAttack(AttackStep step, bool chained = false)
+    {
+        float cost = IsLight(step) ? lightStaminaCost : staminaCost;
+        if (!animator.HasState(0, StateId(step)) ||
+            (stamina != null && !stamina.TrySpendUpTo(cost)))
         {
             return false;
         }
@@ -158,14 +254,23 @@ public class PlayerAttack : MonoBehaviour
         DisableHandColliders();
         hitTargets.Clear();
         isAttacking = true;
-        // Decide al empezar si el golpe sera en movimiento. Soltar el control
-        // a mitad del puñetazo no debe cambiar de clip bruscamente.
-        movingAttack = movement != null && movement.HasMovementInput;
+        currentAttack = step;
+        queuedAttack = AttackStep.None;
+        // Heavy1 conserva la variante de torso al atacar en movimiento.
+        movingAttack = step == AttackStep.Heavy1 && movement != null && movement.HasMovementInput;
         attackStateEntered = false;
         attackStartDeadline = Time.time + AttackStartTimeout;
         animator.SetBool(MovingAttackId, movingAttack);
-        animator.ResetTrigger(AttackTriggerId);
-        animator.SetTrigger(AttackTriggerId);
+        if (step == AttackStep.Heavy1)
+        {
+            animator.ResetTrigger(AttackTriggerId);
+            animator.SetTrigger(AttackTriggerId);
+        }
+        else
+        {
+            animator.CrossFadeInFixedTime(StateId(step),
+                chained ? comboBlendSeconds : lightEntryBlendSeconds, 0, 0f);
+        }
         return true;
     }
 
@@ -181,7 +286,7 @@ public class PlayerAttack : MonoBehaviour
 
         // La capa base confirma el salto o la caida. En ese caso, el torso deja
         // de atacar para que pueda verse la animacion de cuerpo completo.
-        if (movingAttack && IsLayerStateTagged(0, JumpTagId))
+        if ((movingAttack || currentAttack != AttackStep.Heavy1) && IsLayerStateTagged(0, JumpTagId))
         {
             FinishAttack();
             return;
@@ -248,6 +353,8 @@ public class PlayerAttack : MonoBehaviour
         isAttacking = false;
         attackStateEntered = false;
         movingAttack = false;
+        currentAttack = AttackStep.None;
+        queuedAttack = AttackStep.None;
 
         if (animator != null && animator.runtimeAnimatorController != null)
         {
@@ -362,7 +469,8 @@ public class PlayerAttack : MonoBehaviour
         }
 
         Vector3 point = FindImpactPoint(handCollider.bounds.center, other.bounds, direction.normalized);
-        var hit = new DamageInfo(damage, point, direction, damageSource.gameObject);
+        float hitDamage = IsLight(currentAttack) ? lightDamage : damage;
+        var hit = new DamageInfo(hitDamage, point, direction, damageSource.gameObject);
         DamageResult result = ApplyHit(receiver, hit);
         if (!result.WasApplied)
         {
@@ -521,16 +629,20 @@ public class PlayerAttack : MonoBehaviour
             }
         }
 
-        if (attackAction == null || !hasTrigger || !hasMovingAttack || !hasLocomotionRate || !hasAttackPlaybackRate ||
-            !animator.HasState(0, AttackStateId) || upperBodyLayer < 0 || !animator.HasState(upperBodyLayer, UpperAttackStateId) ||
+        if (attackAction == null || heavyAttackAction == null || !hasTrigger || !hasMovingAttack ||
+            !hasLocomotionRate || !hasAttackPlaybackRate ||
+            !animator.HasState(0, StateId(AttackStep.Light1)) ||
+            !animator.HasState(0, StateId(AttackStep.Light2)) ||
+            !animator.HasState(0, StateId(AttackStep.Light3)) ||
+            !animator.HasState(0, StateId(AttackStep.Heavy1)) ||
+            upperBodyLayer < 0 || !animator.HasState(upperBodyLayer, UpperAttackStateId) ||
             leftHandCollider == null || rightHandCollider == null ||
             leftHandCollider == rightHandCollider ||
             !leftHandCollider.isTrigger || !rightHandCollider.isTrigger)
         {
             Debug.LogError(
-                "PlayerAttack necesita Player/Attack, el Trigger Attack, el estado " +
-                "Base Layer.Attack, Upper Body Attack.Attack, MovingAttack, LocomotionRate, " +
-                "AttackPlaybackRate y dos colliders distintos de manos con Is Trigger.", this);
+                "PlayerAttack necesita Attack y HeavyAttack en PlayerControls. Revisa Light1, Light2, Light3, " +
+                "Heavy1 en ambas capas, los parámetros del Animator y los dos colliders de manos.", this);
             return false;
         }
 

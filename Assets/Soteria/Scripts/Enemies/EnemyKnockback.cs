@@ -9,13 +9,14 @@ public class EnemyKnockback : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float pushDistance = 1.8f;
     [SerializeField, Min(0.01f)] private float duration = 0.22f;
-    [Tooltip("Permite añadir reaccion al dash sin cambiar los golpes normales de este enemigo.")]
-    [SerializeField] private bool dashOnly;
+    [Tooltip("Alarga solo el empuje del dash para que sea menos brusco.")]
+    [SerializeField, Min(1f)] private float dashDurationMultiplier = 1.2f;
 
     private NavMeshAgent agent;
     private Vector3 direction;
     private float distance;
     private float elapsed;
+    private float activeDuration;
 
     public bool IsActive { get; private set; }
 
@@ -30,7 +31,7 @@ public class EnemyKnockback : MonoBehaviour
     // Detiene la ruta normal; Update realizara el desplazamiento durante varios frames.
     public void Apply(Vector3 pushDirection, float multiplier = 1f, bool isDash = false)
     {
-        if ((dashOnly && !isDash) || !Application.isPlaying || !isActiveAndEnabled || !agent.enabled ||
+        if (!Application.isPlaying || !isActiveAndEnabled || !agent.enabled ||
             !agent.isOnNavMesh || multiplier <= 0f)
         {
             return;
@@ -43,6 +44,7 @@ public class EnemyKnockback : MonoBehaviour
 
         direction = pushDirection.normalized;
         distance = pushDistance * multiplier;
+        activeDuration = Mathf.Max(0.01f, duration * (isDash ? dashDurationMultiplier : 1f));
         elapsed = 0f;
         IsActive = distance > 0f;
         if (IsActive)
@@ -61,9 +63,9 @@ public class EnemyKnockback : MonoBehaviour
         {
             return;
         }
-        float previous = elapsed / duration;
-        elapsed = Mathf.Min(duration, elapsed + Time.deltaTime);
-        float current = elapsed / duration;
+        float previous = elapsed / activeDuration;
+        elapsed = Mathf.Min(activeDuration, elapsed + Time.deltaTime);
+        float current = elapsed / activeDuration;
         // El impulso empieza fuerte y se frena; la distancia no depende de los FPS.
         float fraction = (2f * current - current * current) -
             (2f * previous - previous * previous);
@@ -75,7 +77,7 @@ public class EnemyKnockback : MonoBehaviour
             offset = Vector3.ClampMagnitude(offset, Mathf.Max(0f, toEdge.magnitude - 0.02f));
         }
         agent.Move(offset);
-        IsActive = elapsed < duration;
+        IsActive = elapsed < activeDuration;
     }
 
     // Al deshabilitarse, cancela el empuje y borra su tiempo acumulado.

@@ -27,7 +27,8 @@ Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull`
 | Salto | Espacio |
 | Esprintar | Shift |
 | Dash | E |
-| Ataque | Clic izquierdo |
+| Ataque ligero / encadenar | Clic izquierdo |
+| Ataque pesado | Clic derecho |
 | Liberar o volver a capturar el cursor | Escape / clic en la vista Game |
 
 **Recorrido sugerido:** rompe un objeto pequeño, observa el indicador de destrucción y continúa hasta subir de nivel. Lee las tres cartas, elige una y observa qué cambia al volver al juego. Acércate a un enemigo con escudo: distingue el momento en que prepara el golpe de aquel en que realmente puede hacer daño. Si el jugador muere, observa que vuelve a empezar sin las mejoras de la partida anterior. No es necesario que aparezca una mejora concreta para seguir el recorrido.
@@ -73,6 +74,12 @@ La **escena** conecta objetos: el HUD, la cámara, el generador y el menú. Los 
 
 Al empezar un dash, `PlayerMovement` abre un registro de impactos distinto del de las manos. Durante el desplazamiento entrega los contactos físicos a `PlayerAttack`: si el receptor acepta el daño, no puede recibir otro golpe de esa misma embestida aunque tenga varios colliders. La embestida usa la misma resolución de bajas y recompensas que el ataque de mano, pero transmite a `EnemyHealth` un indicador de dash y un multiplicador de retroceso. El escudo sigue absorbiendo daño; el dash puede apartar a un soldado aunque la vida no baje. `EnemyKnockback` aplica el desplazamiento, limitado por el espacio navegable. El Inspector de `PF_Chimera` separa el daño y el empuje del dash de su duración y de los parámetros de animación.
 
+### Secuencia ligera y golpe pesado
+
+`PlayerAttack` conecta las acciones de `PlayerControls.inputactions` con los estados de `Quimera.controller`. El clic izquierdo inicia `Light1`; un nuevo clic dentro de la ventana del clip guarda `Light2` o `Light3`, y el Animator mezcla al siguiente paso cuando llega el punto de transición. Mantener pulsado no encadena. Cada paso consume estamina por separado. El clic derecho inicia `Heavy1`, que conserva la variante de torso en movimiento.
+
+La ventana que acepta un clic no es la ventana que hace daño. Los clips ligeros están enlazados al Animator, pero su configuración importada no contiene los eventos que abren los colliders de las manos. Por tanto, el encadenamiento visual no demuestra que los tres impactos hagan daño. El código contempla un remate pesado tras `Light3`, pero exige un estado `Heavy3` que no está en el controlador incluido.
+
 ## 5. Destrucción, crecimiento y elección de mejora
 
 `PlayerDestructionPoints` comienza con un umbral de 10. Al cruzarlo, mantiene los puntos sobrantes, incrementa el nivel, multiplica la escala de la quimera por 1,10 e incrementa el umbral en un 20 % redondeado hacia arriba. En Waterfront, el HUD refleja el progreso y un evento activa el panel tras un retardo de 0,6 segundos de tiempo real. **Ejemplo:** si tienes 9/10 y un enemigo aporta 3, la quimera sube a nivel 2 y quedan 2/12 hacia el siguiente nivel.
@@ -89,7 +96,7 @@ Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena
 
 ## 6. Enemigos: aparición, persecución y ataque
 
-**Aparición del soldado.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. La rampa parte de un límite bajo y llega a 15 en cinco minutos de juego: es un tope, no un número garantizado ni una regla de victoria. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
+**Aparición del soldado.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. En Waterfront, el tope de soldados vivos pasa de 2 a 15 durante diez minutos de juego y el intervalo entre intentos baja de 5 a 1 segundo. A los cinco minutos el tope es 8: no es un número garantizado ni una regla de victoria. Drones y tanques tienen cupos propios. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
 
 **Persecución.** `EnemyChase` dirige al agente hacia el entorno del jugador y deja de perseguir durante estados incompatibles, como un ataque o el retroceso. Si un enemigo no aparece, el primer lugar para mirar es el spawner y su ruta; si aparece pero no llega, revisa al agente y su estado de persecución.
 
