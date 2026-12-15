@@ -25,19 +25,23 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float dashSidewaysBias = 0.75f;
     [SerializeField] private LayerMask damageLayers = 1;
 
+    [Header("Impacto en área")]
+    [SerializeField] private AreaImpactProfile light3AreaImpact;
+    [SerializeField] private AreaImpactProfile heavy3AreaImpact;
+
     [Header("Stamina")]
     [Tooltip("Coste del ataque pesado.")]
     [SerializeField, Min(0f)] private float staminaCost = 10f;
     [SerializeField, Min(0f)] private float lightStaminaCost = 5f;
 
-    [Header("Combo ligero")]
-    [Tooltip("Primer punto del clip que acepta otro clic. 0.60 corresponde al 60 %.")]
-    [SerializeField, Range(0f, 1f)] private float comboWindowStart = 0.60f;
+    [Header("Combos")]
+    [Tooltip("Primer punto del clip que acepta otro clic. 0.45 corresponde al 45 %.")]
+    [SerializeField, Range(0f, 1f)] private float comboWindowStart = 0.45f;
     [Tooltip("Punto donde se mezcla al siguiente golpe si ya hay un clic guardado.")]
-    [SerializeField, Range(0f, 1f)] private float comboTransitionTime = 0.88f;
-    [Tooltip("Ultimo punto que acepta otro clic antes de salir del golpe.")]
-    [SerializeField, Range(0f, 1f)] private float comboWindowEnd = 0.94f;
-    [SerializeField, Min(0.01f)] private float comboBlendSeconds = 0.12f;
+    [SerializeField, Range(0f, 1f)] private float comboTransitionTime = 0.75f;
+    [Tooltip("Tiempo adicional para encadenar después de completar el retorno a locomoción.")]
+    [SerializeField, Min(0f)] private float comboInputGraceSeconds = 0.12f;
+    [SerializeField, Min(0.01f)] private float comboBlendSeconds = 0.10f;
     [SerializeField, Min(0.01f)] private float lightEntryBlendSeconds = 0.09f;
 
     [Header("Control durante el ataque")]
@@ -55,9 +59,13 @@ public class PlayerAttack : MonoBehaviour
     private static readonly int AttackTagId = Animator.StringToHash("Attack");
     private static readonly int JumpTagId = Animator.StringToHash("Jump");
     private static readonly int MovingAttackId = Animator.StringToHash("MovingAttack");
+    private static readonly int SprintingId = Animator.StringToHash("Sprinting");
     private static readonly int LocomotionRateId = Animator.StringToHash("LocomotionRate");
     private static readonly int AttackPlaybackRateId = Animator.StringToHash("AttackPlaybackRate");
-    private static readonly int UpperAttackStateId = Animator.StringToHash("Upper Body Attack.Heavy1");
+    private static readonly int UpperIdleStateId = Animator.StringToHash("Upper Body Attack.Empty");
+    private static readonly int IdleStateId = Animator.StringToHash("Base Layer.Idle");
+    private static readonly int WalkStateId = Animator.StringToHash("Base Layer.Walk");
+    private static readonly int SprintStateId = Animator.StringToHash("Base Layer.Sprint");
     private const string UpperBodyLayerName = "Upper Body Attack";
     private const float AttackStartTimeout = 1f;
 
@@ -66,23 +74,33 @@ public class PlayerAttack : MonoBehaviour
     private InputAction heavyAttackAction;
     private PlayerMovement movement;
     private PlayerStamina stamina;
+    private PlayerAerialCombat aerialCombat;
     private bool isAttacking;
     private bool attackStateEntered;
     private bool movingAttack;
-    private enum AttackStep { None, Light1, Light2, Light3, Heavy1, Heavy3 }
+    private bool aerialLightAttack;
+    private enum AttackStep { None, Light1, Light2, Light3, Heavy1, Heavy2, Heavy3 }
     private AttackStep currentAttack;
     private AttackStep queuedAttack;
+    private AttackStep lastComboAttack;
+    private float comboInputDeadline;
     private int upperBodyLayer = -1;
     private float attackStartDeadline;
     private Transform damageSource;
+    private float initialPlayerScale;
+    private bool areaEventUsed;
     private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
     private readonly HashSet<IDamageable> dashHitTargets = new HashSet<IDamageable>();
+
+    private int AttackLayer => movingAttack ? upperBodyLayer : 0;
+    private int CurrentAttackStateId => StateId(currentAttack, movingAttack);
 
     public PlayerDestructionPoints playerPoints;
     public PlayerHealth playerHealth;
     public bool IsAttacking => isAttacking;
     public bool IsMovingAttack => isAttacking && movingAttack;
-    // Identifica cada tramo en el que las manos pueden hacer daño.
+    public bool IsAerialLightAttack => isAttacking && aerialLightAttack;
+    // Identifica cada ventana de daño de las manos o impacto en área.
     // PlayerFeedback lo usa para no repetir sonido y sacudida por cada objeto tocado.
     public int HitWindowSequence { get; private set; }
     public float MovementSpeedMultiplier => IsMovingAttack
@@ -91,7 +109,7 @@ public class PlayerAttack : MonoBehaviour
         ? movingAttackRotationMultiplier : rotationSpeedMultiplier;
     public float LocomotionAnimationRate => IsMovingAttack ? movingAttackSpeedMultiplier : 1f;
 
-    // Avisa solo si el objetivo acepto daño en vida o escudo. El bool indica mano derecha.
+    // Avisa si el objetivo aceptó daño en vida o escudo. El bool solo se activa para la mano derecha.
     public event Action<DamageInfo, DamageResult, bool> HitConfirmed;
 
     // Unity lo llama al cargar el componente. Busca Animator, movimiento, stamina
@@ -103,7 +121,18 @@ public class PlayerAttack : MonoBehaviour
         upperBodyLayer = animator.GetLayerIndex(UpperBodyLayerName);
         movement = GetComponentInParent<PlayerMovement>();
         stamina = GetComponentInParent<PlayerStamina>();
+        aerialCombat = GetComponent<PlayerAerialCombat>();
         damageSource = movement != null ? movement.transform : transform.root;
+        initialPlayerScale = Mathf.Max(0.001f, Mathf.Abs(damageSource.lossyScale.y));
+
+        if (playerPoints == null)
+        {
+            playerPoints = GetComponentInParent<PlayerDestructionPoints>();
+        }
+        if (playerHealth == null)
+        {
+            playerHealth = GetComponentInParent<PlayerHealth>();
+        }
 
         if (playerInput == null)
         {
@@ -134,8 +163,10 @@ public class PlayerAttack : MonoBehaviour
         isAttacking = false;
         attackStateEntered = false;
         movingAttack = false;
+        aerialLightAttack = false;
         currentAttack = AttackStep.None;
         queuedAttack = AttackStep.None;
+        lastComboAttack = AttackStep.None;
         hitTargets.Clear();
         if (animator != null && upperBodyLayer >= 0)
         {
@@ -172,22 +203,54 @@ public class PlayerAttack : MonoBehaviour
     private bool RequestAttack(bool heavy)
     {
         if (!isActiveAndEnabled || Time.timeScale <= 0f ||
-            (movement != null && movement.IsJumping) ||
+            (aerialCombat != null && aerialCombat.IsGroundPounding) ||
             animator == null || !animator.isActiveAndEnabled ||
             animator.runtimeAnimatorController == null)
         {
             return false;
         }
 
-        if (!isAttacking)
+        bool inAir = movement != null && movement.IsJumping;
+        if (inAir)
         {
-            return !IsAttackStateActive() && StartAttack(heavy ? AttackStep.Heavy1 : AttackStep.Light1);
+            if (aerialCombat == null || !aerialCombat.CanAttackInAir)
+            {
+                return false;
+            }
+
+            if (heavy)
+            {
+                if (!aerialCombat.TryStartGroundPound(stamina, staminaCost))
+                {
+                    return false;
+                }
+
+                FinishAttack(blendOutUpperBody: true);
+                return true;
+            }
         }
 
-        AttackStep next = NextComboAttack(heavy);
+        if (!isAttacking)
+        {
+            if (IsAttackStateActive())
+            {
+                return false;
+            }
+
+            AttackStep lateAttack = GetComboContinuation(lastComboAttack, heavy, inAir);
+            if (lateAttack != AttackStep.None && Time.time < comboInputDeadline && CanContinueAfterAttack() &&
+                animator.HasState(0, StateId(lateAttack)))
+            {
+                return StartAttack(lateAttack, chained: true);
+            }
+
+            return StartAttack(heavy ? AttackStep.Heavy1 : AttackStep.Light1);
+        }
+
+        AttackStep next = GetComboContinuation(currentAttack, heavy, inAir);
         if (next == AttackStep.None || queuedAttack != AttackStep.None ||
-            !animator.HasState(0, StateId(next)) || !ReadComboProgress(out float progress) ||
-            progress < comboWindowStart || progress >= comboWindowEnd)
+            !animator.HasState(0, StateId(next)) || !ReadComboProgress(out float progress, out _) ||
+            progress < comboWindowStart)
         {
             return false;
         }
@@ -197,44 +260,80 @@ public class PlayerAttack : MonoBehaviour
     }
 
     // Las conexiones del combo viven aquí. El nombre del enum coincide con el estado.
-    private AttackStep NextComboAttack(bool heavy)
+    private static AttackStep GetComboContinuation(AttackStep source, bool heavy, bool inAir)
     {
-        switch (currentAttack)
+        switch (source)
         {
             case AttackStep.Light1: return heavy ? AttackStep.None : AttackStep.Light2;
-            case AttackStep.Light2: return heavy ? AttackStep.None : AttackStep.Light3;
+            case AttackStep.Light2: return heavy || inAir ? AttackStep.None : AttackStep.Light3;
             case AttackStep.Light3: return heavy ? AttackStep.Heavy3 : AttackStep.None;
+            case AttackStep.Heavy1: return heavy ? AttackStep.Heavy2 : AttackStep.None;
             default: return AttackStep.None;
         }
     }
 
-    private bool ReadComboProgress(out float progress)
+    private bool ReadComboProgress(out float progress, out bool returningToLocomotion)
     {
-        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        int layer = AttackLayer;
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(layer);
         progress = state.normalizedTime;
-        return !animator.IsInTransition(0) && state.fullPathHash == StateId(currentAttack);
+        returningToLocomotion = false;
+        if (state.fullPathHash != CurrentAttackStateId)
+        {
+            return false;
+        }
+
+        if (!animator.IsInTransition(layer))
+        {
+            return true;
+        }
+
+        int destination = animator.GetNextAnimatorStateInfo(layer).fullPathHash;
+        returningToLocomotion = movingAttack ? destination == UpperIdleStateId : IsLocomotionState(destination);
+        return returningToLocomotion;
+    }
+
+    private bool CanContinueAfterAttack()
+    {
+        if (aerialCombat != null && aerialCombat.CanAttackInAir)
+        {
+            return true;
+        }
+
+        if (movement != null && (movement.IsJumping || movement.IsDashing))
+        {
+            return false;
+        }
+
+        AnimatorStateInfo state = animator.IsInTransition(0)
+            ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
+        return IsLocomotionState(state.fullPathHash);
+    }
+
+    private static bool IsLocomotionState(int state)
+    {
+        return state == IdleStateId || state == WalkStateId || state == SprintStateId;
     }
 
     private void PlayQueuedAttack()
     {
         if (queuedAttack == AttackStep.None || Time.timeScale <= 0f ||
-            (movement != null && movement.IsJumping) ||
-            !ReadComboProgress(out float progress) || progress < comboTransitionTime)
+            (movement != null && movement.IsJumping &&
+                (!IsAerialLight(queuedAttack) || aerialCombat == null || !aerialCombat.CanAttackInAir)) ||
+            !ReadComboProgress(out float progress, out bool returningToLocomotion) ||
+            (!returningToLocomotion && progress < comboTransitionTime))
         {
             return;
         }
 
         AttackStep next = queuedAttack;
         queuedAttack = AttackStep.None;
-        if (progress < 1f)
-        {
-            StartAttack(next, chained: true);
-        }
+        StartAttack(next, chained: true);
     }
 
-    private static int StateId(AttackStep step)
+    private static int StateId(AttackStep step, bool upperBody = false)
     {
-        return Animator.StringToHash("Base Layer." + step);
+        return Animator.StringToHash((upperBody ? UpperBodyLayerName + "." : "Base Layer.") + step);
     }
 
     private static bool IsLight(AttackStep step)
@@ -242,8 +341,20 @@ public class PlayerAttack : MonoBehaviour
         return step == AttackStep.Light1 || step == AttackStep.Light2 || step == AttackStep.Light3;
     }
 
+    private static bool IsAerialLight(AttackStep step)
+    {
+        return step == AttackStep.Light1 || step == AttackStep.Light2;
+    }
+
     private bool StartAttack(AttackStep step, bool chained = false)
     {
+        bool inAir = movement != null && movement.IsJumping;
+        bool hasUpperState = upperBodyLayer >= 0 && animator.HasState(upperBodyLayer, StateId(step, upperBody: true));
+        if (inAir && (!IsAerialLight(step) || aerialCombat == null || !aerialCombat.CanAttackInAir || !hasUpperState))
+        {
+            return false;
+        }
+
         float cost = IsLight(step) ? lightStaminaCost : staminaCost;
         if (!animator.HasState(0, StateId(step)) ||
             (stamina != null && !stamina.TrySpendUpTo(cost)))
@@ -254,13 +365,24 @@ public class PlayerAttack : MonoBehaviour
         DisableHandColliders();
         hitTargets.Clear();
         isAttacking = true;
+        areaEventUsed = false;
         currentAttack = step;
         queuedAttack = AttackStep.None;
-        // Heavy1 conserva la variante de torso al atacar en movimiento.
-        movingAttack = step == AttackStep.Heavy1 && movement != null && movement.HasMovementInput;
+        lastComboAttack = AttackStep.None;
+        aerialLightAttack = inAir;
+        movingAttack = hasUpperState && (aerialLightAttack || (movement != null && movement.HasMovementInput));
         attackStateEntered = false;
         attackStartDeadline = Time.time + AttackStartTimeout;
         animator.SetBool(MovingAttackId, movingAttack);
+        float blend = chained ? comboBlendSeconds : lightEntryBlendSeconds;
+
+        if (movingAttack && !aerialLightAttack && IsLayerStateTagged(0, AttackTagId))
+        {
+            // Si el golpe anterior ocupaba el cuerpo entero, libera las piernas al encadenar.
+            int locomotion = animator.GetBool(SprintingId) ? SprintStateId : WalkStateId;
+            animator.CrossFadeInFixedTime(locomotion, blend, 0, 0f);
+        }
+
         if (step == AttackStep.Heavy1)
         {
             animator.ResetTrigger(AttackTriggerId);
@@ -268,8 +390,7 @@ public class PlayerAttack : MonoBehaviour
         }
         else
         {
-            animator.CrossFadeInFixedTime(StateId(step),
-                chained ? comboBlendSeconds : lightEntryBlendSeconds, 0, 0f);
+            animator.CrossFadeInFixedTime(CurrentAttackStateId, blend, AttackLayer, 0f);
         }
         return true;
     }
@@ -286,21 +407,35 @@ public class PlayerAttack : MonoBehaviour
 
         // La capa base confirma el salto o la caida. En ese caso, el torso deja
         // de atacar para que pueda verse la animacion de cuerpo completo.
-        if ((movingAttack || currentAttack != AttackStep.Heavy1) && IsLayerStateTagged(0, JumpTagId))
+        if (!aerialLightAttack && (movingAttack || currentAttack != AttackStep.Heavy1) && IsLayerStateTagged(0, JumpTagId))
         {
             FinishAttack();
             return;
         }
 
-        if (animator.isActiveAndEnabled && IsAttackStateActive())
+        if (animator.isActiveAndEnabled && IsCurrentAttackStateActive())
         {
             attackStateEntered = true;
         }
         else if (!animator.isActiveAndEnabled || attackStateEntered ||
                  Time.time >= attackStartDeadline)
         {
-            FinishAttack();
+            bool completed = animator.isActiveAndEnabled && attackStateEntered && CanContinueAfterAttack();
+            AttackStep bufferedAttack = queuedAttack;
+            FinishAttack(completed);
+            if (completed && bufferedAttack != AttackStep.None)
+            {
+                StartAttack(bufferedAttack, chained: true);
+            }
         }
+    }
+
+    private bool IsCurrentAttackStateActive()
+    {
+        int layer = AttackLayer;
+        int expected = CurrentAttackStateId;
+        return animator.GetCurrentAnimatorStateInfo(layer).fullPathHash == expected ||
+            (animator.IsInTransition(layer) && animator.GetNextAnimatorStateInfo(layer).fullPathHash == expected);
     }
 
     // Devuelve true si la capa base o la del torso esta en un estado etiquetado
@@ -347,12 +482,15 @@ public class PlayerAttack : MonoBehaviour
 
     // Cierra los colliders de daño y borra el estado de ataque y su capa del torso.
     // Se usa tanto al terminar normalmente como al cancelar o deshabilitar el ataque.
-    private void FinishAttack()
+    private void FinishAttack(bool allowLateCombo = false, bool blendOutUpperBody = false)
     {
+        lastComboAttack = allowLateCombo ? currentAttack : AttackStep.None;
+        comboInputDeadline = Time.time + comboInputGraceSeconds;
         DisableHandColliders();
         isAttacking = false;
         attackStateEntered = false;
         movingAttack = false;
+        aerialLightAttack = false;
         currentAttack = AttackStep.None;
         queuedAttack = AttackStep.None;
 
@@ -362,7 +500,10 @@ public class PlayerAttack : MonoBehaviour
             if (upperBodyLayer >= 0)
             {
                 animator.SetBool(MovingAttackId, false);
-                animator.SetLayerWeight(upperBodyLayer, 0f);
+                if (!blendOutUpperBody)
+                {
+                    animator.SetLayerWeight(upperBodyLayer, 0f);
+                }
             }
         }
     }
@@ -482,6 +623,105 @@ public class PlayerAttack : MonoBehaviour
         return true;
     }
 
+    // El marcador indica cuándo pega. El estado que lo disparó identifica el ataque.
+    public void AreaImpactEvent(AnimationEvent impactEvent)
+    {
+        if (!isAttacking || areaEventUsed || impactEvent == null || !impactEvent.isFiredByAnimator ||
+            impactEvent.animatorStateInfo.fullPathHash != CurrentAttackStateId)
+        {
+            return;
+        }
+
+        AreaImpactProfile profile = currentAttack switch
+        {
+            AttackStep.Light3 => light3AreaImpact,
+            AttackStep.Heavy3 => heavy3AreaImpact,
+            _ => null
+        };
+        if (profile == null)
+        {
+            return;
+        }
+
+        areaEventUsed = true;
+        Vector3 feet = movement != null ? movement.GroundPosition : damageSource.position;
+        ApplyAreaImpactFrom(profile, feet);
+    }
+
+    public void ApplyAreaImpactFrom(AreaImpactProfile profile, Vector3 anchor)
+    {
+        if (profile == null || damageSource == null)
+        {
+            return;
+        }
+
+        Vector3 offset = damageSource.rotation * (profile.AnimationOffset * ImpactScale);
+        ApplyAreaImpact(profile, anchor + offset);
+    }
+
+    // Las habilidades pueden llamar al mismo método indicando un punto del mundo.
+    // Devuelve cuántos objetivos aceptaron daño en este impacto.
+    public int ApplyAreaImpact(AreaImpactProfile profile, Vector3 center)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || Time.timeScale <= 0f || damageSource == null ||
+            profile == null || profile.Radius <= 0f || profile.Damage <= 0f ||
+            (playerHealth != null && playerHealth.IsDead))
+        {
+            return 0;
+        }
+
+        float scale = ImpactScale;
+        if (profile.EffectPrefab != null)
+        {
+            GameObject effect = Instantiate(profile.EffectPrefab, center, damageSource.rotation);
+            effect.transform.localScale *= scale;
+            Destroy(effect, profile.EffectLifetime);
+        }
+
+        Collider[] colliders = Physics.OverlapSphere(center, profile.Radius * scale,
+            damageLayers, QueryTriggerInteraction.Ignore);
+        var damagedTargets = new HashSet<IDamageable>();
+        int hitCount = 0;
+        HitWindowSequence++;
+
+        foreach (Collider collider in colliders)
+        {
+            if (!CanHit(collider))
+            {
+                continue;
+            }
+
+            IDamageable target = collider.GetComponentInParent<IDamageable>();
+            if (target == null || !damagedTargets.Add(target))
+            {
+                continue;
+            }
+
+            // El empuje sale del centro de la esfera. El punto en el objetivo
+            // permite que los efectos de impacto aparezcan donde recibió el daño.
+            Vector3 direction = collider.bounds.center - center;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                direction = damageSource.forward;
+            }
+
+            var hit = new DamageInfo(profile.Damage, collider.bounds.ClosestPoint(center),
+                direction, damageSource.gameObject, profile.KnockbackMultiplier);
+            DamageResult result = ApplyHit(target, hit);
+            if (result.WasApplied)
+            {
+                hitCount++;
+                HitConfirmed?.Invoke(hit, result, false);
+            }
+        }
+
+        return hitCount;
+    }
+
+    // Como la cámara, mide cuánto ha crecido el jugador desde el inicio de la partida.
+    private float ImpactScale => Mathf.Abs(damageSource.lossyScale.y) / initialPlayerScale;
+
     public void BeginDashDamage()
     {
         dashHitTargets.Clear();
@@ -573,12 +813,21 @@ public class PlayerAttack : MonoBehaviour
         {
             if (receiver is EnemyHealth enemy)
             {
-                playerPoints.AddPoints(3, "eliminar " + enemy.name);
+                if (playerPoints != null)
+                {
+                    playerPoints.AddPoints(3, "eliminar " + enemy.name);
+                }
             }
             else if (receiver is DestructibleObject destructible)
             {
-                playerPoints.AddPoints(1, "destruir " + destructible.name);
-                playerHealth.HealOnDestruction();
+                if (playerPoints != null)
+                {
+                    playerPoints.AddPoints(1, "destruir " + destructible.name);
+                }
+                if (playerHealth != null)
+                {
+                    playerHealth.HealOnDestruction();
+                }
             }
         }
 
@@ -635,7 +884,7 @@ public class PlayerAttack : MonoBehaviour
             !animator.HasState(0, StateId(AttackStep.Light2)) ||
             !animator.HasState(0, StateId(AttackStep.Light3)) ||
             !animator.HasState(0, StateId(AttackStep.Heavy1)) ||
-            upperBodyLayer < 0 || !animator.HasState(upperBodyLayer, UpperAttackStateId) ||
+            upperBodyLayer < 0 || !animator.HasState(upperBodyLayer, StateId(AttackStep.Heavy1, upperBody: true)) ||
             leftHandCollider == null || rightHandCollider == null ||
             leftHandCollider == rightHandCollider ||
             !leftHandCollider.isTrigger || !rightHandCollider.isTrigger)

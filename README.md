@@ -28,7 +28,7 @@ Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull`
 | Esprintar | Shift |
 | Dash | E |
 | Ataque ligero / encadenar | Clic izquierdo |
-| Ataque pesado | Clic derecho |
+| Ataque pesado / descenso de impacto en el aire | Clic derecho |
 | Liberar o volver a capturar el cursor | Escape / clic en la vista Game |
 
 **Recorrido sugerido:** rompe un objeto pequeño, observa el indicador de destrucción y continúa hasta subir de nivel. Lee las tres cartas, elige una y observa qué cambia al volver al juego. Acércate a un enemigo con escudo: distingue el momento en que prepara el golpe de aquel en que realmente puede hacer daño. Si el jugador muere, observa que vuelve a empezar sin las mejoras de la partida anterior. No es necesario que aparezca una mejora concreta para seguir el recorrido.
@@ -76,9 +76,11 @@ Al empezar un dash, `PlayerMovement` abre un registro de impactos distinto del d
 
 ### Secuencia ligera y golpe pesado
 
-`PlayerAttack` conecta las acciones de `PlayerControls.inputactions` con los estados de `Quimera.controller`. El clic izquierdo inicia `Light1`; un nuevo clic dentro de la ventana del clip guarda `Light2` o `Light3`, y el Animator mezcla al siguiente paso cuando llega el punto de transición. Mantener pulsado no encadena. Cada paso consume estamina por separado. El clic derecho inicia `Heavy1`, que conserva la variante de torso en movimiento.
+`PlayerAttack` conecta las acciones de `PlayerControls.inputactions` con los estados de `Quimera.controller`. El clic izquierdo inicia `Light1`; un nuevo clic dentro de la ventana del clip guarda `Light2` o `Light3`, y el Animator mezcla al siguiente paso cuando llega el punto de transición. Mantener pulsado no encadena. Cada paso consume estamina por separado. El clic derecho inicia `Heavy1`, que conserva la variante de torso en movimiento. Otra pulsación pesada puede encadenar `Heavy2`; una pulsación pesada desde `Light3` puede encadenar el remate `Heavy3`.
 
-La ventana que acepta un clic no es la ventana que hace daño. Los clips ligeros están enlazados al Animator, pero su configuración importada no contiene los eventos que abren los colliders de las manos. Por tanto, el encadenamiento visual no demuestra que los tres impactos hagan daño. El código contempla un remate pesado tras `Light3`, pero exige un estado `Heavy3` que no está en el controlador incluido.
+La ventana que acepta un clic no es la ventana que hace daño. Los estados ligeros usan clips `.anim` editables: `Light1` abre y cierra el collider de la mano derecha; `Light2` hace lo mismo con ambas manos. `Light3` llama a `AreaImpactEvent` una vez por ejecución, y `PlayerAttack` usa el perfil `AreaImpact_Light3` para resolver receptores cercanos y mostrar el efecto. Para revisar el daño, inspecciona el clip enlazado en el Animator, no el FBX de origen. Los clips editables `Heavy2` y `Heavy3` están enlazados a sus estados, pero no tienen eventos de impacto en esta configuración; no se deben confundir sus transiciones con daño confirmado.
+
+**Combate aéreo.** `PlayerAerialCombat` se conecta a `PlayerAttack` y `PlayerMovement`. Los ataques ligeros pueden ralentizar brevemente la caída, con un presupuesto que se recarga al aterrizar. Un ataque pesado en el aire puede iniciar `GroundPound_Dive`; el descenso lo ejecuta el movimiento y, al detectar el aterrizaje, la fase `GroundPound_Land` usa su perfil para resolver el impacto en el suelo. La condición de suelo y el evento de aterrizaje son independientes de la animación; comprueba estas conexiones en el prefab antes de interpretar el efecto visual como daño. Estas conexiones están verificadas en archivos guardados, no en una partida de la build de Windows.
 
 ## 5. Destrucción, crecimiento y elección de mejora
 

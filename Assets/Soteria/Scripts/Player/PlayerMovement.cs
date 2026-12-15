@@ -57,6 +57,7 @@ public class PlayerMovement : MonoBehaviour
     private float dashEndTime;
     private float nextDashTime;
     private PlayerAttack playerAttack;
+    private PlayerAerialCombat aerialCombat;
     private PlayerStamina stamina;
     private bool sprintExhausted;
     private float jumpWindupElapsed;
@@ -85,6 +86,7 @@ public class PlayerMovement : MonoBehaviour
     public bool SprintRequested { get; private set; }
     public bool IsGrounded { get; private set; }
     public Vector3 GroundPosition => groundCheck.position;
+    public float GroundProbeRadius => groundCheckRadius * transform.lossyScale.y;
     public bool IsPreparingJump { get; private set; }
     public bool HasLaunchedJump { get; private set; }
     public bool IsSprintJump { get; private set; }
@@ -114,8 +116,9 @@ public class PlayerMovement : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         playerAttack = GetComponentInChildren<PlayerAttack>(true);
+        aerialCombat = GetComponentInChildren<PlayerAerialCombat>(true);
         stamina = GetComponent<PlayerStamina>();
-        IsGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadius * transform.lossyScale.y,
+        IsGrounded = Physics.CheckSphere(groundCheck.position, GroundProbeRadius,
             groundLayers, QueryTriggerInteraction.Ignore) && body.linearVelocity.y <= 0.1f;
         lastGroundedTime = IsGrounded ? Time.time : float.NegativeInfinity;
         jumpConsumedUntilGrounded = !IsGrounded;
@@ -149,7 +152,8 @@ public class PlayerMovement : MonoBehaviour
     // Aqui se realiza el movimiento real; Update solo recoge lo que pide el jugador.
     private void FixedUpdate()
     {
-        bool isAttacking = playerAttack != null && playerAttack.IsAttacking;
+        bool groundPounding = aerialCombat != null && aerialCombat.IsGroundPounding;
+        bool isAttacking = groundPounding || (playerAttack != null && playerAttack.IsAttacking);
 
         if (isAttacking)
         {
@@ -167,7 +171,7 @@ public class PlayerMovement : MonoBehaviour
         // Busca suelo alrededor de Ground Check e ignora los colliders de tipo trigger.
         bool isGrounded = Physics.CheckSphere(
             groundCheck.position,
-            groundCheckRadius * transform.lossyScale.y,
+            GroundProbeRadius,
             groundLayers,
             QueryTriggerInteraction.Ignore
         );
@@ -247,7 +251,11 @@ public class PlayerMovement : MonoBehaviour
             currentSpeed = dashSpeed;
         }
 
-        if (isAttacking)
+        if (groundPounding)
+        {
+            currentSpeed = 0f;
+        }
+        else if (isAttacking)
         {
             currentSpeed *= playerAttack.MovementSpeedMultiplier;
         }
@@ -280,7 +288,7 @@ public class PlayerMovement : MonoBehaviour
         // En el salto de pared mira hacia su movimiento real. Mantener el boton
         // hacia el edificio no gira el modelo antes de que cambie la trayectoria.
         Vector3 facingDirection = IsWallJump ? planarVelocity : moveDirection;
-        if (facingDirection.sqrMagnitude > 0.001f)
+        if (!groundPounding && facingDirection.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
             if (isDashing || (IsWallJump && Time.time < wallJumpPushEndTime))
@@ -298,9 +306,18 @@ public class PlayerMovement : MonoBehaviour
                 body.MoveRotation(nextRotation);
             }
         }
+        if (groundPounding)
+        {
+            planarVelocity = Vector3.zero;
+        }
         velocity.x = planarVelocity.x;
         velocity.z = planarVelocity.z;
         MovementVelocity = planarVelocity;
+
+        if (aerialCombat != null && aerialCombat.isActiveAndEnabled)
+        {
+            aerialCombat.AdjustAirVelocity(ref velocity, Time.fixedDeltaTime);
+        }
 
         body.linearVelocity = velocity;
 
@@ -534,7 +551,8 @@ public class PlayerMovement : MonoBehaviour
     public void ApplyAnimationRootMotion(Vector3 displacement)
     {
         if (!isActiveAndEnabled || body == null || IsDashing || IsSprintJump || IsWallJump ||
-            IsSlidingOnWall || (playerAttack != null && playerAttack.IsMovingAttack))
+            IsSlidingOnWall || (playerAttack != null && playerAttack.IsMovingAttack) ||
+            (aerialCombat != null && aerialCombat.IsGroundPounding))
         {
             return;
         }
@@ -542,6 +560,13 @@ public class PlayerMovement : MonoBehaviour
         velocity.x += displacement.x / Time.fixedDeltaTime;
         velocity.z += displacement.z / Time.fixedDeltaTime;
         body.linearVelocity = velocity;
+    }
+
+    public bool TryGetGroundBelow(float distance, out RaycastHit hit)
+    {
+        Vector3 origin = GroundPosition + Vector3.up * GroundProbeRadius;
+        return Physics.Raycast(origin, Vector3.down, out hit, distance + GroundProbeRadius,
+            groundLayers, QueryTriggerInteraction.Ignore);
     }
     public void IncreaseJumpPower(float amount)
     {

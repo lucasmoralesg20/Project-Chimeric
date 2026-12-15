@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 915985a8a7724b047b7718d0d1127bce, type: 3}
+  m_Name: AreaImpact_Heavy3
+  m_EditorClassIdentifier: Assembly-CSharp::AreaImpactProfile
+  radius: 4.5
+  damage: 10
+  knockbackMultiplier: 0.75
+  animationOffset: {x: 0, y: -0.35, z: 1.5}
+  effectPrefab: {fileID: 584207449403360073, guid: d9155f393cc838f42ad58ed9a2779ec1, type: 3}
+  effectLifetime: 2.2

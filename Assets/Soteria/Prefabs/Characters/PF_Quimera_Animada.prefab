@@ -222,6 +222,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bc4c7d757a0e9ae409c7fb6521af3c34, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8960552998160216525}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bc4c7d757a0e9ae409c7fb6521af3c34, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 646731166022009357}
   m_SourcePrefab: {fileID: 100100000, guid: bc4c7d757a0e9ae409c7fb6521af3c34, type: 3}
 --- !u!4 &567300600848751865 stripped
 Transform:
@@ -261,12 +264,14 @@ MonoBehaviour:
   damageLayers:
     serializedVersion: 2
     m_Bits: 1
+  light3AreaImpact: {fileID: 11400000, guid: b0921b6e26f034246b6222815786c223, type: 2}
+  heavy3AreaImpact: {fileID: 11400000, guid: 8f1ffc9ccfc11a54dace56b27d102763, type: 2}
   staminaCost: 10
   lightStaminaCost: 5
-  comboWindowStart: 0.6
-  comboTransitionTime: 0.88
-  comboWindowEnd: 0.94
-  comboBlendSeconds: 0.12
+  comboWindowStart: 0.45
+  comboTransitionTime: 0.75
+  comboInputGraceSeconds: 0.12
+  comboBlendSeconds: 0.1
   lightEntryBlendSeconds: 0.09
   movementSpeedMultiplier: 0.15
   rotationSpeedMultiplier: 0.2
@@ -289,6 +294,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRootMotion
   movement: {fileID: 0}
   motionRoot: {fileID: 567300600848751865}
+--- !u!114 &646731166022009357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4629013718914042881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b122544907523804698d91f30fecb609, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAerialCombat
+  airHoldSeconds: 0.45
+  airAttackFallSpeed: 1.4
+  groundPoundImpact: {fileID: 11400000, guid: b1035639928bd0549af5eb72a38f0634, type: 2}
+  groundPoundFallSpeed: 19
+  groundPoundBlendSeconds: 0.06
 --- !u!4 &4629013718914042882 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bc4c7d757a0e9ae409c7fb6521af3c34, type: 3}
