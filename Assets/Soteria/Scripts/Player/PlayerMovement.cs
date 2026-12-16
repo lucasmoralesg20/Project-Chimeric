@@ -288,6 +288,19 @@ public class PlayerMovement : MonoBehaviour
         // En el salto de pared mira hacia su movimiento real. Mantener el boton
         // hacia el edificio no gira el modelo antes de que cambie la trayectoria.
         Vector3 facingDirection = IsWallJump ? planarVelocity : moveDirection;
+        bool holdingDroneHit = false;
+        if (aerialCombat != null && aerialCombat.CanAttackInAir && playerAttack.IsAerialLightAttack &&
+            (!IsWallJump || Time.time >= wallJumpPushEndTime))
+        {
+            DroneAttackAssist assist = aerialCombat.DroneAssist;
+            if (assist.GuideMovement(moveDirection, ref planarVelocity, ref facingDirection))
+            {
+                // Al soltar al dron no se recupera de golpe el impulso inicial del sprint.
+                sprintJumpVelocity = planarVelocity;
+                holdingDroneHit = assist.Holding && velocity.y <= 0f;
+            }
+        }
+
         if (!groundPounding && facingDirection.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
@@ -314,7 +327,12 @@ public class PlayerMovement : MonoBehaviour
         velocity.z = planarVelocity.z;
         MovementVelocity = planarVelocity;
 
-        if (aerialCombat != null && aerialCombat.isActiveAndEnabled)
+        if (holdingDroneHit)
+        {
+            // Conserva la altura ganada con el golpe sin gastar la caída lenta normal.
+            velocity.y = 0f;
+        }
+        else if (aerialCombat != null && aerialCombat.isActiveAndEnabled)
         {
             aerialCombat.AdjustAirVelocity(ref velocity, Time.fixedDeltaTime);
         }
@@ -322,7 +340,7 @@ public class PlayerMovement : MonoBehaviour
         body.linearVelocity = velocity;
 
         // La gravedad extra permite ajustar por separado la subida y la caida.
-        if (IsSlidingOnWall)
+        if (IsSlidingOnWall || holdingDroneHit)
         {
             body.AddForce(-Physics.gravity, ForceMode.Acceleration);
         }

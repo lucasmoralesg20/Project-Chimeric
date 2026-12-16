@@ -15,6 +15,8 @@ public class PlayerFeedback : MonoBehaviour
     [Header("Intensidad de camara")]
     [SerializeField, Min(0f)] private float hitImpulse = 1f;
     [SerializeField, Min(0f)] private float breakImpulse = 1.35f;
+    [Tooltip("Intensidad adicional de la cámara al conectar el remate Heavy 3.")]
+    [SerializeField, Min(1f)] private float heavy3ImpulseMultiplier = 1.15f;
 
     [Header("Filtro e intensidad del aterrizaje")]
     [SerializeField, Min(0f)] private float minimumAirTime = 0.12f;
@@ -28,6 +30,8 @@ public class PlayerFeedback : MonoBehaviour
     public float hitStopDuration = 0.05f;
     public float breakHitStopDuration = 0.08f;
     public float slowDownHitstop = 0.35f;
+    [Tooltip("Fracción de la pausa de impacto que usan Light 1 y Light 2.")]
+    [SerializeField, Range(0f, 1f)] private float lightHitStopMultiplier = 0.65f;
 
     private float pendingHitStop;
     private float hitStopEndsAt;
@@ -84,10 +88,25 @@ public class PlayerFeedback : MonoBehaviour
         {
             visual.PlayHit(result.Destroyed);
         }
-        CameraImpulse?.Invoke(result.Destroyed ? breakImpulse : hitImpulse);
+
+        // Los primeros golpes recuperan el ritmo antes. El remate acentúa la cámara.
+        float impulse = result.Destroyed ? breakImpulse : hitImpulse;
         float duration = result.Destroyed ? breakHitStopDuration : hitStopDuration;
+        switch (attack.CurrentAttack)
+        {
+            case PlayerAttack.AttackStep.Light1:
+            case PlayerAttack.AttackStep.Light2:
+                duration *= lightHitStopMultiplier;
+                break;
+            case PlayerAttack.AttackStep.Heavy3:
+                impulse *= heavy3ImpulseMultiplier;
+                break;
+        }
+
+        CameraImpulse?.Invoke(impulse);
         pendingHitStop = Mathf.Max(pendingHitStop, duration);
     }
+
     private void LateUpdate()
     {
         if (hitStopActive)

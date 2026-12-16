@@ -6,13 +6,13 @@ public class DroneShooter : MonoBehaviour
     [SerializeField] private Transform shootPoint;
     [SerializeField] private LineRenderer shotLine;
     [SerializeField] private LayerMask shotLayers;
+    [Tooltip("Alcance horizontal. La altura de vuelo no reduce la distancia desde la que puede disparar.")]
     [SerializeField] private float shotRange = 14f;
     [SerializeField] private float shotInterval = 1.5f;
     [SerializeField] private float damage = 5f;
 
     private DroneFollow follow;
     private PlayerHealth playerHealth;
-    private CapsuleCollider playerBody;
     private EnemyHealth droneHealth;
     private float nextShotTime;
 
@@ -37,7 +37,8 @@ public class DroneShooter : MonoBehaviour
         }
 
         Transform target = follow.Target;
-        if (target == null)
+        CapsuleCollider playerBody = follow.TargetBody;
+        if (target == null || playerBody == null)
         {
             return;
         }
@@ -46,35 +47,34 @@ public class DroneShooter : MonoBehaviour
         if (playerHealth == null || playerHealth.transform != target)
         {
             playerHealth = target.GetComponent<PlayerHealth>();
-            playerBody = target.GetComponent<CapsuleCollider>();
         }
-        if (playerHealth == null || playerBody == null || playerHealth.IsDead)
+        if (playerHealth == null || playerHealth.IsDead)
         {
             return;
         }
 
-        Vector3 aim = playerBody.bounds.center - shootPoint.position;
-
         Vector3 horizontalDirection = target.position - transform.position;
         horizontalDirection.y = 0f;
 
-        if (aim.magnitude > shotRange ||
+        if (horizontalDirection.magnitude > shotRange ||
             Vector3.Angle(transform.forward, horizontalDirection) > 15f)
         {
             return;
         }
 
         nextShotTime = Time.time + shotInterval;
-        FireShot(aim.normalized);
+        FireShot(playerBody.bounds.center);
     }
 
-    private void FireShot(Vector3 direction)
+    private void FireShot(Vector3 targetPoint)
     {
         Vector3 origin = shootPoint.position;
-        Vector3 end = origin + direction * shotRange;
+        Vector3 aim = targetPoint - origin;
+        Vector3 direction = aim.normalized;
+        Vector3 end = targetPoint;
 
         if (Physics.Raycast(origin, direction, out RaycastHit hit,
-            shotRange, shotLayers, QueryTriggerInteraction.Ignore))
+            aim.magnitude, shotLayers, QueryTriggerInteraction.Ignore))
         {
             end = hit.point;
             PlayerHealth receiver = hit.collider.GetComponentInParent<PlayerHealth>();

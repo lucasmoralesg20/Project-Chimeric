@@ -9,6 +9,26 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Animator))]
 public class PlayerAttack : MonoBehaviour
 {
+    public enum AttackStep { None, Light1, Light2, Light3, Heavy1, Heavy2, Heavy3 }
+
+    [Serializable]
+    private class ComboTiming
+    {
+        [Tooltip("Desde qué punto del golpe actual se acepta el siguiente clic. 0,25 equivale al 25 %.")]
+        [Range(0f, 1f)] public float inputStart;
+        [Tooltip("Cuándo se puede iniciar el siguiente golpe. Debe quedar después del último impacto.")]
+        [Range(0f, 1f)] public float transitionStart;
+        [Tooltip("Segundos que tarda el Animator en mezclar las dos poses.")]
+        [Min(0.01f)] public float blendSeconds;
+
+        public ComboTiming(float inputStart, float transitionStart, float blendSeconds)
+        {
+            this.inputStart = inputStart;
+            this.transitionStart = transitionStart;
+            this.blendSeconds = blendSeconds;
+        }
+    }
+
     [Header("Referencias")]
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private Collider leftHandCollider;
@@ -35,13 +55,16 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField, Min(0f)] private float lightStaminaCost = 5f;
 
     [Header("Combos")]
-    [Tooltip("Primer punto del clip que acepta otro clic. 0.45 corresponde al 45 %.")]
-    [SerializeField, Range(0f, 1f)] private float comboWindowStart = 0.45f;
-    [Tooltip("Punto donde se mezcla al siguiente golpe si ya hay un clic guardado.")]
-    [SerializeField, Range(0f, 1f)] private float comboTransitionTime = 0.75f;
+    [SerializeField, InspectorName("Light 1 → Light 2")]
+    private ComboTiming light1ToLight2 = new ComboTiming(0.15f, 0.74f, 0.16f);
+    [SerializeField, InspectorName("Light 2 → Light 3")]
+    private ComboTiming light2ToLight3 = new ComboTiming(0.28f, 0.74f, 0.12f);
+    [SerializeField, InspectorName("Light 3 → Heavy 3")]
+    private ComboTiming light3ToHeavy3 = new ComboTiming(0.24f, 0.60f, 0.20f);
+    [SerializeField, InspectorName("Heavy 1 → Heavy 2")]
+    private ComboTiming heavy1ToHeavy2 = new ComboTiming(0.40f, 0.74f, 0.18f);
     [Tooltip("Tiempo adicional para encadenar después de completar el retorno a locomoción.")]
     [SerializeField, Min(0f)] private float comboInputGraceSeconds = 0.12f;
-    [SerializeField, Min(0.01f)] private float comboBlendSeconds = 0.10f;
     [SerializeField, Min(0.01f)] private float lightEntryBlendSeconds = 0.09f;
 
     [Header("Control durante el ataque")]
@@ -79,9 +102,9 @@ public class PlayerAttack : MonoBehaviour
     private bool attackStateEntered;
     private bool movingAttack;
     private bool aerialLightAttack;
-    private enum AttackStep { None, Light1, Light2, Light3, Heavy1, Heavy2, Heavy3 }
     private AttackStep currentAttack;
-    private AttackStep queuedAttack;
+    // Se guarda un solo clic con los tiempos del enlace que lo aceptó.
+    private (AttackStep step, ComboTiming timing) queuedAttack;
     private AttackStep lastComboAttack;
     private float comboInputDeadline;
     private int upperBodyLayer = -1;
@@ -97,6 +120,7 @@ public class PlayerAttack : MonoBehaviour
 
     public PlayerDestructionPoints playerPoints;
     public PlayerHealth playerHealth;
+    public AttackStep CurrentAttack => currentAttack;
     public bool IsAttacking => isAttacking;
     public bool IsMovingAttack => isAttacking && movingAttack;
     public bool IsAerialLightAttack => isAttacking && aerialLightAttack;
@@ -165,7 +189,7 @@ public class PlayerAttack : MonoBehaviour
         movingAttack = false;
         aerialLightAttack = false;
         currentAttack = AttackStep.None;
-        queuedAttack = AttackStep.None;
+        queuedAttack = default;
         lastComboAttack = AttackStep.None;
         hitTargets.Clear();
         if (animator != null && upperBodyLayer >= 0)
@@ -237,20 +261,20 @@ public class PlayerAttack : MonoBehaviour
                 return false;
             }
 
-            AttackStep lateAttack = GetComboContinuation(lastComboAttack, heavy, inAir);
-            if (lateAttack != AttackStep.None && Time.time < comboInputDeadline && CanContinueAfterAttack() &&
-                animator.HasState(0, StateId(lateAttack)))
+            var lateAttack = GetComboContinuation(lastComboAttack, heavy, inAir);
+            if (lateAttack.step != AttackStep.None && Time.time < comboInputDeadline && CanContinueAfterAttack() &&
+                animator.HasState(0, StateId(lateAttack.step)))
             {
-                return StartAttack(lateAttack, chained: true);
+                return StartAttack(lateAttack.step, lateAttack.timing.blendSeconds);
             }
 
-            return StartAttack(heavy ? AttackStep.Heavy1 : AttackStep.Light1);
+            return StartAttack(heavy ? AttackStep.Heavy1 : AttackStep.Light1, lightEntryBlendSeconds);
         }
 
-        AttackStep next = GetComboContinuation(currentAttack, heavy, inAir);
-        if (next == AttackStep.None || queuedAttack != AttackStep.None ||
-            !animator.HasState(0, StateId(next)) || !ReadComboProgress(out float progress, out _) ||
-            progress < comboWindowStart)
+        var next = GetComboContinuation(currentAttack, heavy, inAir);
+        if (next.step == AttackStep.None || queuedAttack.step != AttackStep.None ||
+            !animator.HasState(0, StateId(next.step)) || !ReadComboProgress(out float progress, out _) ||
+            progress < next.timing.inputStart)
         {
             return false;
         }
@@ -259,16 +283,21 @@ public class PlayerAttack : MonoBehaviour
         return true;
     }
 
-    // Las conexiones del combo viven aquí. El nombre del enum coincide con el estado.
-    private static AttackStep GetComboContinuation(AttackStep source, bool heavy, bool inAir)
+    // Cada ruta indica qué golpe sigue y qué tiempos usar en ambas capas del Animator.
+    private (AttackStep step, ComboTiming timing) GetComboContinuation(AttackStep source, bool heavy, bool inAir)
     {
         switch (source)
         {
-            case AttackStep.Light1: return heavy ? AttackStep.None : AttackStep.Light2;
-            case AttackStep.Light2: return heavy || inAir ? AttackStep.None : AttackStep.Light3;
-            case AttackStep.Light3: return heavy ? AttackStep.Heavy3 : AttackStep.None;
-            case AttackStep.Heavy1: return heavy ? AttackStep.Heavy2 : AttackStep.None;
-            default: return AttackStep.None;
+            case AttackStep.Light1 when !heavy:
+                return (AttackStep.Light2, light1ToLight2);
+            case AttackStep.Light2 when !heavy && !inAir:
+                return (AttackStep.Light3, light2ToLight3);
+            case AttackStep.Light3 when heavy && !inAir:
+                return (AttackStep.Heavy3, light3ToHeavy3);
+            case AttackStep.Heavy1 when heavy && !inAir:
+                return (AttackStep.Heavy2, heavy1ToHeavy2);
+            default:
+                return (AttackStep.None, null);
         }
     }
 
@@ -317,18 +346,18 @@ public class PlayerAttack : MonoBehaviour
 
     private void PlayQueuedAttack()
     {
-        if (queuedAttack == AttackStep.None || Time.timeScale <= 0f ||
+        if (queuedAttack.step == AttackStep.None || Time.timeScale <= 0f ||
             (movement != null && movement.IsJumping &&
-                (!IsAerialLight(queuedAttack) || aerialCombat == null || !aerialCombat.CanAttackInAir)) ||
+                (!IsAerialLight(queuedAttack.step) || aerialCombat == null || !aerialCombat.CanAttackInAir)) ||
             !ReadComboProgress(out float progress, out bool returningToLocomotion) ||
-            (!returningToLocomotion && progress < comboTransitionTime))
+            (!returningToLocomotion && progress < queuedAttack.timing.transitionStart))
         {
             return;
         }
 
-        AttackStep next = queuedAttack;
-        queuedAttack = AttackStep.None;
-        StartAttack(next, chained: true);
+        var next = queuedAttack;
+        queuedAttack = default;
+        StartAttack(next.step, next.timing.blendSeconds);
     }
 
     private static int StateId(AttackStep step, bool upperBody = false)
@@ -346,7 +375,7 @@ public class PlayerAttack : MonoBehaviour
         return step == AttackStep.Light1 || step == AttackStep.Light2;
     }
 
-    private bool StartAttack(AttackStep step, bool chained = false)
+    private bool StartAttack(AttackStep step, float blend)
     {
         bool inAir = movement != null && movement.IsJumping;
         bool hasUpperState = upperBodyLayer >= 0 && animator.HasState(upperBodyLayer, StateId(step, upperBody: true));
@@ -367,14 +396,18 @@ public class PlayerAttack : MonoBehaviour
         isAttacking = true;
         areaEventUsed = false;
         currentAttack = step;
-        queuedAttack = AttackStep.None;
+        queuedAttack = default;
         lastComboAttack = AttackStep.None;
         aerialLightAttack = inAir;
         movingAttack = hasUpperState && (aerialLightAttack || (movement != null && movement.HasMovementInput));
         attackStateEntered = false;
         attackStartDeadline = Time.time + AttackStartTimeout;
         animator.SetBool(MovingAttackId, movingAttack);
-        float blend = chained ? comboBlendSeconds : lightEntryBlendSeconds;
+
+        if (aerialLightAttack)
+        {
+            aerialCombat.DroneAssist.BeginAttack(movement.GetComponent<CapsuleCollider>(), damageLayers);
+        }
 
         if (movingAttack && !aerialLightAttack && IsLayerStateTagged(0, AttackTagId))
         {
@@ -421,11 +454,11 @@ public class PlayerAttack : MonoBehaviour
                  Time.time >= attackStartDeadline)
         {
             bool completed = animator.isActiveAndEnabled && attackStateEntered && CanContinueAfterAttack();
-            AttackStep bufferedAttack = queuedAttack;
+            var bufferedAttack = queuedAttack;
             FinishAttack(completed);
-            if (completed && bufferedAttack != AttackStep.None)
+            if (completed && bufferedAttack.step != AttackStep.None)
             {
-                StartAttack(bufferedAttack, chained: true);
+                StartAttack(bufferedAttack.step, bufferedAttack.timing.blendSeconds);
             }
         }
     }
@@ -484,6 +517,11 @@ public class PlayerAttack : MonoBehaviour
     // Se usa tanto al terminar normalmente como al cancelar o deshabilitar el ataque.
     private void FinishAttack(bool allowLateCombo = false, bool blendOutUpperBody = false)
     {
+        if (aerialCombat != null)
+        {
+            aerialCombat.DroneAssist.Clear();
+        }
+
         lastComboAttack = allowLateCombo ? currentAttack : AttackStep.None;
         comboInputDeadline = Time.time + comboInputGraceSeconds;
         DisableHandColliders();
@@ -492,7 +530,7 @@ public class PlayerAttack : MonoBehaviour
         movingAttack = false;
         aerialLightAttack = false;
         currentAttack = AttackStep.None;
-        queuedAttack = AttackStep.None;
+        queuedAttack = default;
 
         if (animator != null && animator.runtimeAnimatorController != null)
         {
@@ -580,6 +618,26 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
+    // Después de animar las manos, permite un contacto cercano con el dron elegido.
+    // La colisión normal y la asistida usan el mismo registro de objetivos alcanzados.
+    private void LateUpdate()
+    {
+        if (!IsAerialLightAttack || !aerialCombat.CanAttackInAir || Time.timeScale <= 0f)
+        {
+            return;
+        }
+
+        DroneAttackAssist assist = aerialCombat.DroneAssist;
+        if (assist.InReach(rightHandCollider))
+        {
+            TryDamageTarget(rightHandCollider, assist.Target);
+        }
+        else if (assist.InReach(leftHandCollider))
+        {
+            TryDamageTarget(leftHandCollider, assist.Target);
+        }
+    }
+
     // AttackHitbox la llama cuando una mano toca algo. Comprueba que sea un objetivo
     // permitido y que aun no haya recibido este golpe, y llama a su TakeDamage.
     // Si el objetivo acepta daño, emite HitConfirmed y devuelve true; si lo rechaza,
@@ -589,7 +647,7 @@ public class PlayerAttack : MonoBehaviour
         if (!isActiveAndEnabled || !isAttacking || Time.timeScale <= 0f ||
             handCollider == null || !handCollider.enabled ||
             (handCollider != leftHandCollider && handCollider != rightHandCollider) ||
-            !CanHit(other))
+            !CanHit(other, aerialHand: IsAerialLightAttack && movement != null && !movement.IsGrounded))
         {
             return false;
         }
@@ -619,6 +677,10 @@ public class PlayerAttack : MonoBehaviour
             return false;
         }
 
+        if (IsAerialLightAttack)
+        {
+            aerialCombat.DroneAssist.ConfirmHit(other, currentAttack == AttackStep.Light1);
+        }
         HitConfirmed?.Invoke(hit, result, handCollider == rightHandCollider);
         return true;
     }
@@ -799,11 +861,17 @@ public class PlayerAttack : MonoBehaviour
         return preferred;
     }
 
-    private bool CanHit(Collider other)
+    private bool CanHit(Collider other, bool aerialHand = false)
     {
-        return other != null && other.enabled &&
-            (damageLayers.value & (1 << other.gameObject.layer)) != 0 &&
-            !other.transform.IsChildOf(damageSource);
+        if (other == null || !other.enabled || (damageLayers.value & (1 << other.gameObject.layer)) == 0 ||
+            other.transform.IsChildOf(damageSource))
+        {
+            return false;
+        }
+
+        // Al crecer, un ataque desde el suelo o su área podrían alcanzar al dron.
+        // Solo las manos de Light 1 y 2 en el aire pueden dañarlo.
+        return aerialHand || other.GetComponentInParent<DroneBody>() == null;
     }
 
     private DamageResult ApplyHit(IDamageable receiver, DamageInfo hit)

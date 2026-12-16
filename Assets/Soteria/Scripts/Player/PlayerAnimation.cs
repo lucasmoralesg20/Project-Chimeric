@@ -43,6 +43,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int JumpingId = Animator.StringToHash("Jumping");
     private static readonly int FallingId = Animator.StringToHash("Falling");
     private static readonly int GroundedId = Animator.StringToHash("Grounded");
+    private static readonly int WallGrabbingId = Animator.StringToHash("WallGrabbing");
     private static readonly int JumpStartTimeId = Animator.StringToHash("JumpStartTime");
     private static readonly int JumpFallTimeId = Animator.StringToHash("JumpFallTime");
     private PlayerMovement movement;
@@ -244,6 +245,7 @@ public class PlayerAnimation : MonoBehaviour
         animator.SetBool(JumpingId, jumpAnimationActive);
         animator.SetBool(FallingId, fallAnimationActive);
         animator.SetBool(GroundedId, movement.IsGrounded);
+        animator.SetBool(WallGrabbingId, movement.IsSlidingOnWall);
     }
 
     // Update la llama para enviar velocidad y sprint al Animator. Al detenerse,

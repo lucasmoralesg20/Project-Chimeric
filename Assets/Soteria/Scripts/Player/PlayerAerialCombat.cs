@@ -9,6 +9,9 @@ public sealed class PlayerAerialCombat : MonoBehaviour
     [SerializeField, Min(0f)] private float airHoldSeconds = 0.45f;
     [SerializeField, Min(0f)] private float airAttackFallSpeed = 1.4f;
 
+    [SerializeField] private DroneAttackAssist droneAssist = new DroneAttackAssist();
+    public DroneAttackAssist DroneAssist => droneAssist;
+
     [Header("Ground Pound")]
     [SerializeField] private AreaImpactProfile groundPoundImpact;
     [SerializeField, Min(0.1f)] private float groundPoundFallSpeed = 19f;
@@ -52,6 +55,7 @@ public sealed class PlayerAerialCombat : MonoBehaviour
 
     private void OnDisable()
     {
+        droneAssist.Clear();
         if (movement != null)
         {
             movement.Landed -= OnLanded;
@@ -101,6 +105,7 @@ public sealed class PlayerAerialCombat : MonoBehaviour
     // El mismo aterrizaje que mide PlayerMovement inicia el clip y aplica el área.
     private void OnLanded(float fallSpeed, float timeInAir)
     {
+        droneAssist.Clear();
         airHoldRemaining = airHoldSeconds;
         if (phase != PoundPhase.Diving)
         {

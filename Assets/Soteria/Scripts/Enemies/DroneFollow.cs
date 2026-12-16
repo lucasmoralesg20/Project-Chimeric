@@ -11,7 +11,7 @@ public class DroneFollow : MonoBehaviour
 
     private NavMeshAgent agent;
     private EnemyHealth droneHealth;
-    private EnemyKnockback knockback;
+    private DroneBody droneBody;
     private float nextDestinationTime;
 
     private Vector3 orbitStartDirection;
@@ -19,40 +19,38 @@ public class DroneFollow : MonoBehaviour
     private Tween orbitTween;
 
     public Transform Target => target;
+    public CapsuleCollider TargetBody { get; private set; }
     public bool IsStill => agent.velocity.sqrMagnitude <= 0.05f;
     public bool IsOrbiting => orbitTween != null;
 
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
+        TargetBody = target != null ? target.GetComponent<CapsuleCollider>() : null;
+        if (TargetBody != null && droneBody != null)
+        {
+            // Coloca al dron en altura en el mismo momento en que aparece.
+            droneBody.PositionForPlayer(TargetBody, agent.baseOffset);
+        }
     }
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         droneHealth = GetComponent<EnemyHealth>();
-        knockback = GetComponent<EnemyKnockback>();
+        droneBody = GetComponent<DroneBody>();
+        SetTarget(target);
     }
 
     private void Update()
     {
-        if (droneHealth.IsDead || target == null)
+        if (droneHealth.IsDead || TargetBody == null)
         {
             StopOrbit();
             return;
         }
 
-        // Durante la embestida el empuje controla el agente; no solicita otra orbita.
-        if (knockback != null && knockback.IsActive)
-        {
-            StopOrbit();
-            return;
-        }
-        if (agent.enabled && agent.isOnNavMesh && agent.isStopped)
-        {
-            agent.isStopped = false;
-        }
-
+        droneBody.PositionForPlayer(TargetBody, agent.baseOffset);
         Vector3 fromPlayer = transform.position - target.position;
         fromPlayer.y = 0f;
 
@@ -92,6 +90,8 @@ public class DroneFollow : MonoBehaviour
         }
 
         Vector3 destination = target.position + direction * followDistance;
+        // El salto puede dejar al jugador varios metros por encima del NavMesh.
+        destination.y = transform.position.y - agent.baseOffset;
         float searchDistance = IsOrbiting ? 2f : 4f;
 
         if (NavMesh.SamplePosition(destination, out NavMeshHit floor,

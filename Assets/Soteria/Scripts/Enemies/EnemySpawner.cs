@@ -197,12 +197,25 @@ public class EnemySpawner : MonoBehaviour
         {
             return false;
         }
+        var droneBody = prefab.GetComponent<DroneBody>();
+        var playerBody = droneBody != null ? player.GetComponent<CapsuleCollider>() : null;
+        if (droneBody != null && playerBody == null)
+        {
+            return false;
+        }
         var filter = new NavMeshQueryFilter
         {
             agentTypeID = prefabAgent.agentTypeID,
             areaMask = prefabAgent.areaMask
         };
-        if (!NavMesh.SamplePosition(player.position, out NavMeshHit playerFloor, 4f, filter))
+        // Al saltar, la Quimera puede superar los 4 m de búsqueda del NavMesh.
+        Vector3 searchOrigin = player.position;
+        if (droneBody != null && player.TryGetComponent<PlayerMovement>(out var movement) &&
+            !movement.IsGrounded && movement.TryGetGroundBelow(60f, out RaycastHit ground))
+        {
+            searchOrigin = ground.point;
+        }
+        if (!NavMesh.SamplePosition(searchOrigin, out NavMeshHit playerFloor, 4f, filter))
         {
             return false;
         }
@@ -227,6 +240,12 @@ public class EnemySpawner : MonoBehaviour
                 !HasSpace(hit.position, prefabAgent) ||
                 !NavMesh.CalculatePath(hit.position, playerFloor.position, filter, spawnPath) ||
                 spawnPath.status != NavMeshPathStatus.PathComplete)
+            {
+                continue;
+            }
+
+            // Una calle libre puede tener un puente o una cornisa a la altura del dron.
+            if (droneBody != null && !droneBody.HasFlightSpace(hit.position, playerBody, blockingLayers))
             {
                 continue;
             }

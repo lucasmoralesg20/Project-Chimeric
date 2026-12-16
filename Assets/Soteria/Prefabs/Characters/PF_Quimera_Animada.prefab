@@ -268,10 +268,23 @@ MonoBehaviour:
   heavy3AreaImpact: {fileID: 11400000, guid: 8f1ffc9ccfc11a54dace56b27d102763, type: 2}
   staminaCost: 10
   lightStaminaCost: 5
-  comboWindowStart: 0.45
-  comboTransitionTime: 0.75
+  light1ToLight2:
+    inputStart: 0.15
+    transitionStart: 0.74
+    blendSeconds: 0.16
+  light2ToLight3:
+    inputStart: 0.28
+    transitionStart: 0.74
+    blendSeconds: 0.12
+  light3ToHeavy3:
+    inputStart: 0.24
+    transitionStart: 0.6
+    blendSeconds: 0.2
+  heavy1ToHeavy2:
+    inputStart: 0.4
+    transitionStart: 0.74
+    blendSeconds: 0.18
   comboInputGraceSeconds: 0.12
-  comboBlendSeconds: 0.1
   lightEntryBlendSeconds: 0.09
   movementSpeedMultiplier: 0.15
   rotationSpeedMultiplier: 0.2
@@ -308,6 +321,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAerialCombat
   airHoldSeconds: 0.45
   airAttackFallSpeed: 1.4
+  droneAssist:
+    range: 6.5
+    halfAngle: 55
+    heightMargin: 1.8
+    approachSpeed: 13
+    handTolerance: 1.25
+    comboHoldSeconds: 0.55
   groundPoundImpact: {fileID: 11400000, guid: b1035639928bd0549af5eb72a38f0634, type: 2}
   groundPoundFallSpeed: 19
   groundPoundBlendSeconds: 0.06

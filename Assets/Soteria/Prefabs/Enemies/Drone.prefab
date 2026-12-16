@@ -46,7 +46,6 @@ GameObject:
   - component: {fileID: 3311159768581513134}
   - component: {fileID: 3381702273300422244}
   - component: {fileID: 4693695962320178425}
-  - component: {fileID: 8921323048670976933}
   m_Layer: 0
   m_Name: Drone
   m_TagString: Enemy
@@ -185,21 +184,7 @@ MonoBehaviour:
   bodyCollider: {fileID: 8226318917564355894}
   standardFadeMaterial: {fileID: 2100000, guid: b9d17806ad26dbd40bffb4a0392106a4, type: 2}
   lifetimeAfterDeath: 4
---- !u!114 &8921323048670976933
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6231398539764442795}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c6001aa2de86377419cdc6fa4bae1824, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyKnockback
-  pushDistance: 1.8
-  duration: 0.22
-  dashOnly: 1
+  heightAbovePlayer: 5
 --- !u!1 &7860002703816441763
 GameObject:
   m_ObjectHideFlags: 0
