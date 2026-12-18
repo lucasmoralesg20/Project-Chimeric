@@ -33,9 +33,15 @@ Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull`
 
 **Recorrido sugerido:** rompe un objeto pequeño, observa el indicador de destrucción y continúa hasta subir de nivel. Lee las tres cartas, elige una y observa qué cambia al volver al juego. Acércate a un enemigo con escudo: distingue el momento en que prepara el golpe de aquel en que realmente puede hacer daño. Si el jugador muere, observa que vuelve a empezar sin las mejoras de la partida anterior. No es necesario que aparezca una mejora concreta para seguir el recorrido.
 
+### Comprobar qué versión se está evaluando
+
+Si recibes un ZIP jugable, extráelo completo y abre el ejecutable desde la carpeta extraída. Mantén juntos el ejecutable, `UnityPlayer.dll`, la carpeta `_Data` y los demás archivos exportados. Anota el nombre del paquete y, si está disponible, la revisión de origen; ver `1.0` en la versión del juego no permite distinguir dos exportaciones.
+
+Para comprobar la progresión, rompe un objeto pequeño y luego derrota a un enemigo. El HUD muestra el progreso hacia la siguiente mejora. La consola de Unity o el `Player.log` de una partida de Windows también registran cada premio: `PlayerDestructionPoints.AddPoints` deja constancia de la cantidad, el objeto o enemigo y el total acumulado. Ese total no es el contador hacia el siguiente nivel: este último resta el umbral al subir y conserva el sobrante. Recibir daño reduce la vida, pero no concede puntos de destrucción. Si usas el registro como evidencia, comprueba que pertenece al ejecutable que acabas de probar; una línea de puntos no demuestra por sí sola que se completó la partida.
+
 ### Recursos del proyecto Unity
 
-El repositorio contiene los archivos actuales de `Assets`, `Packages` y `ProjectSettings`: scripts, escenas, prefabs, configuración, modelos, los siete FBX de animación del soldado y los paquetes de efectos presentes en Unity. Los recursos conservan sus archivos `.meta` y los binarios se descargan mediante Git LFS.
+Esta revisión del repositorio contiene los archivos de `Assets`, `Packages` y `ProjectSettings`: scripts, escenas, prefabs, configuración, modelos, los siete FBX de animación del soldado y los paquetes de efectos presentes en Unity. Los recursos conservan sus archivos `.meta` y los binarios se descargan mediante Git LFS.
 
 ## 2. Arquitectura: quién decide y quién muestra
 
