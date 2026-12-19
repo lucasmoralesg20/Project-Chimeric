@@ -128,6 +128,12 @@ Cada grupo acelera durante los cuatro minutos siguientes a su activación. Son v
 
 En el Inspector de `SoteriaWaterfront`, revisa los campos `drones` y `tanks` de `EnemySpawner`. El dron y el tanque colocados en la escena están desactivados. En partida llegan mediante los grupos de refuerzo; el generador asigna el objetivo después de instanciarlos. `DroneShooter` resuelve esa referencia en `Update`, no en `Awake`. En los prefabs quedan los puntos de origen, los efectos y las capas de daño. Esta descripción se basa en la configuración guardada y el código; no certifica la ejecución de la build.
 
+### Qué cambia al moverse frente a cada enemigo
+
+- **Soldado:** separa la guardia del golpe activo. El instante en que baja el escudo abre una oportunidad para dañar su vida; golpear el escudo y golpear al soldado no son el mismo resultado.
+- **Dron:** el agente navega sobre la malla, mientras `DroneBody` calcula la altura visual a partir de la cápsula escalada de la quimera. Crecer altera esa referencia; saltar no arrastra al dron hacia arriba. Para dañarlo, la quimera tiene que conectar un ligero en el aire.
+- **Tanque:** durante la carga todavía puede cambiar el punto al que apunta. Al disparar fija un punto del suelo; el proyectil no persigue después al jugador. Salir del área antes de la explosión evita el impacto si se queda fuera del radio. Si la explosión destruye un objeto, no es una ruptura atribuida al jugador.
+
 ## 7. Puntos de inspección para la evaluación
 
 | Si quieres comprobar… | Dónde mirar primero |
