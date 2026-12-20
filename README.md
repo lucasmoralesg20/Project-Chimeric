@@ -4,6 +4,12 @@ Chimeric es un juego de acción en tercera persona para Windows, desarrollado en
 
 Esta guía está pensada para quien evalúa el proyecto. Para entenderlo no hace falta leer todos los scripts de principio a fin: conviene empezar por una partida y seguir después los recorridos descritos aquí. Los nombres en código sirven para localizar cada responsabilidad en Unity.
 
+### Cómo usar esta guía
+
+- **Si recibiste el ejecutable de entrega**, consulta [el recorrido del candidato de Windows](#9-recorrido-del-candidato-de-windows). Inicia desde el paquete extraído, no desde el ZIP de GitHub.
+- **Si estás revisando el código de GitHub**, los apartados 1–8 explican lo que contiene esta copia pública. Abre Waterfront directamente para seguir los ejemplos. Los ajustes de escena, controles y comportamientos que se indiquen en esos apartados corresponden a esta copia.
+- Los dos recorridos no son equivalentes: la sección 9 describe sistemas revisados en la copia final de desarrollo que no están completos en el árbol público. La lectura de scripts, escenas y prefabs no certifica una exportación de Windows.
+
 ## 1. Abrir y recorrer el proyecto
 
 - Editor: **Unity 6000.3.6f1**. Plataforma objetivo: **Windows**.
@@ -18,7 +24,7 @@ cd Project-Chimeric
 git lfs pull
 ```
 
-Añade la carpeta a Unity Hub y abre la escena principal. Ejecuta `git lfs pull` para descargar los recursos binarios incluidos en el proyecto. Para revisar las fuentes en Unity, clona con Git LFS: «Download ZIP» en GitHub puede incluir referencias en lugar de los binarios, según la configuración del repositorio. Ese ZIP de código no es la build jugable de Windows, que se abre sin Unity ni Git.
+Añade la carpeta clonada a Unity Hub, espera a que Unity importe el proyecto y abre [SoteriaWaterfront.unity](Assets/Soteria/Scenes/SoteriaWaterfront.unity). En esta copia pública es la única escena habilitada en [EditorBuildSettings.asset](ProjectSettings/EditorBuildSettings.asset). «Download ZIP» en GitHub puede contener referencias de Git LFS en lugar de binarios; no es el paquete jugable de Windows.
 
 | Acción | Control |
 | --- | --- |
@@ -153,3 +159,32 @@ En el Inspector de `SoteriaWaterfront`, revisa los campos `drones` y `tanks` de 
 Waterfront configura tres tipos de enemigo: soldado con escudo, dron y tanque. Los dos clips de martillo son variantes de ataque del mismo soldado, no tipos adicionales. La destrucción descrita aquí corresponde a objetos con reemplazo fracturado, no a un sistema general de colapso estructural de la ciudad. El reinicio al morir tampoco equivale a una condición de victoria. Se documenta lo conectado en la escena; la confirmación del reinicio de mejoras es una observación de juego, no una validación independiente de todas las cartas ni de la build de entrega.
 
 Conserva los archivos `.meta` junto a sus recursos, porque Unity guarda las referencias por GUID. Las cachés, ajustes de usuario, logs y builds no son código fuente. Los recursos Kenney incluyen sus avisos CC0. Los modelos, fuentes y efectos de terceros deben instalarse o distribuirse según la licencia de cada recurso; que Unity pueda importarlos no implica permiso para publicar sus fuentes.
+
+## 9. Recorrido del candidato de Windows
+
+Esta sección describe la integración en la copia final de desarrollo de Unity. Los nombres de scripts permiten localizarlos en esa copia; no se presentan como enlaces a archivos que aún no forman parte del repositorio público. Los comportamientos se describen según código, escena y referencias guardadas, salvo donde se indique evidencia de ejecución.
+
+### Inicio, pausa y retorno
+
+`ChimericTitle` es la primera escena de la configuración de desarrollo y `SoteriaWaterfront` la segunda. `ChimericTitleScreen.StartGame` comprueba que Waterfront esté habilitada y la carga por nombre. En Waterfront, Escape abre la pausa y **Reanudar** devuelve el control sin reiniciar la partida. Si `PlayerHealth` emite `Died`, `PauseDeathMenu` cambia ese mismo panel a **Game Over**: **Reiniciar** recarga Waterfront y la opción de volver al inicio abre la escena de índice 0. El efecto de interferencia usa tiempo no escalado, de modo que puede reproducirse con la partida detenida. El ciclo para comprobar el paquete es **inicio → jugar → pausa → inicio → jugar**; morir y reiniciar es una comprobación distinta.
+
+### Crecimiento, acciones activas y HUD
+
+El umbral de destrucción sigue conectando una baja o ruptura atribuida a la quimera con crecimiento y cartas. `PlayerDestructionPoints` espera antes de lanzar `onLevelUp`; si la partida ya está pausada, no superpone la oferta a otro menú. `UpgradeMenu` entrega cada mejora al componente que la ejecuta. Las acciones activas requieren su carta antes de responder a su tecla:
+
+| Acción | Entrada | Qué hace el código |
+| --- | --- | --- |
+| **Escudo Etéreo** | **Q** | `PlayerShield` mantiene la protección durante 3 s. `PlayerHealth` rechaza daño durante ese intervalo; el efecto visible no decide el bloqueo. La recarga configurada es de 15 s después de que termina la protección. |
+| **Erupción de Cristales** | **R** | `PlayerCrystalBurst` dispara cuatro pulsos separados por 0,45 s. `PlayerAttack` resuelve cada pulso con `AreaImpact_CrystalBurst`; la recarga de 15 s empieza tras el último pulso. |
+
+Son dos desbloqueos separados, no una ranura de equipamiento compartida. `WaterfrontHUD` lee el estado de las acciones, la recarga del dash y el tiempo activo que mantiene `EnemySpawner`. No decide cuándo se puede usar una acción. El reinicio de Waterfront vuelve a crear los componentes que contienen los desbloqueos de la partida.
+
+### Refuerzos y entorno
+
+En la escena de desarrollo, el dron y el tanque habilitan sus primeros intentos a los **4** y **6 minutos de juego activo**, respectivamente. La pausa no cuenta y el primer intento no garantiza aparición. El registro del Editor contiene recompensas por bajas de los tres tipos de enemigo; eso confirma que se registraron bajas, no que la exportación de Windows haya pasado la prueba.
+
+Los objetos pequeños se reemplazan por su versión fracturada. En edificios preparados, `BuildingDestruction` registra sectores con vida propia. Cuando se rompe el número de sectores exigido por el umbral del prefab, se liberan los restantes de abajo hacia arriba y se deshabilita el obstáculo de navegación asociado. El umbral decide cuándo cae el conjunto: no calcula tensiones estructurales. Para comprobarlo, distingue una rotura parcial del derrumbe y observa si el espacio antes bloqueado se abre después; no todos los edificios tienen por qué usar ese prefab.
+
+### Sonido y señales de juego
+
+`AudioManager` carga sus bancos de sonido y conserva el servicio al cambiar de escena. Los eventos `PlayFootstep` de caminar y correr indican cuándo apoya una pata. `PlayerRootMotion` solo solicita ese sonido si hay movimiento en el suelo, no durante un dash, y si el evento corresponde al estado de locomoción activo. Esto evita usar la velocidad o el audio como sustituto de la ventana de daño: el sonido informa de lo que ocurre, mientras las reglas de combate resuelven el contacto por separado.
