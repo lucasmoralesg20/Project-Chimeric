@@ -104,7 +104,7 @@ Antes de pausar, el menú cancela el hit-stop para no guardar una escala de tiem
 
 ### Vida, HUD y reinicio
 
-`PlayerHealth` emite `HealthChanged` para que `PlayerHealthBar` dibuje el valor. Una mejora de +20 de vida máxima aumenta también en 20 la vida actual: **60/100 pasa a 80/120**, por lo que siguen faltando 40 puntos. No es lo mismo que curar a tope. La curación tiene como límite la vida máxima y no revive al jugador.
+`PlayerHealth` emite `HealthChanged` para que `PlayerHealthBar` dibuje el valor. Una mejora de +20 de vida máxima aumenta también en 20 la vida actual: Waterfront empieza con 200 de vida máxima; por ejemplo, **160/200 pasa a 180/220**, por lo que siguen faltando 40 puntos. No es lo mismo que curar a tope. La curación tiene como límite la vida máxima y no revive al jugador.
 
 Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena. El desarrollador comprobó que las mejoras no persisten al morir. Eso no convierte una recarga manual ni la opción de rellenar vida en pruebas equivalentes del reinicio de partida.
 
@@ -141,6 +141,10 @@ En el Inspector de `SoteriaWaterfront`, revisa los campos `drones` y `tanks` de 
 - **Tanque:** durante la carga todavía puede cambiar el punto al que apunta. Al disparar fija un punto del suelo; el proyectil no persigue después al jugador. Salir del área antes de la explosión evita el impacto si se queda fuera del radio. Si la explosión destruye un objeto, no es una ruptura atribuida al jugador.
 
 ## 7. Puntos de inspección para la evaluación
+
+En la jerarquía de Waterfront, selecciona `Chimera`, instancia de [PF_Chimera](Assets/Soteria/Prefabs/Characters/PF_Chimera.prefab), para revisar movimiento y vida. Abre el hijo `Model_Animado`, instancia anidada de [PF_Quimera_Animada](Assets/Soteria/Prefabs/Characters/PF_Quimera_Animada.prefab), para revisar `PlayerAttack`, los tiempos del combo y el Animator. Comprueba primero la instancia de escena: su vida máxima puede sobrescribir la del prefab o el valor por defecto del script.
+
+Para seguir la sacudida de cámara, busca la señal de `PlayerFeedback` y su suscriptor [CameraImpactFeedback](Assets/Soteria/Scripts/Feedback/CameraImpactFeedback.cs). Este emite un impulso de Cinemachine desde **Main Camera** que recibe **CM_Chimera**. Un aterrizaje fuerte puede recorrer esa misma cadena sin dañar a nadie. Para comprobar un golpe, contrasta la reacción con el resultado del receptor, el cambio de vida o, si hubo una baja o ruptura, el registro de puntos.
 
 | Si quieres comprobar… | Dónde mirar primero |
 | --- | --- |
