@@ -45,6 +45,14 @@ Si recibes un ZIP jugable, extráelo completo y abre el ejecutable desde la carp
 
 Para comprobar la progresión, rompe un objeto pequeño y luego derrota a un enemigo. El HUD muestra el progreso hacia la siguiente mejora. La consola de Unity o el `Player.log` de una partida de Windows también registran cada premio: `PlayerDestructionPoints.AddPoints` deja constancia de la cantidad, el objeto o enemigo y el total acumulado. Ese total no es el contador hacia el siguiente nivel: este último resta el umbral al subir y conserva el sobrante. Recibir daño reduce la vida, pero no concede puntos de destrucción. Si usas el registro como evidencia, comprueba que pertenece al ejecutable que acabas de probar; una línea de puntos no demuestra por sí sola que se completó la partida.
 
+Para guardar un registro de una sola sesión, abre **Símbolo del sistema** en la carpeta extraída y ejecuta, con el nombre real del ejecutable y un nombre de registro distinto para cada prueba:
+
+```bat
+"Chimeric.exe" -logFile "%TEMP%\Chimeric-evaluacion-1.log"
+```
+
+Busca «Ganaste» para el premio y «Subiste al nivel» para el nuevo umbral. En el ejemplo de una partida de nivel 1 con 9 puntos acumulados, derrotar un enemigo suma 3: el registro indica **Total: 12**, pero el HUD queda en **nivel 2 y 2/12**. Es el resultado esperado por el código, no una prueba registrada del paquete de entrega.
+
 ### Recursos del proyecto Unity
 
 Esta revisión del repositorio contiene los archivos de `Assets`, `Packages` y `ProjectSettings`: scripts, escenas, prefabs, configuración, modelos, los siete FBX de animación del soldado y los paquetes de efectos presentes en Unity. Los recursos conservan sus archivos `.meta` y los binarios se descargan mediante Git LFS.
@@ -111,6 +119,8 @@ Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena
 ## 6. Enemigos: aparición, persecución y ataque
 
 **Aparición del soldado.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. En Waterfront, el tope de soldados vivos pasa de 2 a 15 durante diez minutos de juego y el intervalo entre intentos baja de 5 a 1 segundo. A los cinco minutos el tope es 8: no es un número garantizado ni una regla de victoria. Drones y tanques tienen cupos propios. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
+
+**Retirada por distancia.** Si un enemigo vivo queda demasiado lejos en horizontal, `EnemySpawner` lo retira y libera su cupo sin emitir `EnemyHealth.Died` ni conceder puntos. Una baja también libera cupo, pero un premio requiere que `PlayerAttack` confirme un golpe letal atribuido al jugador. Que desaparezca un enemigo no basta para contar una baja.
 
 **Persecución.** `EnemyChase` dirige al agente hacia el entorno del jugador y deja de perseguir durante estados incompatibles, como un ataque o el retroceso. Si un enemigo no aparece, el primer lugar para mirar es el spawner y su ruta; si aparece pero no llega, revisa al agente y su estado de persecución.
 
