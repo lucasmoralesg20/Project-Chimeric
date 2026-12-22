@@ -199,6 +199,14 @@ En la escena de desarrollo, el dron y el tanque habilitan sus primeros intentos 
 
 Los objetos pequeños se reemplazan por su versión fracturada. En edificios preparados, `BuildingDestruction` registra sectores con vida propia. Cuando se rompe el número de sectores exigido por el umbral del prefab, se liberan los restantes de abajo hacia arriba y se deshabilita el obstáculo de navegación asociado. El umbral decide cuándo cae el conjunto: no calcula tensiones estructurales. Para comprobarlo, distingue una rotura parcial del derrumbe y observa si el espacio antes bloqueado se abre después; no todos los edificios tienen por qué usar ese prefab.
 
+### Cómo se combinan las mejoras
+
+- **Embestida Demoledora.** La carta activa `UnlockDashDestruction` en `PlayerAttack`. Al tocar un `IDestructible`, el dash puede enviar `DamageInfo.BreaksDestructible` y reducir a cero la vida restante del objeto o del sector. El edificio sigue exigiendo que la quimera haya alcanzado el **nivel 11**: la carta no evita ese filtro ni derriba el edificio entero con un solo contacto. La cantidad de sectores necesaria sigue dependiendo del umbral del prefab.
+- **Destrucción es Vida.** Cada elección aumenta en 5 la curación por destruir. El resultado letal de un objeto simple llama a `PlayerHealth.HealOnDestruction` desde `PlayerAttack`; para un edificio lo hace `BuildingDestruction` una vez en la secuencia de derrumbe, no por cada sector. La vida nunca supera el máximo.
+- **Brasas Persistentes.** Antes de sortear las cartas, `UpgradeMenu` comprueba `PlayerAttack.HasBurnSource`. Solo ofrece esta mejora si existe una forma de aplicar quemadura (manos, dash o descenso de impacto). Cada elección añade un segundo a la duración del estado; por sí sola no desbloquea una fuente de quemadura.
+
+El nivel también organiza la preparación de recursos: al alcanzar el **nivel 10**, `PlayerDestructionPoints` inicia la precarga de geometrías fracturadas en un radio de 60 m mediante `Resources.LoadAsync`. Se comparte el recurso entre edificios del mismo diseño y se siguen buscando edificios cercanos; esto no cambia aún sus colliders intactos. Así se intenta evitar cargar toda la geometría de derrumbe en el primer impacto válido. La mejora de rendimiento no se cuantifica aquí sin una medición en ejecución.
+
 ### Sonido y señales de juego
 
 `AudioManager` carga sus bancos de sonido y conserva el servicio al cambiar de escena. Los eventos `PlayFootstep` de caminar y correr indican cuándo apoya una pata. `PlayerRootMotion` solo solicita ese sonido si hay movimiento en el suelo, no durante un dash, y si el evento corresponde al estado de locomoción activo. Esto evita usar la velocidad o el audio como sustituto de la ventana de daño: el sonido informa de lo que ocurre, mientras las reglas de combate resuelven el contacto por separado.
