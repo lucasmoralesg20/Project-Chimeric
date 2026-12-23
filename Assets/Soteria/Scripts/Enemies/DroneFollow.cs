@@ -5,7 +5,7 @@ using UnityEngine.AI;
 public class DroneFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
-    [SerializeField] private float followDistance = 5f;
+    [SerializeField] private float followDistance = 5.65f;
     [SerializeField] private float orbitArc = 90f;
     [SerializeField] private float orbitLegDuration = 2.5f;
 
@@ -27,7 +27,7 @@ public class DroneFollow : MonoBehaviour
     {
         target = newTarget;
         TargetBody = target != null ? target.GetComponent<CapsuleCollider>() : null;
-        if (TargetBody != null && droneBody != null)
+        if (TargetBody != null)
         {
             // Coloca al dron en altura en el mismo momento en que aparece.
             droneBody.PositionForPlayer(TargetBody, agent.baseOffset);

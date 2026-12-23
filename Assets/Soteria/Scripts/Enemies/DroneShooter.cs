@@ -69,6 +69,7 @@ public class DroneShooter : MonoBehaviour
     private void FireShot(Vector3 targetPoint)
     {
         Vector3 origin = shootPoint.position;
+        AudioManager.PlaySfx("DroneShoot", origin);
         Vector3 aim = targetPoint - origin;
         Vector3 direction = aim.normalized;
         Vector3 end = targetPoint;

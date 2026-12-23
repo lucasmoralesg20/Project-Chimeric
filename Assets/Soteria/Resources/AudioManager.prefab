@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4000}
+  - component: {fileID: 114000}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &114000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f93d7395ec9ca64c87d5fb7eb30b884, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  musicVolume: 0.34
+  sceneMusic:
+  - sceneName: ChimericTitle
+    clip: {fileID: 8300000, guid: 624b8661b68e4f7786030ee29aad39e2, type: 3}
+  - sceneName: SoteriaWaterfront
+    clip: {fileID: 8300000, guid: f8df0af8eb0c4b969103f2d071d89b55, type: 3}
+  sfxVolume: 0.85
+  voiceCount: 24
+  soundEffects:
+  - id: QuimeraGrunt
+    clips:
+    - {fileID: 8300000, guid: 2e43c700032540d195f5615b7dc6323b, type: 3}
+    - {fileID: 8300000, guid: 569b96e641db4018b5609c010ec958aa, type: 3}
+    - {fileID: 8300000, guid: ddbafa9c31cf4b84ae6f8eaf6e784f09, type: 3}
+    - {fileID: 8300000, guid: ca2570c4bf7649acae256561413b1a35, type: 3}
+    volume: 0.58
+    spatialBlend: 0.25
+    pitchVariation: 0.035
+    minimumInterval: 0
+  - id: QuimeraWhoosh
+    clips:
+    - {fileID: 8300000, guid: c34fa3cb454c4e4dbf1b214cff498f13, type: 3}
+    - {fileID: 8300000, guid: 2e891e7ecf394a1196f47b8fccd54dad, type: 3}
+    volume: 0.64
+    spatialBlend: 0.4
+    pitchVariation: 0.04
+    minimumInterval: 0
+  - id: SimpleHit
+    clips:
+    - {fileID: 8300000, guid: 887b39e19cad476a82d8bc1d17e47a24, type: 3}
+    - {fileID: 8300000, guid: 0d251733c87a48929caaf51759e8e359, type: 3}
+    - {fileID: 8300000, guid: bfd130e6bdd94cde9be388cae1d10c8d, type: 3}
+    - {fileID: 8300000, guid: 7a3d3790ba4b4646b64f83624dbd6994, type: 3}
+    volume: 0.83
+    spatialBlend: 0.55
+    pitchVariation: 0.04
+    minimumInterval: 0.075
+  - id: QuimeraStep
+    clips:
+    - {fileID: 8300000, guid: bf6d82f42c04496f9578e9ac9f658baa, type: 3}
+    volume: 0.47
+    spatialBlend: 0.55
+    pitchVariation: 0.065
+    minimumInterval: 0.13
+  - id: GroundPound
+    clips:
+    - {fileID: 8300000, guid: 50420fd8d7534009ae9be29b2b628ae3, type: 3}
+    volume: 0.8
+    spatialBlend: 0.42
+    pitchVariation: 0.03
+    minimumInterval: 0
+  - id: AreaAttack
+    clips:
+    - {fileID: 8300000, guid: 902cbc4eaaeb4d81a40c608d79a53772, type: 3}
+    volume: 0.67
+    spatialBlend: 0.48
+    pitchVariation: 0.03
+    minimumInterval: 0
+  - id: EnemyGruntHit
+    clips:
+    - {fileID: 8300000, guid: 1dc3f7d6526745b59d60b414dce96db3, type: 3}
+    - {fileID: 8300000, guid: 7a9d4e161c934240a152eb20a81c08d9, type: 3}
+    - {fileID: 8300000, guid: 6a17a86f15de4504ba4ccb58028c99a9, type: 3}
+    volume: 0.64
+    spatialBlend: 0.8
+    pitchVariation: 0.045
+    minimumInterval: 0.14
+  - id: TankShoot
+    clips:
+    - {fileID: 8300000, guid: 028a3fc860b54bcc947b6a3a20699360, type: 3}
+    volume: 0.84
+    spatialBlend: 0.92
+    pitchVariation: 0.03
+    minimumInterval: 0
+  - id: DroneShoot
+    clips:
+    - {fileID: 8300000, guid: 4e5f674338a6486a9289ab81663f4512, type: 3}
+    volume: 0.65
+    spatialBlend: 0.92
+    pitchVariation: 0.04
+    minimumInterval: 0
+  - id: DroneBuzz
+    clips:
+    - {fileID: 8300000, guid: 3224a5e606ad41a28d032934e902aaa0, type: 3}
+    volume: 0.68
+    spatialBlend: 1
+    pitchVariation: 0.045
+    minimumInterval: 0
+  - id: ImpactBreak
+    clips:
+    - {fileID: 8300000, guid: 7de5a73e35d412a4fba691c41c40cdd8, type: 3}
+    volume: 0.39
+    spatialBlend: 0.65
+    pitchVariation: 0.06
+    minimumInterval: 0
+  - id: Landing
+    clips:
+    - {fileID: 8300000, guid: 0d0c73f925d9233488237d360a2c460d, type: 3}
+    volume: 0.26
+    spatialBlend: 0.65
+    pitchVariation: 0.06
+    minimumInterval: 0

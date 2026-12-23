@@ -77,6 +77,7 @@ public class EnemySpawner : MonoBehaviour
     private float nextPlayerSearchTime;
 
     public int AliveCount => aliveEnemies.Count;
+    public float ElapsedTime => elapsedTime;
 
     // Prepara la ruta reutilizable y calcula el limite y el intervalo iniciales.
     // Asi TrySpawnEnemy conoce el cupo incluso antes de que se ejecute Start.
@@ -193,12 +194,8 @@ public class EnemySpawner : MonoBehaviour
         }
 
         NavMeshAgent prefabAgent = prefab.GetComponent<NavMeshAgent>();
-        if (prefabAgent == null)
-        {
-            return false;
-        }
-        var droneBody = prefab.GetComponent<DroneBody>();
-        var playerBody = droneBody != null ? player.GetComponent<CapsuleCollider>() : null;
+        DroneBody droneBody = prefab.GetComponent<DroneBody>();
+        CapsuleCollider playerBody = droneBody != null ? player.GetComponent<CapsuleCollider>() : null;
         if (droneBody != null && playerBody == null)
         {
             return false;
@@ -208,14 +205,7 @@ public class EnemySpawner : MonoBehaviour
             agentTypeID = prefabAgent.agentTypeID,
             areaMask = prefabAgent.areaMask
         };
-        // Al saltar, la Quimera puede superar los 4 m de búsqueda del NavMesh.
-        Vector3 searchOrigin = player.position;
-        if (droneBody != null && player.TryGetComponent<PlayerMovement>(out var movement) &&
-            !movement.IsGrounded && movement.TryGetGroundBelow(60f, out RaycastHit ground))
-        {
-            searchOrigin = ground.point;
-        }
-        if (!NavMesh.SamplePosition(searchOrigin, out NavMeshHit playerFloor, 4f, filter))
+        if (!TryFindPlayerFloor(droneBody != null, filter, out NavMeshHit playerFloor))
         {
             return false;
         }
@@ -250,23 +240,38 @@ public class EnemySpawner : MonoBehaviour
                 continue;
             }
 
-            // Ajusta la altura segun el agente y crea al enemigo mirando al jugador.
             Vector3 position = hit.position + Vector3.up * prefabAgent.baseOffset;
-            Quaternion rotation = Quaternion.LookRotation(-fromPlayer);
-            spawned = Instantiate(prefab, position, rotation, transform);
-            if (spawned.TryGetComponent<DroneFollow>(out var drone))
-            {
-                drone.SetTarget(player);
-            }
-            if (spawned.TryGetComponent<TankAttack>(out var tank))
-            {
-                tank.SetTarget(player.GetComponent<PlayerHealth>());
-            }
-
+            spawned = SpawnAt(prefab, position, -fromPlayer);
             RegisterEnemy(spawned);
             return true;
         }
         return false;
+    }
+
+    private bool TryFindPlayerFloor(bool spawningDrone, NavMeshQueryFilter filter, out NavMeshHit playerFloor)
+    {
+        // Al saltar, la Quimera puede superar los 4 m de búsqueda del NavMesh.
+        Vector3 searchOrigin = player.position;
+        if (spawningDrone && player.TryGetComponent<PlayerMovement>(out PlayerMovement movement) &&
+            !movement.IsGrounded && movement.TryGetGroundBelow(60f, out RaycastHit ground))
+        {
+            searchOrigin = ground.point;
+        }
+        return NavMesh.SamplePosition(searchOrigin, out playerFloor, 4f, filter);
+    }
+
+    private EnemyHealth SpawnAt(EnemyHealth prefab, Vector3 position, Vector3 lookDirection)
+    {
+        EnemyHealth spawned = Instantiate(prefab, position, Quaternion.LookRotation(lookDirection), transform);
+        if (spawned.TryGetComponent<DroneFollow>(out DroneFollow drone))
+        {
+            drone.SetTarget(player);
+        }
+        if (spawned.TryGetComponent<TankAttack>(out TankAttack tank))
+        {
+            tank.SetTarget(player.GetComponent<PlayerHealth>());
+        }
+        return spawned;
     }
 
     // Comprueba que una posible aparicion no quede pegada a otro enemigo ni

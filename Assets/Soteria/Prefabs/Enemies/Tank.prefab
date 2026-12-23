@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 5271348077025266474}
   - component: {fileID: 6901112935219068562}
   - component: {fileID: 6304700117269009476}
-  - component: {fileID: 2471305091051514517}
   m_Layer: 0
   m_Name: Tank
   m_TagString: Enemy
@@ -100,21 +99,6 @@ MonoBehaviour:
     m_Bits: 65
   chargeTime: 1.2
   chargeEffect: {fileID: 4376453614665370531}
---- !u!114 &2471305091051514517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6534159987900966501}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c6001aa2de86377419cdc6fa4bae1824, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyKnockback
-  pushDistance: 1.8
-  duration: 0.22
-  dashOnly: 1
 --- !u!1 &6610965833199550175
 GameObject:
   m_ObjectHideFlags: 0

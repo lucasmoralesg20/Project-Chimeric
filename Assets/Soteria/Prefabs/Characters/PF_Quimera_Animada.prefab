@@ -266,6 +266,7 @@ MonoBehaviour:
     m_Bits: 1
   light3AreaImpact: {fileID: 11400000, guid: b0921b6e26f034246b6222815786c223, type: 2}
   heavy3AreaImpact: {fileID: 11400000, guid: 8f1ffc9ccfc11a54dace56b27d102763, type: 2}
+  crystalBurstAreaImpact: {fileID: 11400000, guid: cd2cd1ef92ed460d8c7f08daa69861ea, type: 2}
   staminaCost: 10
   lightStaminaCost: 5
   light1ToLight2:
@@ -322,12 +323,13 @@ MonoBehaviour:
   airHoldSeconds: 0.45
   airAttackFallSpeed: 1.4
   droneAssist:
-    range: 6.5
+    range: 7.25
     halfAngle: 55
-    heightMargin: 1.8
-    approachSpeed: 13
-    handTolerance: 1.25
-    comboHoldSeconds: 0.55
+    heightMargin: 2.35
+    approachSpeed: 15.5
+    handTolerance: 1.5
+    comboHoldSeconds: 0.8
+    groundPoundHoldSeconds: 0.35
   groundPoundImpact: {fileID: 11400000, guid: b1035639928bd0549af5eb72a38f0634, type: 2}
   groundPoundFallSpeed: 19
   groundPoundBlendSeconds: 0.06

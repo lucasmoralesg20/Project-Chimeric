@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6382544580313726062}
   - component: {fileID: 6289931946911892612}
   - component: {fileID: 9192508566056323206}
+  - component: {fileID: 6398222398178489997}
   m_Layer: 0
   m_Name: Visual - building-skyscraper-a - 1
   m_TagString: Untagged
@@ -90,6 +91,26 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &6398222398178489997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455079041154041175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &2254459768312840823
 GameObject:
   m_ObjectHideFlags: 0
@@ -234,6 +255,7 @@ GameObject:
   - component: {fileID: 2364101749925006393}
   - component: {fileID: 4146069448801128287}
   - component: {fileID: 3615765144635415621}
+  - component: {fileID: 2695652720908054496}
   m_Layer: 0
   m_Name: Foundation - original parcel footprint
   m_TagString: Untagged
@@ -334,6 +356,26 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2695652720908054496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3500761241263387993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &3660959185297054294
 GameObject:
   m_ObjectHideFlags: 0
@@ -343,6 +385,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8692819536405632857}
+  - component: {fileID: 5553847624891638513}
+  - component: {fileID: 2022643772240411560}
   m_Layer: 0
   m_Name: PF_KenneyAdapted_Building_NorthTower
   m_TagString: Untagged
@@ -371,6 +415,44 @@ Transform:
   - {fileID: 8894011488874399650}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5553847624891638513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3660959185297054294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417894ab08b065e47935fc4922195e4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingDestruction
+  intactCollision: {fileID: 8894011488874399650}
+  intactRenderers:
+  - {fileID: 9192508566056323206}
+  - {fileID: 4666155827468616914}
+  sectorAnchor: {fileID: 8692819536405632857}
+  fractureResource: BuildingDestruction/Building_NorthTower
+  embeddedSectors: {fileID: 0}
+  sectorHealth: 12
+  collapseFraction: 0.1
+  navigationObstacle: {fileID: 2022643772240411560}
+--- !u!208 &2022643772240411560
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3660959185297054294}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 17.795835, y: 1.5, z: 8.525001}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0.02082634, y: 0.75, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &4598918461997171881
 GameObject:
   m_ObjectHideFlags: 0
@@ -512,6 +594,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8894011488874399650}
+  - component: {fileID: 6637043116210947739}
   m_Layer: 0
   m_Name: Collision - fitted
   m_TagString: Untagged
@@ -540,6 +623,26 @@ Transform:
   - {fileID: 2201749939127969207}
   m_Father: {fileID: 8692819536405632857}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6637043116210947739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7591446844531003968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &7684282176146446674
 GameObject:
   m_ObjectHideFlags: 0
@@ -617,6 +720,7 @@ GameObject:
   - component: {fileID: 7203118901567881555}
   - component: {fileID: 218578782377991638}
   - component: {fileID: 4666155827468616914}
+  - component: {fileID: 2818435801007366621}
   m_Layer: 0
   m_Name: Visual - building-skyscraper-a - 2
   m_TagString: Untagged
@@ -696,6 +800,26 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2818435801007366621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7739526413790570071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &7843253663500981659
 GameObject:
   m_ObjectHideFlags: 0

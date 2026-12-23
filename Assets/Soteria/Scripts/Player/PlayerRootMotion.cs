@@ -24,12 +24,10 @@ public class PlayerRootMotion : MonoBehaviour
             movement = GetComponentInParent<PlayerMovement>();
         }
 
-        if (movement == null || motionRoot == null ||
-            animator.updateMode != AnimatorUpdateMode.Fixed)
+        if (movement == null || animator.updateMode != AnimatorUpdateMode.Fixed)
         {
             Debug.LogError(
-                "PlayerRootMotion necesita PlayerMovement, la raiz del rig y " +
-                "el Animator con Update Mode Fixed.", this);
+                "PlayerRootMotion necesita PlayerMovement y el Animator con Update Mode Fixed.", this);
             enabled = false;
             return;
         }
@@ -39,12 +37,31 @@ public class PlayerRootMotion : MonoBehaviour
         motionRootBasis = Quaternion.Inverse(animator.transform.rotation) * motionRoot.rotation;
     }
 
+    // Los clips de caminar y correr llaman a este evento cuando una pata se apoya.
+    public void PlayFootstep(AnimationEvent step)
+    {
+        if (!isActiveAndEnabled || !step.isFiredByAnimator || !movement.IsGrounded ||
+            movement.IsDashMovementActive || movement.MovementVelocity.sqrMagnitude < 0.01f ||
+            Time.timeScale <= 0f)
+        {
+            return;
+        }
+
+        AnimatorStateInfo locomotion = animator.IsInTransition(0)
+            ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        if (step.animatorStateInfo.fullPathHash == locomotion.fullPathHash)
+        {
+            AudioManager.PlaySfx("QuimeraStep", movement.GroundPosition);
+        }
+    }
+
     // Unity la llama al evaluar el movimiento de la animacion. Convierte el avance
     // del clip a la orientacion correcta y lo entrega a PlayerMovement, que decide
     // si debe sumarlo al Rigidbody. No mueve directamente al hijo visual.
     private void OnAnimatorMove()
     {
-        if (!isActiveAndEnabled || movement == null)
+        if (!isActiveAndEnabled)
         {
             return;
         }

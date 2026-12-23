@@ -16,15 +16,22 @@ public class PlayerDestructionPoints : MonoBehaviour
     private int pointsInLevel = 0;
     private int level = 1;
 
+    public int CurrentLevel => level;
+
     private void Start()
     {
         pointsNeeded = firstLevelPoints;
         destructionFill.fillAmount = 0f;
-        levelText.text = $"LV: {level}";
+        levelText.text = $"NIVEL {level}";
     }
     private IEnumerator ShowUpgradeMenuAfterDelay()
     {
         yield return new WaitForSecondsRealtime(upgradeMenuDelay);
+        // Si se abrió la pausa o el Game Over durante la espera, no superponer las cartas.
+        while (Time.timeScale <= 0f)
+        {
+            yield return null;
+        }
         onLevelUp.Invoke();
     }
 
@@ -40,7 +47,12 @@ public class PlayerDestructionPoints : MonoBehaviour
             pointsInLevel -= pointsNeeded;
             level++;
             transform.localScale *= 1.10f;
-            levelText.text = $"LV: {level}";
+            levelText.text = $"NIVEL {level}";
+
+            if (level == BuildingDestruction.FracturePreloadLevel)
+            {
+                StartCoroutine(BuildingDestruction.PreloadNearbyFractures(transform));
+            }
 
             levelUpAnimator.SetTrigger("LevelUp");
 

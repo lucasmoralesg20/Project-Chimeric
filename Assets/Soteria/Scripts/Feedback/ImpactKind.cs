@@ -7,5 +7,7 @@ public enum ImpactKind
     // Golpe que destruye el objeto o termina con la vida del enemigo.
     Break,
     // Contacto con el suelo tras una caida que supera los filtros de aterrizaje.
-    Landing
+    Landing,
+    // Golpe que descuenta vida a la quimera.
+    DamageTaken
 }

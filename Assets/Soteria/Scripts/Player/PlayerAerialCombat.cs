@@ -65,10 +65,10 @@ public sealed class PlayerAerialCombat : MonoBehaviour
 
     public bool TryStartGroundPound(PlayerStamina stamina, float cost)
     {
-        if (!CanAttackInAir || IsGroundPounding || groundPoundImpact == null ||
-            animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null ||
+        if (!CanAttackInAir || IsGroundPounding || !animator.isActiveAndEnabled ||
+            animator.runtimeAnimatorController == null ||
             !animator.HasState(0, DiveStateId) || !animator.HasState(0, LandStateId) ||
-            (stamina != null && !stamina.TrySpendUpTo(cost)))
+            !stamina.TrySpendUpTo(cost))
         {
             return false;
         }
@@ -81,6 +81,8 @@ public sealed class PlayerAerialCombat : MonoBehaviour
         animator.SetBool(ActiveId, true);
         animator.SetFloat(DiveTimeId, 0f);
         animator.CrossFadeInFixedTime(DiveStateId, groundPoundBlendSeconds, 0, 0f);
+        AudioManager.PlaySfx("QuimeraGrunt", movement.transform.position);
+        AudioManager.PlaySfx("QuimeraWhoosh", movement.transform.position);
         return true;
     }
 
@@ -122,10 +124,13 @@ public sealed class PlayerAerialCombat : MonoBehaviour
         recoveryEntered = false;
         recoveryDeadline = Time.time + 0.5f;
         animator.CrossFadeInFixedTime(LandStateId, groundPoundBlendSeconds, 0, 0f);
-        Vector3 contact = movement.TryGetGroundBelow(2f, out RaycastHit floor)
+        bool foundFloor = movement.TryGetGroundBelow(2f, out RaycastHit floor);
+        Vector3 contact = foundFloor
             ? floor.point
             : movement.GroundPosition - Vector3.up * movement.GroundProbeRadius;
+        Vector3 groundNormal = foundFloor ? floor.normal : Vector3.up;
         attacks.ApplyAreaImpactFrom(groundPoundImpact, contact);
+        attacks.LeaveGroundPoundFire(contact, groundNormal, groundPoundImpact.Radius);
     }
 
     private void Update()

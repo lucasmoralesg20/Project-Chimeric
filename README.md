@@ -1,212 +1,258 @@
-# Project Chimeric
+# Project: Chimeric
 
-Chimeric es un juego de acción en tercera persona para Windows, desarrollado en Unity como trabajo final de máster. El jugador controla una quimera en **Soteria Waterfront**, una isla urbana. Romper elementos del entorno y derrotar enemigos alimenta la progresión durante la partida: al alcanzar un umbral, la quimera crece y el jugador elige una mejora que puede cambiar tanto sus parámetros como sus posibilidades de movimiento.
+Juego de acción y supervivencia en tercera persona para Windows. El jugador controla a una quimera que recorre **Soteria Waterfront**, una isla urbana dividida por un río. Destruir objetos y derrotar enemigos permite crecer y elegir mejoras. El soldado, el dron y el tanque obligan a alternar ataques terrestres, aéreos y desplazamientos.
 
-Esta guía está pensada para quien evalúa el proyecto. Para entenderlo no hace falta leer todos los scripts de principio a fin: conviene empezar por una partida y seguir después los recorridos descritos aquí. Los nombres en código sirven para localizar cada responsabilidad en Unity.
+MVP del trabajo final de máster de **Lucas Morales Guzmán** en la Universitat Oberta de Catalunya.
 
-### Cómo usar esta guía
+- [Instalación y arranque](#instalación-y-arranque)
+- [Controles](#controles)
+- [Escenas y configuración](#escenas-y-configuración)
+- [Sistemas y referencia de scripts](#sistemas-y-referencia-de-scripts)
+- [Recorrido de verificación](#recorrido-de-verificación)
+- [Recursos y créditos](#recursos-y-créditos)
 
-- **Si recibiste el ejecutable de entrega**, consulta [el recorrido del candidato de Windows](#9-recorrido-del-candidato-de-windows). Inicia desde el paquete extraído, no desde el ZIP de GitHub.
-- **Si estás revisando el código de GitHub**, los apartados 1–8 explican lo que contiene esta copia pública. Abre Waterfront directamente para seguir los ejemplos. Los ajustes de escena, controles y comportamientos que se indiquen en esos apartados corresponden a esta copia.
-- Los dos recorridos no son equivalentes: la sección 9 describe sistemas revisados en la copia final de desarrollo que no están completos en el árbol público. La lectura de scripts, escenas y prefabs no certifica una exportación de Windows.
+## Instalación y arranque
 
-## 1. Abrir y recorrer el proyecto
+| Requisito | Uso |
+| --- | --- |
+| Unity **6000.3.6f1** y C# | Editor indicado en [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt). El proyecto usa **Built-in Render Pipeline**. |
+| Git y Git LFS | Descarga del proyecto y de los binarios, entre ellos FBX, texturas, audio y vídeo. |
+| Input System **1.18.0** | Acciones de teclado y ratón. |
+| Cinemachine **3.1.8** | Seguimiento en tercera persona, colisión de cámara e impulsos. |
+| AI Navigation **2.0.17** | Bake del NavMesh, agentes y obstáculos. |
+| uGUI **2.0.0** y TextMesh Pro | HUD, cartas, inicio, pausa y fin de partida. |
+| DOTween | Animaciones de feedback, del dron y del proyectil del tanque. Está incluido en [Assets/Plugins](Assets/Plugins). |
 
-- Editor: **Unity 6000.3.6f1**. Plataforma objetivo: **Windows**.
-- Renderizado: **Built-in Render Pipeline**. Dependencias principales: **Input System**, **Cinemachine**, **AI Navigation** y **uGUI/TextMesh Pro**. El manifiesto y su archivo de bloqueo están en `Packages/`.
-- El código de juego está en [`Assets/Soteria/Scripts`](Assets/Soteria/Scripts). La escena principal es [`SoteriaWaterfront.unity`](Assets/Soteria/Scenes/SoteriaWaterfront.unity). El prefab del jugador es `PF_Chimera`; los de enemigos son `PF_Enemy_Basic`, `Drone` y `Tank`.
-- Usa **Git LFS** antes de abrir el proyecto para que los modelos, imágenes y demás binarios no queden como archivos de texto de referencia.
+El [manifiesto](Packages/manifest.json) y el [archivo de bloqueo](Packages/packages-lock.json) describen las dependencias. El paquete de Unity MCP incluido en `Packages` corresponde al flujo de trabajo del editor.
 
-```sh
+```bash
 git lfs install
 git clone https://github.com/lucasmoralesg20/Project-Chimeric.git
 cd Project-Chimeric
 git lfs pull
 ```
 
-Añade la carpeta clonada a Unity Hub, espera a que Unity importe el proyecto y abre [SoteriaWaterfront.unity](Assets/Soteria/Scenes/SoteriaWaterfront.unity). En esta copia pública es la única escena habilitada en [EditorBuildSettings.asset](ProjectSettings/EditorBuildSettings.asset). «Download ZIP» en GitHub puede contener referencias de Git LFS en lugar de binarios; no es el paquete jugable de Windows.
+1. Añade la carpeta clonada a Unity Hub y espera a que termine la importación. Usa el clon de Git para abrir el proyecto completo, ya que el ZIP automático de GitHub puede contener punteros de LFS.
+2. Abre [ChimericTitle.unity](Assets/Soteria/Scenes/ChimericTitle.unity), entra en Play y pulsa el botón de inicio. Para revisar los sistemas directamente, abre [SoteriaWaterfront.unity](Assets/Soteria/Scenes/SoteriaWaterfront.unity) y entra en Play desde ahí.
+3. Para exportar, selecciona Windows en **File → Build Profiles** y conserva el orden de escenas indicado en [EditorBuildSettings.asset](ProjectSettings/EditorBuildSettings.asset). Si recibiste un paquete ejecutable, extráelo completo y abre el `.exe` junto a `UnityPlayer.dll` y la carpeta `_Data` del juego.
 
-| Acción | Control |
+## Controles
+
+Las acciones del mapa `Player` están en [PlayerControls.inputactions](Assets/Soteria/Input/PlayerControls.inputactions). Los componentes de la interfaz y de cámara gestionan Escape y la captura del cursor.
+
+| Entrada | Acción | Comportamiento |
+| --- | --- | --- |
+| **W A S D** | `Move` | Mueve a la quimera respecto a la orientación horizontal de la cámara. |
+| **Ratón** | `Look` | Gira la cámara con el cursor capturado. |
+| **Shift** mantenido | `Sprint` | Esprinta al desplazarte mientras haya estamina. Saltar durante el sprint conserva impulso. |
+| **Espacio** | `Jump` | Salta desde el suelo. Con **Garras Pegajosas**, permite saltar desde una pared habilitada durante un contacto válido. |
+| **E** mientras te mueves con **W A S D** | `Dash` | Embestida terrestre con daño y empuje por contacto. Requiere apoyo, recarga lista y estamina suficiente. |
+| **Clic izquierdo** | `Attack` | Ataque ligero. Encadena con clics nuevos dentro de la ventana del combo. En el aire permite los dos primeros ligeros. |
+| **Clic derecho** | `HeavyAttack` | Ataque pesado. Encadena los dos pesados desde reposo o remata el tercer ligero. En el aire inicia el descenso de impacto. |
+| **Q** | `ActiveAbility1` | **Escudo Etéreo** tras elegir su carta. Bloquea daño durante **3 s** y recarga **15 s** desde que termina la protección. |
+| **R** | `ActiveAbility2` | **Erupción de Cristales** tras elegir su carta. Lanza **4 pulsos** separados por **0,45 s** y recarga **15 s** desde el último. |
+| **Esc** | Pausar / reanudar | Abre la pausa en Waterfront o reanuda desde ese panel. La elección de cartas y Game Over tienen sus propios botones. |
+| **Clic izquierdo en la vista Game** | Recuperar el cursor | Captura el cursor si quedó libre durante el juego activo. |
+| **Clic en los botones** | Interfaz | Iniciar o salir desde el título, elegir carta, reanudar, reiniciar tras morir o volver al título desde el panel de partida. |
+
+## Escenas y configuración
+
+| Escena | Responsabilidad |
 | --- | --- |
-| Movimiento | WASD |
-| Cámara | Ratón |
-| Salto | Espacio |
-| Esprintar | Shift |
-| Dash | E |
-| Ataque ligero / encadenar | Clic izquierdo |
-| Ataque pesado / descenso de impacto en el aire | Clic derecho |
-| Liberar o volver a capturar el cursor | Escape / clic en la vista Game |
+| [ChimericTitle](Assets/Soteria/Scenes/ChimericTitle.unity) · índice 0 | Inicio del ejecutable. La secuencia de arranque da paso a la cámara de seguridad. El botón de inicio carga Waterfront. |
+| [SoteriaWaterfront](Assets/Soteria/Scenes/SoteriaWaterfront.unity) · índice 1 | Partida en la ciudad. Conecta jugador, cámara, HUD, cartas, enemigos, navegación, agua y destrucción. |
 
-**Recorrido sugerido:** rompe un objeto pequeño, observa el indicador de destrucción y continúa hasta subir de nivel. Lee las tres cartas, elige una y observa qué cambia al volver al juego. Acércate a un enemigo con escudo: distingue el momento en que prepara el golpe de aquel en que realmente puede hacer daño. Si el jugador muere, observa que vuelve a empezar sin las mejoras de la partida anterior. No es necesario que aparezca una mejora concreta para seguir el recorrido.
+- [PF_Chimera](Assets/Soteria/Prefabs/Characters/PF_Chimera.prefab) contiene la raíz física, `PlayerInput` y las reservas del jugador. [PF_Quimera_Animada](Assets/Soteria/Prefabs/Characters/PF_Quimera_Animada.prefab) reúne el modelo animado, el combate y las manos. Su [Animator Controller](Assets/Soteria/Art/Characters/Quimera/Quimera.controller) conecta estados y clips.
+- Los prefabs de [soldado](Assets/Soteria/Prefabs/Enemies/PF_Enemy_Basic.prefab), [dron](Assets/Soteria/Prefabs/Enemies/Drone.prefab) y [tanque](Assets/Soteria/Prefabs/Enemies/Tank.prefab) contienen su comportamiento. `EnemySpawner` y `NavMesh Surface` están en Waterfront.
+- Revisa la **instancia de Waterfront** al ajustar valores. Empieza con **200 de vida** y **80 de estamina**, valores sobrescritos en la escena. El dash dura **0,4 s** y tiene **2 s** de recarga configurada.
+- Las máscaras del Inspector determinan apoyo, obstáculos y objetivos válidos. En [TagManager.asset](ProjectSettings/TagManager.asset) figuran las capas `Player`, `Water` y `Debris`. La raíz del jugador usa el tag `Player`. `CM_Chimera` evita obstáculos de `Default` e ignora el tag `Enemy`.
+- Unity enlaza recursos mediante GUID. Mueve o renombra los archivos desde el editor para conservar sus `.meta`. Revisa referencias y bake del NavMesh cuando modifiques terreno, obstáculos o configuración de los agentes.
 
-### Comprobar qué versión se está evaluando
+## Sistemas y referencia de scripts
 
-Si recibes un ZIP jugable, extráelo completo y abre el ejecutable desde la carpeta extraída. Mantén juntos el ejecutable, `UnityPlayer.dll`, la carpeta `_Data` y los demás archivos exportados. Anota el nombre del paquete y, si está disponible, la revisión de origen; ver `1.0` en la versión del juego no permite distinguir dos exportaciones.
+El código del juego está en [Assets/Soteria/Scripts](Assets/Soteria/Scripts). Las partes `PlayerAttack.*.cs` y `PlayerMovement.Jump.cs` comparten su clase con el componente principal.
 
-Para comprobar la progresión, rompe un objeto pequeño y luego derrota a un enemigo. El HUD muestra el progreso hacia la siguiente mejora. La consola de Unity o el `Player.log` de una partida de Windows también registran cada premio: `PlayerDestructionPoints.AddPoints` deja constancia de la cantidad, el objeto o enemigo y el total acumulado. Ese total no es el contador hacia el siguiente nivel: este último resta el umbral al subir y conserva el sobrante. Recibir daño reduce la vida, pero no concede puntos de destrucción. Si usas el registro como evidencia, comprueba que pertenece al ejecutable que acabas de probar; una línea de puntos no demuestra por sí sola que se completó la partida.
+### Movimiento y cámara
 
-Para guardar un registro de una sola sesión, abre **Símbolo del sistema** en la carpeta extraída y ejecuta, con el nombre real del ejecutable y un nombre de registro distinto para cada prueba:
+`PlayerMovement` lee las acciones y ajusta el `Rigidbody` en `FixedUpdate`. La comprobación de suelo gobierna el salto y el evento `Landed`. Los clips aportan desplazamiento horizontal en los estados autorizados. El daño del dash se evalúa por colisiones durante la embestida activa, con un impacto aceptado por receptor.
+
+Para el salto en pared, el collider exacto necesita `WallJumpSurface` y una normal casi horizontal. La quimera puede deslizarse y saltar alejándose en dirección de esa normal. El salto de pared se rearma al aterrizar. Si la quimera se sumerge, el juego bloquea temporalmente el control, funde a negro y la recoloca en suelo seguro con la partida en curso.
+
+| Script | Función y puntos de entrada |
+| --- | --- |
+| [PlayerMovement.cs](Assets/Soteria/Scripts/Player/PlayerMovement.cs) | Lee movimiento, salto, sprint y dash. `FixedUpdate` resuelve velocidad y giro, `StartDashIfReady` valida el dash y el contacto se delega a `PlayerAttack`. |
+| [PlayerMovement.Jump.cs](Assets/Soteria/Scripts/Player/PlayerMovement.Jump.cs) | Comprueba apoyo, prepara y lanza el salto, registra contactos de pared y emite `Landed`. `TryGetGroundBelow` sirve también a los ataques aéreos y la recuperación. |
+| [WallJumpSurface.cs](Assets/Soteria/Scripts/Player/WallJumpSurface.cs) | Marca el objeto que contiene un collider apto para el salto en pared. |
+| [PlayerAnimation.cs](Assets/Soteria/Scripts/Player/PlayerAnimation.cs) | Traduce movimiento, salto, pared y dash a estados, parámetros y tiempos del Animator. `PlayAbilityRoar` activa el rugido de habilidades. |
+| [PlayerRootMotion.cs](Assets/Soteria/Scripts/Player/PlayerRootMotion.cs) | `OnAnimatorMove` delega el movimiento del clip en `PlayerMovement`. `PlayFootstep` escucha los eventos de caminar y correr y valida el apoyo, el movimiento y el estado de animación. |
+| [PlayerWaterRecovery.cs](Assets/Soteria/Scripts/Player/PlayerWaterRecovery.cs) | Guarda poses seguras de suelo seco y detecta inmersión. `Recover` controla el fundido y pide a movimiento y cámara restaurar la posición. |
+| [ThirdPersonCamera.cs](Assets/Soteria/Scripts/Rendering/ThirdPersonCamera.cs) | Lee `Look`, limita la inclinación, captura el cursor y ajusta altura y distancia al crecer. `SnapToTarget` fuerza el encuadre tras la recuperación. |
+
+### Combate de la quimera
+
+En suelo, los combos son **Light1 → Light2 → Light3** con tres clics izquierdos y **Heavy1 → Heavy2** con dos derechos. Desde `Light3`, un clic derecho a tiempo permite el remate `Heavy3`. El primer tiempo de cada enlace indica cuándo se puede guardar el siguiente clic. El segundo indica cuándo puede empezar la transición. Se reserva un solo ataque siguiente y la estamina se gasta al iniciarlo.
+
+`Light1` y `Light2` pueden usar la capa superior del Animator en el aire. La reserva de caída lenta se restablece al aterrizar. Cerca de un dron, la asistencia ajusta el movimiento y el alcance durante la ventana de las manos. Un pesado en el aire inicia el descenso de impacto y el área se aplica cuando `Landed` confirma el suelo. `Light3` y `Heavy3` producen su área desde un evento del clip.
+
+1. El clic entra en `PlayerAttack`. El componente valida el estado de movimiento, el Animator y la estamina antes de comenzar el ataque.
+2. Un evento de animación abre la ventana de las manos. `AttackHitbox` manda el contacto a `TryDamageTarget`, que filtra la capa y busca `IDamageable` en el objeto tocado o sus padres. `Heavy2` comprueba también un volumen corto frente al torso mientras las dos manos están activas.
+3. El receptor procesa `DamageInfo` y devuelve `DamageResult`. Ambas manos comparten el registro por receptor y ventana. Un rechazo libera el registro para reintentar el contacto. El daño a un escudo cuenta como impacto aplicado.
+4. `HitConfirmed` conecta impactos de mano y área con el feedback. Las bajas y roturas simples atribuidas a la quimera dan puntos. La consulta `AreaDamage` también sirve al tanque con sus propios filtros y reglas.
+
+| Script | Función y puntos de entrada |
+| --- | --- |
+| [PlayerAttack.cs](Assets/Soteria/Scripts/Player/PlayerAttack.cs) | Recibe los clics. `TryAttack`, `RequestAttack`, `StartAttack` y `FinishAttack` controlan entrada, coste y cierre. |
+| [PlayerAttack.Combo.cs](Assets/Soteria/Scripts/Player/PlayerAttack.Combo.cs) | `GetComboContinuation` define las rutas. `TryQueueAttack` guarda el clic y `PlayQueuedAttack` lo ejecuta al alcanzar la transición. |
+| [PlayerAttack.Animation.cs](Assets/Soteria/Scripts/Player/PlayerAttack.Animation.cs) | Selecciona estados y capas del Animator, mezcla el torso con la locomoción y detecta entrada, salida y retorno de los ataques. |
+| [PlayerAttack.Hitboxes.cs](Assets/Soteria/Scripts/Player/PlayerAttack.Hitboxes.cs) | Expone `EnableHandColliders`, `DisableHandColliders` y sus variantes por mano para los clips. `TryDamageTarget` resuelve el contacto y `CheckHeavy2CloseContacts` cubre el alcance corto. |
+| [PlayerAttack.Damage.cs](Assets/Soteria/Scripts/Player/PlayerAttack.Damage.cs) | Resuelve daño, receptores, escalado de áreas, empuje y recompensa. `AreaImpactEvent`, `ApplyAreaImpact` y `TryDamageDashContact` son las entradas para impactos de área y dash. |
+| [PlayerAttack.Burn.cs](Assets/Soteria/Scripts/Player/PlayerAttack.Burn.cs) | Desbloquea quemadura por ligeros, rastro de dash y fuego al aterrizar. `IgniteEnemy` inicia el estado y `ApplyBurnTick` aplica y atribuye el daño periódico. |
+| [PlayerAerialCombat.cs](Assets/Soteria/Scripts/Player/PlayerAerialCombat.cs) | `TryStartGroundPound` inicia el descenso. `AdjustAirVelocity` controla la caída y `OnLanded` resuelve el área y la recuperación. |
+| [DroneAttackAssist.cs](Assets/Soteria/Scripts/Player/DroneAttackAssist.cs) | Ayuda serializable de los ligeros aéreos. `BeginAttack` selecciona un dron próximo, `GuideMovement` orienta y acerca dentro de sus límites y `InReach` comprueba el alcance de la mano. |
+| [AttackHitbox.cs](Assets/Soteria/Scripts/Combat/AttackHitbox.cs) | Reenvía `OnTriggerEnter` y `OnTriggerStay` de cada mano a `PlayerAttack`. |
+| [IDamageable.cs](Assets/Soteria/Scripts/Combat/IDamageable.cs) | Define `TakeDamage(DamageInfo)`, el contrato de jugadores, enemigos y destruibles. |
+| [DamageInfo.cs](Assets/Soteria/Scripts/Combat/DamageInfo.cs) | Datos del golpe, incluidos atacante, cantidad, punto, dirección, collider y banderas de dash, quemadura y rotura directa. |
+| [DamageResult.cs](Assets/Soteria/Scripts/Combat/DamageResult.cs) | Distingue daño a vida y escudo, rotura de escudo y destrucción. `WasApplied` indica que se aplicó daño a vida o escudo. |
+| [AreaDamage.cs](Assets/Soteria/Scripts/Combat/AreaDamage.cs) | `Apply` busca colliders en una esfera y procesa una vez cada receptor según los filtros del llamador. |
+| [AreaImpactProfile.cs](Assets/Soteria/Scripts/Combat/AreaImpactProfile.cs) | `ScriptableObject` con radio, daño, empuje, desplazamiento, VFX y sonido. Hay perfiles para Light3, Heavy3, descenso de impacto y cristales. |
+| [DashFirePatch.cs](Assets/Soteria/Scripts/Combat/DashFirePatch.cs) | Parche temporal de dash y descenso de impacto. `Initialize` ajusta el visual al suelo y su trigger aplica quemadura al enemigo que entra. |
+
+### Vida, estamina, progreso y habilidades
+
+La estamina es compartida. `TrySpend` cobra el coste completo del dash. `TrySpendUpTo` permite atacar con una reserva positiva y gasta hasta el coste del ataque. Sprint drena la reserva al desplazarse y, si llega a agotarse, espera a recuperar la reserva mínima de sprint. La regeneración comienza tras el retardo desde el último gasto.
+
+Un objeto simple destruido aporta **1 punto** y una baja enemiga **3 puntos** cuando se atribuyen a la quimera. El primer umbral es **10**. Cada nivel multiplica la escala por **1,10** y aumenta el umbral un **20 %**, redondeado hacia arriba. Si el HUD está en **9/10** y eliminas un enemigo, el registro acumulado pasa a **12** y quedan **2/12** hacia el siguiente nivel. El nivel abre la oferta tras **0,6 s** de tiempo real y espera si la partida está pausada.
+
+El menú sortea tres cartas distintas. Las cartas de selección única salen del sorteo después de elegirse. El menú cancela el hit-stop al abrirse, pausa y libera el cursor. Al elegir, aplica el efecto al componente responsable, restaura el tiempo y captura el cursor. Reiniciar Waterfront vuelve a crear los valores de partida.
+
+| Script | Función y puntos de entrada |
+| --- | --- |
+| [PlayerHealth.cs](Assets/Soteria/Scripts/Player/PlayerHealth.cs) | `TakeDamage` valida daño, protección e intervalo entre impactos. Mantiene vida, regeneración y curación por destrucción. Emite `HealthChanged`, `DamageTaken` y `Died`. |
+| [PlayerStamina.cs](Assets/Soteria/Scripts/Player/PlayerStamina.cs) | Mantiene reserva, máximo y regeneración. Expone `TrySpend`, `TrySpendUpTo` y `TryDrain` y avisa con `StaminaChanged`. |
+| [PlayerDestructionPoints.cs](Assets/Soteria/Scripts/Player/PlayerDestructionPoints.cs) | `AddPoints` incrementa progreso y total, conserva excedente, sube el nivel, hace crecer a la quimera y programa `onLevelUp`. En nivel 10 inicia la precarga de fracturas. |
+| [UpgradeData.cs](Assets/Soteria/Scripts/UI/UpgradeData.cs) | Define `UpgradeType` y el asset con título, descripción, valor y selección única por partida. |
+| [UpgradeMenu.cs](Assets/Soteria/Scripts/UI/UpgradeMenu.cs) | Filtra y sortea cartas, administra la pausa y dirige `ChooseUpgrade` al componente responsable. |
+| [UpgradeCard.cs](Assets/Soteria/Scripts/UI/UpgradeCard.cs) | `ShowUpgrade` rellena el título y la descripción. `Choose` entrega el asset seleccionado al menú. |
+| [PlayerShield.cs](Assets/Soteria/Scripts/Player/PlayerShield.cs) | `UnlockShield` fija la duración. Q activa la protección y su efecto. `PlayerHealth` consulta `IsActive` al recibir daño. |
+| [PlayerCrystalBurst.cs](Assets/Soteria/Scripts/Player/PlayerCrystalBurst.cs) | `UnlockBurst` fija los pulsos. `PlayBurst` ejecuta la secuencia alrededor de la quimera y comienza la recarga al terminar. |
+
+#### Catálogo de Waterfront
+
+Las **19 cartas** se asignan a `UpgradeMenu.availableUpgrades` desde la escena. Sus parámetros se editan en [Assets/Soteria/Scripts/UI/Upgrades](Assets/Soteria/Scripts/UI/Upgrades).
+
+| Mejora | Efecto por elección | Selección |
+| --- | --- | --- |
+| Esencia Rúnica | +20 de vida máxima y +20 de vida actual. | Repetible |
+| Regeneración Celular | +1 de vida regenerada por segundo. | Repetible |
+| Destrucción es Vida | +5 de curación por objeto simple destruido por la quimera o por derrumbe completo. | Repetible |
+| Sobrecarga Rúnica | +20 de estamina máxima. | Repetible |
+| Fuente de Destrucción | +5 de estamina regenerada por segundo. | Repetible |
+| Piernas de Kaiju | +2 de potencia de salto. | Repetible |
+| Embestida Colosal | +0,1 s de duración del dash. | Repetible |
+| Garras Pegajosas | Habilita el salto en paredes marcadas. | Una vez |
+| Escudo Etéreo | Activa la habilidad de protección en Q. | Una vez |
+| Erupción de Cristales | Activa la habilidad de área en R. | Una vez |
+| Garras de Kaiju | +25 puntos porcentuales al multiplicador de empuje de los golpes de mano. | Repetible |
+| Ondas de Ruina | +20 puntos porcentuales al multiplicador de daño de área de la quimera. | Repetible |
+| Huella Ígnea | El dash deja parches de fuego de 3 s. | Una vez |
+| Garras Incandescentes | Los ligeros que dañan a enemigos pueden encenderlos. | Una vez |
+| Brasas Persistentes | +1 s de duración de quemadura. Entra al sorteo cuando ya se desbloqueó una fuente de fuego. | Repetible |
+| Caída Meteórica | El descenso de impacto deja parches de fuego de 3 s. | Una vez |
+| Cazatormentas | +4 de daño en los ligeros aéreos. | Una vez |
+| Embestida Demoledora | El dash agota la vida restante de un objeto destructible o sector admitido. | Una vez |
+| Garras de Destrucción | +4 de daño con ligeros contra destruibles. Los pesados del combo agotan la vida del objeto o del sector admitido. | Una vez |
+
+### Enemigos y ritmo de partida
+
+`EnemySpawner` lleva el tiempo activo que muestra el HUD. Prueba posiciones alrededor del jugador con espacio libre y una ruta completa por el NavMesh del agente. Retirar un enemigo por distancia libera su cupo. Cada grupo usa un tope propio y la aparición depende de encontrar una posición válida en el intento.
+
+| Enemigo | Presión configurada en Waterfront | Cómo ataca |
+| --- | --- | --- |
+| Soldado | Desde el inicio. El tope sube de **1 a 15** y el intervalo baja de **5 a 1 s** en **10 min**. | Se coloca alrededor del jugador y alterna guardia, preparación, golpe y recuperación. Durante el golpe abre el collider del arma y baja el escudo. Romper el escudo lo deja expuesto. |
+| Dron | A partir de **4:00**. Hasta **3** vivos. El intervalo baja de **20 a 8 s** durante los siguientes 4 min. | Se desplaza con el agente y orbita. Su cuerpo flota a una altura que depende de la escala del jugador. El disparo hace un raycast y el `LineRenderer` muestra el trazador. Salta y usa los ligeros para alcanzarlo. |
+| Tanque | A partir de **6:00**. Hasta **2** vivos. El intervalo baja de **30 a 14 s** durante los siguientes 4 min. | Se detiene en alcance, encara, carga y fija un destino al disparar. El proyectil viaja en arco y explota allí. Salir de la zona antes del impacto esquiva el daño. La explosión también rompe objetos simples. |
+
+| Script | Función y puntos de entrada |
+| --- | --- |
+| [EnemySpawner.cs](Assets/Soteria/Scripts/Enemies/EnemySpawner.cs) | Controla `ElapsedTime` y los cupos por tipo. `TrySpawnEnemy` y `TrySpawnPrefab` validan ruta y espacio, asignan objetivos y registran bajas con `Died`. |
+| [EnemyChase.cs](Assets/Soteria/Scripts/Enemies/EnemyChase.cs) | Lleva al soldado hacia el jugador. `ChooseApproachSlot` reparte posiciones y aplica separación entre agentes. Respeta las fases de ataque y empuje. |
+| [EnemyAttack.cs](Assets/Soteria/Scripts/Enemies/EnemyAttack.cs) | Ejecuta la máquina de estados del soldado. `TryBeginAttack` valida distancia y espera, `SetPhase` gobierna la hitbox y `TryDamageTarget` aplica el golpe. |
+| [EnemyAttackHitbox.cs](Assets/Soteria/Scripts/Enemies/EnemyAttackHitbox.cs) | Recibe contacto del arma y lo reenvía a `EnemyAttack`. |
+| [EnemyShield.cs](Assets/Soteria/Scripts/Enemies/EnemyShield.cs) | `TryAbsorb` mantiene la resistencia del escudo, devuelve el resultado del bloqueo y oculta el equipo al romperse. Sincroniza la posición del escudo con la fase. |
+| [EnemyHealth.cs](Assets/Soteria/Scripts/Enemies/EnemyHealth.cs) | `TakeDamage` consulta el escudo para daño directo, actualiza vida y dirige las reacciones. `Die` detiene la lógica enemiga, emite `Died` y activa la salida visual del tipo de enemigo. |
+| [EnemyKnockback.cs](Assets/Soteria/Scripts/Enemies/EnemyKnockback.cs) | `Apply` desplaza al agente según tipo, dirección y multiplicador de golpe. El dash puede apartar a un soldado protegido. |
+| [EnemyAnimation.cs](Assets/Soteria/Scripts/Enemies/EnemyAnimation.cs) | Sincroniza locomoción y fases del soldado con su Animator. `PlayAttack`, `PlayImpact` y `PlayDeath` controlan las variantes y reacciones. |
+| [DroneFollow.cs](Assets/Soteria/Scripts/Enemies/DroneFollow.cs) | `SetTarget` enlaza al jugador. Usa NavMesh para acercarse, da paso a la órbita y orienta el dron al objetivo. |
+| [DroneBody.cs](Assets/Soteria/Scripts/Enemies/DroneBody.cs) | Calcula altura y espacio de vuelo, anima el cuerpo, reproduce el zumbido y gestiona caída y desvanecimiento. |
+| [DroneShooter.cs](Assets/Soteria/Scripts/Enemies/DroneShooter.cs) | `FireShot` resuelve el impacto mediante raycast durante la órbita. `DrawBullet` representa visualmente la trayectoria. |
+| [TankAttack.cs](Assets/Soteria/Scripts/Enemies/TankAttack.cs) | Navega, carga, dispara y detona. `FireProjectile` fija el destino y `Detonate` llama a `AreaDamage.Apply`. |
+| [EnemyBurn.cs](Assets/Soteria/Scripts/Enemies/EnemyBurn.cs) | `Ignite` administra duración, partículas y origen de la quemadura. Aplica daño cada 0,5 s a través del ataque de la quimera. |
+
+### Destrucción del entorno
+
+Los objetos pequeños usan sustitución de prefab. Al agotarse la vida, se desactivan su visual y sus colliders y se instancia la versión fracturada con el mismo montaje. Los fragmentos reaccionan al empuje y a la gravedad antes de desaparecer.
+
+Los edificios preparados guardan sectores con vida propia. En **nivel 10**, `PreloadNearbyFractures` comienza a cargar datos en un radio de **60 m** desde `Resources` y los comparte por diseño. A partir del **nivel 11**, el primer golpe válido activa la lógica de sectores y asocia el impacto con uno de ellos. Cuando la cantidad de sectores rotos alcanza el porcentaje del prefab redondeado hacia arriba, se liberan los restantes de abajo hacia arriba y se deshabilita el obstáculo de navegación. Las cartas de rotura directa respetan el nivel mínimo y afectan al sector alcanzado.
+
+| Script | Función y puntos de entrada |
+| --- | --- |
+| [IDestructible.cs](Assets/Soteria/Scripts/Destruction/IDestructible.cs) | Extiende `IDamageable` para reconocer los objetos y edificios a los que se aplican mejoras de destrucción. |
+| [DestructibleObject.cs](Assets/Soteria/Scripts/Destruction/DestructibleObject.cs) | `TakeDamage` reduce vida, sustituye el objeto intacto por el prefab fracturado y devuelve la rotura en el resultado. |
+| [FracturedDebris.cs](Assets/Soteria/Scripts/Destruction/FracturedDebris.cs) | `Release` activa la física de las piezas, aplica impulsos y coordina retirada y desvanecimiento. |
+| [BuildingDestruction.cs](Assets/Soteria/Scripts/Destruction/BuildingDestruction.cs) | `AcceptsHitFrom`, `TakeDamage` y `ActivateSectors` resuelven qué sector recibe daño. `CollapseBuilding` libera los sectores por altura, retira el obstáculo y activa la curación por derrumbe si está desbloqueada. |
+| [BuildingFractureData.cs](Assets/Soteria/Scripts/Destruction/BuildingFractureData.cs) | `ScriptableObject` que referencia las fracturas preparadas de cada diseño en [Resources/BuildingDestruction](Assets/Soteria/Resources/BuildingDestruction). |
+
+### HUD, menús, feedback y audio
+
+Al morir, `PlayerHealth` detiene el control y emite `Died`. `PauseDeathMenu` detiene la partida y reutiliza el panel de pausa para mostrar Game Over. Reiniciar carga Waterfront y Salir vuelve al inicio. La interferencia visual usa tiempo real y puede avanzar con la simulación detenida.
+
+El sonido de ataque se dispara al inicio o por eventos del clip. El sonido de impacto usa el resultado del golpe. El servicio de audio selecciona variantes por identificador, reutiliza emisores y cambia de pista con la escena. Los pasos vienen de eventos en los clips de locomoción y `DroneBody` posee el emisor del zumbido. Los clips, volúmenes y variantes se editan en [Resources/AudioManager.prefab](Assets/Soteria/Resources/AudioManager.prefab).
+
+| Script | Función y puntos de entrada |
+| --- | --- |
+| [ChimericTitleScreen.cs](Assets/Soteria/Scripts/UI/ChimericTitleScreen.cs) | Gestiona la secuencia de arranque del título. `StartGame` carga Waterfront y `QuitGame` sale del ejecutable. |
+| [PauseDeathMenu.cs](Assets/Soteria/Scripts/UI/PauseDeathMenu.cs) | Escucha Escape y `Died`, administra tiempo y cursor y activa la interferencia de Game Over. `ResumeOrRestart` distingue reanudar de recargar y `Quit` vuelve al título. |
+| [WaterfrontHUD.cs](Assets/Soteria/Scripts/UI/WaterfrontHUD.cs) | Formatea el reloj de `EnemySpawner` y dibuja los estados y recargas de Q, R y E. |
+| [PlayerHealthBar.cs](Assets/Soteria/Scripts/UI/PlayerHealthBar.cs) | Dibuja vida actual y máxima con `HealthChanged` y anima el borde con `DamageTaken`. |
+| [StaminaUI.cs](Assets/Soteria/Scripts/UI/StaminaUI.cs) | Dibuja la reserva y el aumento de capacidad con `StaminaChanged`. |
+| [HudStatRow.cs](Assets/Soteria/Scripts/UI/HudStatRow.cs) | `Refresh` escribe el valor actual/máximo y ajusta el ancho de la fila a su barra. |
+| [HudPlate.cs](Assets/Soteria/Scripts/UI/HudPlate.cs) | Dibuja la malla del fondo, borde y esquinas de paneles y botones de UI. |
+| [PlayerFeedback.cs](Assets/Soteria/Scripts/Feedback/PlayerFeedback.cs) | Escucha impactos, daño recibido y aterrizajes. Coordina partículas, hit-stop y señales para la cámara. |
+| [CameraImpactFeedback.cs](Assets/Soteria/Scripts/Feedback/CameraImpactFeedback.cs) | `PlayImpulse` manda un impulso de Cinemachine desde Main Camera hacia `CM_Chimera`. Un aterrizaje fuerte también puede usarlo. |
+| [PlayerVisualFeedback.cs](Assets/Soteria/Scripts/Feedback/PlayerVisualFeedback.cs) | Aplica reacciones visuales transitorias al atacar, recibir daño o aterrizar. `CancelFeedback` restaura las transformaciones visuales. |
+| [ObjectHitFeedback.cs](Assets/Soteria/Scripts/Feedback/ObjectHitFeedback.cs) | `PlayHit` anima la reacción del objeto y su destello. Restaura materiales y cancela tweens al deshabilitarse. |
+| [ImpactEffectPool.cs](Assets/Soteria/Scripts/Feedback/ImpactEffectPool.cs) | `Play` reutiliza emisores de partículas de impacto. |
+| [ImpactKind.cs](Assets/Soteria/Scripts/Feedback/ImpactKind.cs) | Enumera tipos de impacto para seleccionar su presentación. |
+| [RendererFade.cs](Assets/Soteria/Scripts/Rendering/RendererFade.cs) | `Play` prepara materiales y desvanece los renderers antes de retirarlos. |
+| [ComicOutline.cs](Assets/Soteria/Scripts/Rendering/ComicOutline.cs) | `OnRenderImage` aplica el contorno de estilo cómic en Built-in. |
+| [AudioManager.cs](Assets/Soteria/Scripts/Audio/AudioManager.cs) | Carga un servicio persistente al arrancar. `PlaySfx` reproduce un evento, `PlayLoop` configura un emisor continuo y el cambio de escena selecciona la música. |
+| [PlaySfx.cs](Assets/Soteria/Scripts/Audio/PlaySfx.cs) | Adaptador para que un UnityEvent del Inspector reproduzca un sonido por identificador. |
+
+Los shaders de [Assets/Soteria/Shaders](Assets/Soteria/Shaders) cubren el sombreado cel (`CelLit`), el desvanecimiento de escombros (`CelLitDebrisFade`), los contornos (`ComicOutline`), la interferencia de Game Over (`EntityInterference`) y la superposición de la cámara de seguridad (`SecurityCameraOverlay`).
+
+## Recorrido de verificación
+
+| Prueba en Play | Dónde seguir la ejecución |
+| --- | --- |
+| Inicia desde el título, pausa, reanuda y vuelve al inicio. Después comprueba Game Over y reinicio. | Orden de escenas, `ChimericTitleScreen`, `PauseDeathMenu` y evento `PlayerHealth.Died`. |
+| Gasta estamina con sprint y dash. Prueba los dos combos, el remate y el ataque aéreo. | Acciones del mapa `Player`, reserva en `PlayerStamina`, tiempos y eventos de clips en `PlayerAttack`. |
+| Rompe un objeto y derrota a un soldado. Sube de nivel y elige una carta. | `DamageResult`, `PlayerDestructionPoints.AddPoints` y `UpgradeMenu.ChooseUpgrade`. El reloj se detiene al elegir. |
+| Espera los refuerzos, ataca a un dron en el aire y esquiva el proyectil de un tanque. | `EnemySpawner`, `DroneFollow`, `DroneShooter` y `TankAttack`. Los minutos señalan el primer intento. |
+| Cuando salgan sus cartas, activa Q y R y observa la recarga. | `PlayerShield`, `PlayerCrystalBurst` y `WaterfrontHUD`. |
+| Daña un edificio preparado en nivel 11 y sigue las roturas hasta el derrumbe. | `BuildingDestruction`, su umbral de sectores y su `NavMeshObstacle`. La curación por destrucción se aplica al completar la secuencia si está desbloqueada. |
+| Cae al agua y observa el regreso al mapa. | Collider del agua, comprobación de suelo seco y `PlayerWaterRecovery`. |
+
+Para registrar una sesión del ejecutable, puedes lanzarlo desde el **Símbolo del sistema** con `-logFile` y el nombre del binario de tu paquete. En el log, `Ganaste` identifica el premio y `Subiste al nivel` registra el nuevo umbral.
 
 ```bat
-"Chimeric.exe" -logFile "%TEMP%\Chimeric-evaluacion-1.log"
+"Chimeric.exe" -logFile "%TEMP%\Chimeric-evaluacion.log"
 ```
 
-Busca «Ganaste» para el premio y «Subiste al nivel» para el nuevo umbral. En el ejemplo de una partida de nivel 1 con 9 puntos acumulados, derrotar un enemigo suma 3: el registro indica **Total: 12**, pero el HUD queda en **nivel 2 y 2/12**. Es el resultado esperado por el código, no una prueba registrada del paquete de entrega.
+## Recursos y créditos
 
-### Recursos del proyecto Unity
+- **Entorno.** Soteria Waterfront combina geometría preparada en Blender con [City Kit Commercial, Industrial, Roads, Car Kit y Survival Kit de Kenney](Assets/ThirdParty/Kenney). Los avisos CC0 están junto a cada pack. Los objetos y edificios preparados se fracturaron con Blender y Cell Fracture.
+- **Personajes y animación.** El modelo y el texturizado de la quimera se encargaron a una artista 3D. El rig y la preparación de las animaciones se trabajaron en Blender con captura de movimiento de Rokoko Vision. Los enemigos del MVP usan modelos de Tripo3D y el soldado integra clips de Mixamo.
+- **Sonido y efectos.** Música de Isabel Cruzat, efectos generados con ElevenLabs, animación de efectos con DOTween y recursos de Hovl Studio Magic Effects y VFX Fire Package. El audio del juego está en [Assets/Soteria/Audio](Assets/Soteria/Audio).
+- **Desarrollo.** Lucas Morales Guzmán. Se usó Codex como apoyo en programación, diagnóstico e integración de recursos durante el desarrollo del MVP.
 
-Esta revisión del repositorio contiene los archivos de `Assets`, `Packages` y `ProjectSettings`: scripts, escenas, prefabs, configuración, modelos, los siete FBX de animación del soldado y los paquetes de efectos presentes en Unity. Los recursos conservan sus archivos `.meta` y los binarios se descargan mediante Git LFS.
-
-## 2. Arquitectura: quién decide y quién muestra
-
-| Área | Componentes de entrada | Responsabilidad |
-| --- | --- | --- |
-| Jugador | `PlayerInput`, `PlayerMovement`, `PlayerRootMotion`, `PlayerAnimation` | Traducir órdenes en movimiento, acciones y animación. |
-| Combate | `PlayerAttack`, `AttackHitbox`, `IDamageable` | Abrir la ventana de impacto, encontrar un receptor y resolver el resultado del golpe. |
-| Estado del jugador | `PlayerHealth`, `PlayerStamina`, `PlayerDestructionPoints` | Mantener vida, estamina y progreso de la partida. |
-| Progresión | `UpgradeData`, `UpgradeMenu`, `UpgradeCard` | Definir mejoras, sortear ofertas, pausar y aplicar la elección. |
-| Enemigos | `EnemySpawner`, `EnemyChase`, `EnemyAttack`, `EnemyShield`, `EnemyHealth` | Colocar, perseguir, atacar, defenderse y resolver bajas. |
-| Presentación | `PlayerHealthBar`, `StaminaUI`, `PlayerFeedback`, `ThirdPersonCamera`, `EnemyAnimation` | Reflejar el estado sin convertirse en la fuente de verdad de las reglas. |
-
-La **escena** conecta objetos: el HUD, la cámara, el generador y el menú. Los **prefabs** reúnen los componentes reutilizables y sus referencias. Los **ScriptableObjects** de mejora describen opciones; no guardan la partida. Si un comportamiento funciona en un prefab pero no en Waterfront, revisa los valores y referencias sobrescritos en la instancia de escena antes de cambiar código.
-
-## 3. Movimiento, animación y cámara
-
-`PlayerMovement` lee las acciones de entrada y resuelve el movimiento respecto a la cámara. El Rigidbody y las comprobaciones de apoyo determinan cuándo se puede saltar y cuándo se recupera el estado de suelo. `PlayerAnimation` traslada el estado de movimiento al Animator y `PlayerRootMotion` participa en la aplicación del desplazamiento de animación. `ThirdPersonCamera` controla orientación y encuadre; la distancia y el desplazamiento de seguimiento se suavizan al cambiar el tamaño de la quimera.
-
-`PlayerStamina` concentra los costes. El dash exige su coste completo; el ataque base puede gastar lo que queda si la reserva todavía es positiva. La recuperación tiene un retardo después del gasto. Así, que el jugador pueda atacar con poca estamina no significa que también pueda iniciar un dash. La UI representa los valores actuales del componente, no un cálculo separado de los costes.
-
-**Dash animado.** Cuando se acepta el dash, `PlayerMovement` registra una nueva secuencia y su duración física. `PlayerAnimation` usa `DashMotionTime` para sincronizar la entrada, la embestida y la recuperación con el clip del Animator. Si una mejora alarga el dash, normalmente se prolonga la parte central, no las poses de entrada y salida. Si no alcanza la estamina, no se inicia una secuencia ni se dispara esa animación.
-
-**Garras Pegajosas.** La carta desbloquea el salto en pared en `PlayerMovement`. No basta con que el modelo parezca una pared: el collider tocado debe llevar `WallJumpSurface`, el contacto debe ser reciente y su normal debe indicar una superficie adecuada. El deslizamiento limita la caída y el salto empuja en la dirección de la normal, alejando a la quimera de la pared. `PlayerAnimation` usa el estado de deslizamiento para activar la pose de agarre. El salto extra se recupera al tocar suelo. Ese rearme no vuelve a sortear la carta ni elimina el desbloqueo. **Piernas de Kaiju** aumenta la velocidad vertical inicial tanto del salto de suelo como del de pared; el empuje horizontal de pared tiene su propio ajuste.
-
-## 4. De un golpe a un cambio en el juego
-
-1. **Inicio.** `PlayerAttack` comprueba si puede atacar, coordina el gasto e inicia la animación correspondiente. Las ventanas de impacto determinan cuándo los colliders de las manos pueden registrar contactos.
-2. **Contacto.** `AttackHitbox` pasa el collider tocado al ataque. El sistema busca el `IDamageable` en el objeto o en sus padres y aplica el filtro de capas. El registro pertenece al receptor, no a cada mano: dos colliders del mismo enemigo pueden representar un único impacto. Una ventana nueva permite volver a golpear al mismo receptor.
-3. **Resultado.** `TakeDamage` recibe un `DamageInfo` y devuelve un `DamageResult`. Esto permite distinguir un golpe rechazado, un golpe absorbido por el escudo y un golpe que destruye el objetivo. Un rechazo puede permitir reintentar el contacto en la misma ventana; una absorción cuenta como contacto aceptado aunque no baje la vida.
-4. **Destrucción o baja.** `DestructibleObject` desactiva la representación y los colliders originales y crea la versión fracturada. `FracturedDebris` suelta y dispersa los fragmentos; `RendererFade` controla su desvanecimiento antes de retirarlos. El resultado letal da **1 punto** por objeto y **3** por enemigo. Con curación por destrucción, romper el objeto también cura; derrotar al enemigo no activa esa curación.
-5. **Feedback.** El ataque confirmado alimenta los efectos de impacto y cámara. El hit-stop es una pausa breve de presentación; no decide por sí solo si el golpe hizo daño.
-
-**Para comprobarlo en el Inspector:** localiza los colliders habilitados por el ataque, sus capas y el receptor que está en el objeto padre. Si un efecto visual aparece pero no baja la vida, sigue primero el resultado del golpe; un escudo que absorbe daño es distinto de una ventana que nunca se abrió.
-
-### Embestida: del contacto del Rigidbody al empuje
-
-Al empezar un dash, `PlayerMovement` abre un registro de impactos distinto del de las manos. Durante el desplazamiento entrega los contactos físicos a `PlayerAttack`: si el receptor acepta el daño, no puede recibir otro golpe de esa misma embestida aunque tenga varios colliders. La embestida usa la misma resolución de bajas y recompensas que el ataque de mano, pero transmite a `EnemyHealth` un indicador de dash y un multiplicador de retroceso. El escudo sigue absorbiendo daño; el dash puede apartar a un soldado aunque la vida no baje. `EnemyKnockback` aplica el desplazamiento, limitado por el espacio navegable. El Inspector de `PF_Chimera` separa el daño y el empuje del dash de su duración y de los parámetros de animación.
-
-### Secuencia ligera y golpe pesado
-
-`PlayerAttack` conecta las acciones de `PlayerControls.inputactions` con los estados de `Quimera.controller`. El clic izquierdo inicia `Light1`; un nuevo clic dentro de la ventana del clip guarda `Light2` o `Light3`, y el Animator mezcla al siguiente paso cuando llega el punto de transición. Mantener pulsado no encadena. Cada enlace tiene su propio umbral para guardar el clic y otro para iniciar la transición; `PF_Quimera_Animada` también concede 0,12 s de margen para continuar al terminar un ataque. Cada paso consume estamina por separado. El clic derecho inicia `Heavy1`, que conserva la variante de torso en movimiento. Otra pulsación pesada puede encadenar `Heavy2`; una pulsación pesada desde `Light3` puede encadenar el remate `Heavy3`.
-
-La ventana que acepta un clic no es la ventana que hace daño. Los estados ligeros usan clips `.anim` editables: `Light1` abre y cierra el collider de la mano derecha; `Light2` hace lo mismo con ambas manos. `Light3` llama a `AreaImpactEvent` una vez por ejecución, y `PlayerAttack` usa el perfil `AreaImpact_Light3` para resolver receptores cercanos y mostrar el efecto. Para revisar el daño, inspecciona el clip enlazado en el Animator, no el FBX de origen. El clip editable de `Heavy3` ejecuta un impacto de área con su propio perfil. El clip editable de `Heavy2` llama a `EnableHandColliders` y `DisableHandColliders` para delimitar el golpe de ambas manos. Los dos colliders comparten el registro de receptores de esa ventana: tocar al mismo enemigo con las dos manos no duplica el daño. Para verificar la secuencia en juego, observa el impacto del segundo pesado por separado del cambio de pose.
-
-**Combate aéreo.** `PlayerAerialCombat` se conecta a `PlayerAttack` y `PlayerMovement`. Los ataques ligeros pueden ralentizar brevemente la caída, con un presupuesto que se recarga al aterrizar. Si hay un dron elegible cerca, `DroneAttackAssist` puede orientar el ligero aéreo hacia él. `PlayerMovement` aplica el ajuste de movimiento y `PlayerAttack` sigue decidiendo si el golpe se acepta; la ayuda no sustituye la ventana de impacto. `PlayerAttack` solo acepta daño contra `DroneBody` desde las manos de `Light1` o `Light2` mientras la quimera sigue en el aire. Los ataques de suelo, la embestida y los impactos de área quedan fuera aunque el efecto visual alcance al dron. Un ataque pesado en el aire puede iniciar `GroundPound_Dive`; el descenso lo ejecuta el movimiento y, al detectar el aterrizaje, la fase `GroundPound_Land` usa su perfil para resolver el impacto en el suelo. La condición de suelo y el evento de aterrizaje son independientes de la animación; comprueba estas conexiones en el prefab antes de interpretar el efecto visual como daño. El remate ligero activa el impacto desde el clip; el descenso lo activa al detectar suelo. Ambos escalan el radio y el desplazamiento del centro con el tamaño de la quimera, no el daño base del perfil. Un efecto visible no demuestra que un receptor haya aceptado daño. Estas conexiones se describen desde el código y los archivos guardados, no desde una prueba de la build de Windows.
-
-## 5. Destrucción, crecimiento y elección de mejora
-
-`PlayerDestructionPoints` comienza con un umbral de 10. Al cruzarlo, mantiene los puntos sobrantes, incrementa el nivel, multiplica la escala de la quimera por 1,10 e incrementa el umbral en un 20 % redondeado hacia arriba. En Waterfront, el HUD refleja el progreso y un evento activa el panel tras un retardo de 0,6 segundos de tiempo real. **Ejemplo:** si tienes 9/10 y un enemigo aporta 3, la quimera sube a nivel 2 y quedan 2/12 hacia el siguiente nivel.
-
-`UpgradeMenu` copia el catálogo y sortea tres cartas sin repetir en la misma oferta. Cada `UpgradeCard` muestra nombre, descripción y valor; el botón pasa el `UpgradeData` al menú para que se lo aplique al componente responsable. Las mejoras marcadas `onlyOnce` dejan de aparecer tras elegirlas durante esa partida. El catálogo contiene mejoras de vida máxima y regeneración, curación por destrucción, capacidad y regeneración de estamina, salto, duración del dash y salto en pared.
-
-Antes de pausar, el menú cancela el hit-stop para no guardar una escala de tiempo temporalmente reducida. Guarda la escala anterior, pausa y libera el cursor; al aceptar la elección, se cierra y restaura tiempo y cursor. Los parámetros modificados pertenecen a la partida y no se escriben en el catálogo.
-
-### Vida, HUD y reinicio
-
-`PlayerHealth` emite `HealthChanged` para que `PlayerHealthBar` dibuje el valor. Una mejora de +20 de vida máxima aumenta también en 20 la vida actual: Waterfront empieza con 200 de vida máxima; por ejemplo, **160/200 pasa a 180/220**, por lo que siguen faltando 40 puntos. No es lo mismo que curar a tope. La curación tiene como límite la vida máxima y no revive al jugador.
-
-Al llegar a cero, `PlayerHealth` detiene movimiento y ataque y recarga la escena. El desarrollador comprobó que las mejoras no persisten al morir. Eso no convierte una recarga manual ni la opción de rellenar vida en pruebas equivalentes del reinicio de partida.
-
-## 6. Enemigos: aparición, persecución y ataque
-
-**Aparición del soldado.** `EnemySpawner` ajusta por separado el tope de enemigos vivos y el intervalo entre intentos de aparición. En Waterfront, el tope de soldados vivos pasa de 2 a 15 durante diez minutos de juego y el intervalo entre intentos baja de 5 a 1 segundo. A los cinco minutos el tope es 8: no es un número garantizado ni una regla de victoria. Drones y tanques tienen cupos propios. Cada candidato necesita espacio libre y una ruta completa por NavMesh usando el tipo y la máscara de navegación del prefab. Con el menú pausado, los relojes no avanzan.
-
-**Retirada por distancia.** Si un enemigo vivo queda demasiado lejos en horizontal, `EnemySpawner` lo retira y libera su cupo sin emitir `EnemyHealth.Died` ni conceder puntos. Una baja también libera cupo, pero un premio requiere que `PlayerAttack` confirme un golpe letal atribuido al jugador. Que desaparezca un enemigo no basta para contar una baja.
-
-**Persecución.** `EnemyChase` dirige al agente hacia el entorno del jugador y deja de perseguir durante estados incompatibles, como un ataque o el retroceso. Si un enemigo no aparece, el primer lugar para mirar es el spawner y su ruta; si aparece pero no llega, revisa al agente y su estado de persecución.
-
-**Ataque.** `EnemyAttack` distingue guardia, preparación, golpe activo y recuperación. La preparación comprueba distancia, desnivel y ruta navegable. El golpe solo puede resolver daño durante su ventana activa y al tocar un collider válido del jugador. Dos enemigos pueden conectar casi juntos y producir una sola reducción visible: `PlayerHealth` comparte un breve intervalo entre daños aceptados.
-
-**Escudo y animación.** `EnemyShield` protege mientras está intacto y el enemigo no está en su fase activa; el golpe que lo rompe no transfiere el exceso a la vida. `EnemyAnimation` sincroniza el avance del clip con la fase del ataque y muestra reacciones de impacto y de muerte. El controlador visual no reemplaza la regla de cuándo está habilitada la hitbox. Los dos clips de martillo comparten el reloj de fases de `EnemyAttack`. En la fase activa, `EnemyAnimation` recorre el segmento del 25 % al 65 % de cada clip mediante `AttackTime`. Cambiar la duración de la fase estira la animación y la ventana de impacto; cambiar el límite de un clip solo ajusta qué poses se ven durante la fase.
-
-### Dron y tanque: refuerzos con horarios propios
-
-Waterfront combina tres tipos: soldado con escudo, dron y tanque. El generador conserva la rampa del soldado y habilita dos grupos adicionales:
-
-| Grupo | Primer minuto habilitado | Tope del grupo | Intervalo entre intentos |
-| --- | --- | --- | --- |
-| Dron | 2 | 3 | De 20 a 8 segundos |
-| Tanque | 4 | 2 | De 30 a 14 segundos |
-
-Cada grupo acelera durante los cuatro minutos siguientes a su activación. Son valores del Inspector de Waterfront, no promesas de que aparezca exactamente un enemigo en ese instante: el generador todavía comprueba cupos, espacio y ruta en NavMesh. El reloj mide tiempo de partida y se detiene con la pausa.
-
-- **Dron.** [`DroneFollow`](Assets/Soteria/Scripts/Enemies/DroneFollow.cs) usa el agente de NavMesh para acercarse y orbitar alrededor del jugador. [`DroneShooter`](Assets/Soteria/Scripts/Enemies/DroneShooter.cs) actúa durante la órbita: comprueba distancia y orientación, traza un rayo y aplica daño si el primer impacto válido corresponde a la vida del jugador. El `LineRenderer` dibuja el disparo; no causa daño. Al morir, `EnemyHealth` delega en `DroneBody`, que interrumpe el movimiento visual de flotación y activa la caída y el fundido.
-- **Tanque.** [`TankAttack`](Assets/Soteria/Scripts/Enemies/TankAttack.cs) usa el NavMesh para acercarse. Al entrar en alcance se detiene, se orienta y entra en una fase de carga con un efecto de partículas asignado en el prefab. Al disparar toma como destino un punto del NavMesh cercano al jugador; el proyectil visual de **DOTween** describe un arco hasta ese punto. Al llegar, el código resuelve una sola vez el área de efecto y agrupa los colliders por receptor. Puede dañar al jugador y destruir props. Un prop destruido por el tanque no pasa por la rama de recompensas de `PlayerAttack`.
-
-En el Inspector de `SoteriaWaterfront`, revisa los campos `drones` y `tanks` de `EnemySpawner`. El dron y el tanque colocados en la escena están desactivados. En partida llegan mediante los grupos de refuerzo; el generador asigna el objetivo después de instanciarlos. `DroneShooter` resuelve esa referencia en `Update`, no en `Awake`. En los prefabs quedan los puntos de origen, los efectos y las capas de daño. Esta descripción se basa en la configuración guardada y el código; no certifica la ejecución de la build.
-
-### Qué cambia al moverse frente a cada enemigo
-
-- **Soldado:** separa la guardia del golpe activo. El instante en que baja el escudo abre una oportunidad para dañar su vida; golpear el escudo y golpear al soldado no son el mismo resultado.
-- **Dron:** el agente navega sobre la malla, mientras `DroneBody` calcula la altura visual a partir de la cápsula escalada de la quimera. Crecer altera esa referencia; saltar no arrastra al dron hacia arriba. Para dañarlo, la quimera tiene que conectar un ligero en el aire.
-- **Tanque:** durante la carga todavía puede cambiar el punto al que apunta. Al disparar fija un punto del suelo; el proyectil no persigue después al jugador. Salir del área antes de la explosión evita el impacto si se queda fuera del radio. Si la explosión destruye un objeto, no es una ruptura atribuida al jugador.
-
-## 7. Puntos de inspección para la evaluación
-
-En la jerarquía de Waterfront, selecciona `Chimera`, instancia de [PF_Chimera](Assets/Soteria/Prefabs/Characters/PF_Chimera.prefab), para revisar movimiento y vida. Abre el hijo `Model_Animado`, instancia anidada de [PF_Quimera_Animada](Assets/Soteria/Prefabs/Characters/PF_Quimera_Animada.prefab), para revisar `PlayerAttack`, los tiempos del combo y el Animator. Comprueba primero la instancia de escena: su vida máxima puede sobrescribir la del prefab o el valor por defecto del script.
-
-Para seguir la sacudida de cámara, busca la señal de `PlayerFeedback` y su suscriptor [CameraImpactFeedback](Assets/Soteria/Scripts/Feedback/CameraImpactFeedback.cs). Este emite un impulso de Cinemachine desde **Main Camera** que recibe **CM_Chimera**. Un aterrizaje fuerte puede recorrer esa misma cadena sin dañar a nadie. Para comprobar un golpe, contrasta la reacción con el resultado del receptor, el cambio de vida o, si hubo una baja o ruptura, el registro de puntos.
-
-| Si quieres comprobar… | Dónde mirar primero |
-| --- | --- |
-| Qué controla el jugador y qué detecta como suelo | `PlayerControls.inputactions`, `PF_Chimera`, Rigidbody, capas y configuración de suelo. |
-| Qué fue un golpe real | `PlayerAttack`, eventos de animación, colliders de las manos y `DamageResult`. |
-| Por qué una pared no permite saltar | Bandera de desbloqueo, `WallJumpSurface` en el collider exacto y estado de movimiento. |
-| Por qué no se abre el panel | `PlayerDestructionPoints`, umbral y conexión de `onLevelUp` con el panel en Waterfront. |
-| Por qué una carta no modifica el HUD | Botón → `UpgradeCard` → `UpgradeMenu` → componente del jugador → evento y suscriptor visual. |
-| Por qué no aparece o no ataca el soldado | `EnemySpawner`, NavMesh, agente de `PF_Enemy_Basic` y fase de `EnemyAttack`. |
-| Cuándo se habilitan los refuerzos | `EnemySpawner` en Waterfront: horario, tope y ritmo de `drones` / `tanks`. |
-| Qué conecta cada refuerzo con el jugador | Asignación del objetivo al crear el prefab, `DroneFollow`, `TankAttack` y capas de daño. |
-| Por qué la embestida aparta sin bajar vida | Contacto físico, `DamageInfo.IsDash`, escudo en `EnemyHealth` y desplazamiento de `EnemyKnockback`. |
-
-## 8. Alcance y recursos
-
-Waterfront configura tres tipos de enemigo: soldado con escudo, dron y tanque. Los dos clips de martillo son variantes de ataque del mismo soldado, no tipos adicionales. La destrucción descrita aquí corresponde a objetos con reemplazo fracturado, no a un sistema general de colapso estructural de la ciudad. El reinicio al morir tampoco equivale a una condición de victoria. Se documenta lo conectado en la escena; la confirmación del reinicio de mejoras es una observación de juego, no una validación independiente de todas las cartas ni de la build de entrega.
-
-Conserva los archivos `.meta` junto a sus recursos, porque Unity guarda las referencias por GUID. Las cachés, ajustes de usuario, logs y builds no son código fuente. Los recursos Kenney incluyen sus avisos CC0. Los modelos, fuentes y efectos de terceros deben instalarse o distribuirse según la licencia de cada recurso; que Unity pueda importarlos no implica permiso para publicar sus fuentes.
-
-## 9. Recorrido del candidato de Windows
-
-Esta sección describe la integración en la copia final de desarrollo de Unity. Los nombres de scripts permiten localizarlos en esa copia; no se presentan como enlaces a archivos que aún no forman parte del repositorio público. Los comportamientos se describen según código, escena y referencias guardadas, salvo donde se indique evidencia de ejecución.
-
-### Inicio, pausa y retorno
-
-`ChimericTitle` es la primera escena de la configuración de desarrollo y `SoteriaWaterfront` la segunda. `ChimericTitleScreen.StartGame` comprueba que Waterfront esté habilitada y la carga por nombre. En Waterfront, Escape abre la pausa y **Reanudar** devuelve el control sin reiniciar la partida. Si `PlayerHealth` emite `Died`, `PauseDeathMenu` cambia ese mismo panel a **Game Over**: **Reiniciar** recarga Waterfront y la opción de volver al inicio abre la escena de índice 0. El efecto de interferencia usa tiempo no escalado, de modo que puede reproducirse con la partida detenida. El ciclo para comprobar el paquete es **inicio → jugar → pausa → inicio → jugar**; morir y reiniciar es una comprobación distinta.
-
-### Crecimiento, acciones activas y HUD
-
-El umbral de destrucción sigue conectando una baja o ruptura atribuida a la quimera con crecimiento y cartas. `PlayerDestructionPoints` espera antes de lanzar `onLevelUp`; si la partida ya está pausada, no superpone la oferta a otro menú. `UpgradeMenu` entrega cada mejora al componente que la ejecuta. Las acciones activas requieren su carta antes de responder a su tecla:
-
-| Acción | Entrada | Qué hace el código |
-| --- | --- | --- |
-| **Escudo Etéreo** | **Q** | `PlayerShield` mantiene la protección durante 3 s. `PlayerHealth` rechaza daño durante ese intervalo; el efecto visible no decide el bloqueo. La recarga configurada es de 15 s después de que termina la protección. |
-| **Erupción de Cristales** | **R** | `PlayerCrystalBurst` dispara cuatro pulsos separados por 0,45 s. `PlayerAttack` resuelve cada pulso con `AreaImpact_CrystalBurst`; la recarga de 15 s empieza tras el último pulso. |
-
-Son dos desbloqueos separados, no una ranura de equipamiento compartida. `WaterfrontHUD` lee el estado de las acciones, la recarga del dash y el tiempo activo que mantiene `EnemySpawner`. No decide cuándo se puede usar una acción. El reinicio de Waterfront vuelve a crear los componentes que contienen los desbloqueos de la partida.
-
-### Refuerzos y entorno
-
-En la escena de desarrollo, el dron y el tanque habilitan sus primeros intentos a los **4** y **6 minutos de juego activo**, respectivamente. La pausa no cuenta y el primer intento no garantiza aparición. El registro del Editor contiene recompensas por bajas de los tres tipos de enemigo; eso confirma que se registraron bajas, no que la exportación de Windows haya pasado la prueba.
-
-Los objetos pequeños se reemplazan por su versión fracturada. En edificios preparados, `BuildingDestruction` registra sectores con vida propia. Cuando se rompe el número de sectores exigido por el umbral del prefab, se liberan los restantes de abajo hacia arriba y se deshabilita el obstáculo de navegación asociado. El umbral decide cuándo cae el conjunto: no calcula tensiones estructurales. Para comprobarlo, distingue una rotura parcial del derrumbe y observa si el espacio antes bloqueado se abre después; no todos los edificios tienen por qué usar ese prefab.
-
-### Cómo se combinan las mejoras
-
-- **Embestida Demoledora.** La carta activa `UnlockDashDestruction` en `PlayerAttack`. Al tocar un `IDestructible`, el dash puede enviar `DamageInfo.BreaksDestructible` y reducir a cero la vida restante del objeto o del sector. El edificio sigue exigiendo que la quimera haya alcanzado el **nivel 11**: la carta no evita ese filtro ni derriba el edificio entero con un solo contacto. La cantidad de sectores necesaria sigue dependiendo del umbral del prefab.
-- **Destrucción es Vida.** Cada elección aumenta en 5 la curación por destruir. El resultado letal de un objeto simple llama a `PlayerHealth.HealOnDestruction` desde `PlayerAttack`; para un edificio lo hace `BuildingDestruction` una vez en la secuencia de derrumbe, no por cada sector. La vida nunca supera el máximo.
-- **Brasas Persistentes.** Antes de sortear las cartas, `UpgradeMenu` comprueba `PlayerAttack.HasBurnSource`. Solo ofrece esta mejora si existe una forma de aplicar quemadura (manos, dash o descenso de impacto). Cada elección añade un segundo a la duración del estado; por sí sola no desbloquea una fuente de quemadura.
-
-El nivel también organiza la preparación de recursos: al alcanzar el **nivel 10**, `PlayerDestructionPoints` inicia la precarga de geometrías fracturadas en un radio de 60 m mediante `Resources.LoadAsync`. Se comparte el recurso entre edificios del mismo diseño y se siguen buscando edificios cercanos; esto no cambia aún sus colliders intactos. Así se intenta evitar cargar toda la geometría de derrumbe en el primer impacto válido. La mejora de rendimiento no se cuantifica aquí sin una medición en ejecución.
-
-### Sonido y señales de juego
-
-`AudioManager` carga sus bancos de sonido y conserva el servicio al cambiar de escena. Los eventos `PlayFootstep` de caminar y correr indican cuándo apoya una pata. `PlayerRootMotion` solo solicita ese sonido si hay movimiento en el suelo, no durante un dash, y si el evento corresponde al estado de locomoción activo. Esto evita usar la velocidad o el audio como sustituto de la ventana de daño: el sonido informa de lo que ocurre, mientras las reglas de combate resuelven el contacto por separado.
+La revisión se distribuye como proyecto Unity con `Assets`, `Packages` y `ProjectSettings`. El recorrido jugable consiste en iniciar, sobrevivir, progresar y reiniciar o volver al título tras la derrota.

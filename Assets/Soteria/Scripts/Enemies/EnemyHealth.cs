@@ -52,51 +52,76 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     // Devuelve el daño real aceptado, distinguiendo vida, escudo y rotura.
     public DamageResult TakeDamage(DamageInfo damage)
     {
-        if (!Application.isPlaying || !isActiveAndEnabled || IsDead ||
-            damage.Amount <= 0f || float.IsNaN(damage.Amount) || float.IsInfinity(damage.Amount))
+        if (!Application.isPlaying || !isActiveAndEnabled || IsDead || !damage.HasValidAmount)
         {
             return default;
         }
 
-        // Un golpe absorbido no pasa a la vida, ni siquiera si rompe el escudo.
-        // El bloqueo reduce el empuje de un golpe normal. El dash conserva su
-        // empuje para abrir camino; el escudo sigue absorbiendo el mismo daño.
-        if (shield != null && shield.TryAbsorb(damage, out DamageResult blocked))
+        if (!damage.IsBurn && shield != null &&
+            shield.TryAbsorb(damage, out DamageResult blocked))
         {
             if (enemyAnimation != null)
             {
                 enemyAnimation.PlayImpact();
             }
+
             if (knockback != null)
             {
                 float shieldMultiplier = blocked.ShieldBroken
-                    ? shieldBreakKnockbackMultiplier : (damage.IsDash ? 1f : guardedKnockbackMultiplier);
-                knockback.Apply(damage.Direction, damage.KnockbackMultiplier * shieldMultiplier, damage.IsDash);
+                    ? shieldBreakKnockbackMultiplier
+                    : (damage.IsDash ? 1f : guardedKnockbackMultiplier);
+
+                knockback.Apply(
+                    damage.Direction,
+                    damage.KnockbackMultiplier * shieldMultiplier,
+                    damage.IsDash);
             }
+
             return blocked;
         }
 
         float applied = Mathf.Min(CurrentHealth, damage.Amount);
         CurrentHealth = Mathf.Max(0f, CurrentHealth - applied);
+
+        // La voz corresponde al soldado y a un daño directo en su vida.
+        if (!damage.IsBurn && enemyAnimation != null)
+        {
+            AudioManager.PlaySfx("EnemyGruntHit", damage.Point);
+        }
+
         if (CurrentHealth > 0f)
         {
-            if (enemyAnimation != null)
+            if (!damage.IsBurn)
             {
-                enemyAnimation.PlayImpact();
+                if (enemyAnimation != null)
+                {
+                    enemyAnimation.PlayImpact();
+                }
+
+                if (attack != null)
+                {
+                    attack.Interrupt();
+                }
+
+                if (knockback != null)
+                {
+                    knockback.Apply(
+                        damage.Direction,
+                        damage.KnockbackMultiplier,
+                        damage.IsDash);
+                }
             }
-            if (attack != null)
-            {
-                attack.Interrupt();
-            }
-            if (knockback != null)
-            {
-                knockback.Apply(damage.Direction, damage.KnockbackMultiplier, damage.IsDash);
-            }
+
             return new DamageResult(applied, false);
         }
 
-        // Desde aqui es una muerte: se apagan las acciones y los colliders antes
-        // de avisar al spawner y pedir la destruccion del objeto.
+        Die();
+        return new DamageResult(applied, true);
+    }
+
+    private void Die()
+    {
+        // Cada tipo de enemigo tiene distintos componentes de movimiento y ataque.
         IsDead = true;
         if (shield != null)
         {
@@ -114,6 +139,12 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         {
             chase.enabled = false;
         }
+        // OnDisable detiene la carga y cancela el proyectil antes del fundido.
+        var tank = GetComponent<TankAttack>();
+        if (tank != null)
+        {
+            tank.enabled = false;
+        }
         if (agent != null)
         {
             agent.enabled = false;
@@ -124,7 +155,11 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
 
         Died?.Invoke(this);
+        PlayDeath(tank);
+    }
 
+    private void PlayDeath(TankAttack tank)
+    {
         DroneBody droneBody = GetComponent<DroneBody>();
 
         if (enemyAnimation != null)
@@ -136,11 +171,16 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         {
             droneBody.FallAndFade();
         }
+        else if (tank != null)
+        {
+            // El tanque no tiene clip de muerte. El fundido empieza al recibir el golpe.
+            const float duration = RendererFade.DefaultDuration;
+            gameObject.AddComponent<RendererFade>().Play(duration, duration, null);
+            Destroy(gameObject, duration);
+        }
         else
         {
             Destroy(gameObject);
         }
-
-        return new DamageResult(applied, true);
     }
 }

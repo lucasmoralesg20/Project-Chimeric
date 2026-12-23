@@ -7,10 +7,13 @@ public class UpgradeMenu : MonoBehaviour
     public PlayerFeedback playerFeedback;
     public PlayerStamina playerStamina;
     public PlayerMovement playerMovement;
+    public PlayerShield playerShield;
+    public PlayerCrystalBurst playerCrystalBurst;
+    public PlayerAttack playerAttack;
 
     private bool gamePaused;
     private float previousTimeScale;
-    private List<UpgradeType> chosenOnce = new List<UpgradeType>();
+    private readonly HashSet<UpgradeType> chosenOnce = new HashSet<UpgradeType>();
 
     public UpgradeData[] availableUpgrades;
     public UpgradeCard[] cards;
@@ -19,6 +22,7 @@ public class UpgradeMenu : MonoBehaviour
     {
         List<UpgradeData> remaining = new List<UpgradeData>(availableUpgrades);
         remaining.RemoveAll(upgrade => upgrade.onlyOnce && chosenOnce.Contains(upgrade.type));
+        remaining.RemoveAll(upgrade => upgrade.type == UpgradeType.BurnDuration && !playerAttack.HasBurnSource);
 
         foreach (UpgradeCard card in cards)
         {
@@ -44,65 +48,87 @@ public class UpgradeMenu : MonoBehaviour
     }
     public void ChooseUpgrade(UpgradeData upgrade)
     {
-        if (!gamePaused)
+        if (!gamePaused || !ApplyUpgrade(upgrade))
         {
             return;
         }
 
-        bool applied = false;
+        if (upgrade.onlyOnce)
+        {
+            chosenOnce.Add(upgrade.type);
+        }
+        gameObject.SetActive(false);
+    }
 
-        if (upgrade.type == UpgradeType.MaxHealth)
+    private bool ApplyUpgrade(UpgradeData upgrade)
+    {
+        float amount = upgrade.amount;
+        switch (upgrade.type)
         {
-            applied = playerHealth.IncreaseMaxHealth(upgrade.amount);
+            case UpgradeType.MaxHealth:
+                return playerHealth.IncreaseMaxHealth(amount);
+            case UpgradeType.MaxStamina:
+                playerStamina.IncreaseMaxStamina(amount);
+                break;
+            case UpgradeType.JumpPower:
+                playerMovement.IncreaseJumpPower(amount);
+                break;
+            case UpgradeType.StaminaRegen:
+                playerStamina.IncreaseStaminaRegen(amount);
+                break;
+            case UpgradeType.DashDuration:
+                playerMovement.IncreaseDashDuration(amount);
+                break;
+            case UpgradeType.HealthRegen:
+                playerHealth.IncreaseHealthRegen(amount);
+                break;
+            case UpgradeType.HealOnDestruction:
+                playerHealth.IncreaseHealingOnDestruction(amount);
+                break;
+            case UpgradeType.FreeDash:
+                playerMovement.MakeDashFree();
+                break;
+            case UpgradeType.WallJump:
+                playerMovement.UnlockWallJump();
+                break;
+            case UpgradeType.ActiveShield:
+                playerShield.UnlockShield(amount);
+                break;
+            case UpgradeType.CrystalBurst:
+                playerCrystalBurst.UnlockBurst(Mathf.RoundToInt(amount));
+                break;
+            case UpgradeType.PunchKnockback:
+                playerAttack.IncreasePunchKnockback(amount);
+                break;
+            case UpgradeType.AreaDamage:
+                playerAttack.IncreaseAreaDamage(amount);
+                break;
+            case UpgradeType.DashFire:
+                playerAttack.UnlockDashFire(amount);
+                break;
+            case UpgradeType.EmberHands:
+                playerAttack.UnlockEmberHands();
+                break;
+            case UpgradeType.BurnDuration:
+                playerAttack.IncreaseBurnDuration(amount);
+                break;
+            case UpgradeType.BurningGroundPound:
+                playerAttack.UnlockBurningGroundPound(amount);
+                break;
+            case UpgradeType.AerialDamage:
+                playerAttack.IncreaseAerialDamage(amount);
+                break;
+            case UpgradeType.DashDestruction:
+                playerAttack.UnlockDashDestruction();
+                break;
+            case UpgradeType.ObjectDamage:
+                playerAttack.UnlockObjectDamageUpgrade(amount);
+                break;
+            default:
+                return false;
         }
-        else if (upgrade.type == UpgradeType.MaxStamina)
-        {
-            playerStamina.IncreaseMaxStamina(upgrade.amount);
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.JumpPower)
-        {
-            playerMovement.IncreaseJumpPower(upgrade.amount);
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.StaminaRegen)
-        {
-            playerStamina.IncreaseStaminaRegen(upgrade.amount);
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.DashDuration)
-        {
-            playerMovement.IncreaseDashDuration(upgrade.amount);
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.HealthRegen)
-        {
-            playerHealth.IncreaseHealthRegen(upgrade.amount);
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.HealOnDestruction)
-        {
-            playerHealth.IncreaseHealingOnDestruction(upgrade.amount);
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.FreeDash)
-        {
-            playerMovement.MakeDashFree();
-            applied = true;
-        }
-        else if (upgrade.type == UpgradeType.WallJump)
-        {
-            playerMovement.UnlockWallJump();
-            applied = true;
-        }
-        if (applied)
-        {
-            if (upgrade.onlyOnce)
-            {
-                chosenOnce.Add(upgrade.type);
-            }
-            gameObject.SetActive(false);
-        }
+
+        return true;
     }
 
     private void OnDisable()

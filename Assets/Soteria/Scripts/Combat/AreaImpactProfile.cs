@@ -17,10 +17,14 @@ public sealed class AreaImpactProfile : ScriptableObject
     [SerializeField] private GameObject effectPrefab;
     [SerializeField, Min(0.1f)] private float effectLifetime = 3f;
 
+    [Tooltip("ID opcional del sonido registrado en AudioManager.")]
+    [SerializeField] private string impactSoundId;
+
     public float Radius => radius;
     public float Damage => damage;
     public float KnockbackMultiplier => knockbackMultiplier;
     public Vector3 AnimationOffset => animationOffset;
     public GameObject EffectPrefab => effectPrefab;
     public float EffectLifetime => effectLifetime;
+    public string ImpactSoundId => impactSoundId;
 }

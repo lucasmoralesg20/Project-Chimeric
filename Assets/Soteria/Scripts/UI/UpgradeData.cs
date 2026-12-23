@@ -20,5 +20,16 @@ public enum UpgradeType
     HealthRegen,
     HealOnDestruction,
     FreeDash,
-    WallJump
+    WallJump,
+    ActiveShield,
+    CrystalBurst,
+    PunchKnockback,
+    AreaDamage,
+    DashFire,
+    EmberHands,
+    BurnDuration,
+    BurningGroundPound,
+    AerialDamage,
+    DashDestruction,
+    ObjectDamage
 }

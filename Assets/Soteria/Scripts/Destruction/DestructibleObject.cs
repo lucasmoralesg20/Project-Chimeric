@@ -3,7 +3,7 @@ using UnityEngine;
 // Da vida a un objeto del escenario y lo reemplaza por su version en fragmentos
 // cuando se agota. Implementa IDamageable para recibir los mismos golpes que un enemigo.
 [DisallowMultipleComponent]
-public class DestructibleObject : MonoBehaviour, IDamageable
+public class DestructibleObject : MonoBehaviour, IDestructible
 {
     [Header("Vida")]
     [SerializeField, Min(1f)] private float maxHealth = 20f;
@@ -27,6 +27,11 @@ public class DestructibleObject : MonoBehaviour, IDamageable
     // y las partes visibles que debe apagar al destruir el objeto intacto.
     private void Awake()
     {
+        if (fracturedPrefab == null)
+        {
+            Debug.LogError("DestructibleObject necesita su prefab fracturado.", this);
+            enabled = false;
+        }
         currentHealth = maxHealth;
         intactColliders = GetComponentsInChildren<Collider>(true);
         intactRenderers = GetComponentsInChildren<Renderer>(true);
@@ -38,19 +43,12 @@ public class DestructibleObject : MonoBehaviour, IDamageable
     // Devuelve el daño aceptado y si ese golpe produjo la destruccion.
     public DamageResult TakeDamage(DamageInfo damage)
     {
-        if (!Application.isPlaying || !isActiveAndEnabled || isDestroyed ||
-            damage.Amount <= 0f || float.IsNaN(damage.Amount) || float.IsInfinity(damage.Amount))
+        if (!Application.isPlaying || !isActiveAndEnabled || isDestroyed || !damage.HasDestructibleDamage)
         {
             return default;
         }
 
-        if (fracturedPrefab == null)
-        {
-            Debug.LogError("DestructibleObject necesita su prefab fracturado.", this);
-            return default;
-        }
-
-        float damageApplied = Mathf.Min(currentHealth, damage.Amount);
+        float damageApplied = damage.DamageToDestructible(currentHealth);
         currentHealth = Mathf.Max(0f, currentHealth - damageApplied);
         if (currentHealth > 0f)
         {

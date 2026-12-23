@@ -70,9 +70,9 @@ public class ObjectHitFeedback : MonoBehaviour
         // la escala del padre, util para arboles colocados con tamaños distintos.
         Vector3 localPush = visualRoot.parent.InverseTransformVector(direction * shakeDistance);
         Vector3 tilt = new Vector3(-localPush.z, 0f, localPush.x).normalized * shakeAngle;
-        positionTween = visualRoot.DOPunchPosition(localPush, duration, 7, 0.4f)
+        positionTween = visualRoot.DOPunchPosition(localPush, duration, 3, 0.2f)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable);
-        rotationTween = visualRoot.DOPunchRotation(tilt, duration, 7, 0.4f)
+        rotationTween = visualRoot.DOPunchRotation(tilt, duration, 3, 0.2f)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
         SetFlash(1f);

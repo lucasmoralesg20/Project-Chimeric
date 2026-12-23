@@ -48,8 +48,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     // Primero prepara el objetivo para que Cinemachine lo lea en LateUpdate.
     // Despues lee el raton y acumula los angulos de mirada, limitando el vertical.
-    // Escape libera el cursor; un clic izquierdo vuelve a capturarlo.
-    // Mientras el cursor esta libre, no actualiza la direccion de mirada.
+    // El menú gestiona Escape. Un clic recupera el cursor si se perdió el foco.
     private void Update()
     {
         UpdateFraming();
@@ -59,15 +58,9 @@ public class ThirdPersonCamera : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            UnlockCursor();
-            return;
-        }
-
         if (Cursor.lockState != CursorLockMode.Locked)
         {
-            if (Mouse.current.leftButton.wasPressedThisFrame)
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
                 LockCursor();
             }
@@ -95,6 +88,12 @@ public class ThirdPersonCamera : MonoBehaviour
 
         transform.position = target.position + followOffset * currentScale;
         thirdPersonFollow.CameraDistance = cameraDistance * currentScale;
+    }
+
+    public void SnapToTarget()
+    {
+        UpdateFraming();
+        thirdPersonFollow.VirtualCamera.PreviousStateIsValid = false;
     }
 
     // Captura el cursor en el centro de la ventana y lo oculta para controlar la mirada.

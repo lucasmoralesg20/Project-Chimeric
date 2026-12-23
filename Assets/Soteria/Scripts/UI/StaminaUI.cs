@@ -7,6 +7,7 @@ public class StaminaUI : MonoBehaviour
 {
     [SerializeField] private PlayerStamina stamina;
     [SerializeField] private RectTransform fill;
+    [SerializeField] private HudStatRow row;
     private RectTransform bar;
     private float initialWidth;
     private float initialMaxStamina;
@@ -21,7 +22,7 @@ public class StaminaUI : MonoBehaviour
     // y dibuja enseguida la reserva actual, sin esperar a que se gaste o regenere.
     private void OnEnable()
     {
-        if (!Application.isPlaying || stamina == null || fill == null)
+        if (!Application.isPlaying)
         {
             return;
         }
@@ -35,12 +36,11 @@ public class StaminaUI : MonoBehaviour
     private void Refresh(float current, float maximum)
     {
         float newWidth = initialWidth * (maximum / initialMaxStamina);
+        if (row) newWidth = Mathf.Min(newWidth, row.maxWidth);
         bar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, newWidth);
-        if (fill != null)
-        {
-            float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
-            fill.anchorMax = new Vector2(ratio, 1f);
-        }
+        float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
+        fill.anchorMax = new Vector2(ratio, 1f);
+        if (row) row.Refresh(current, maximum);
     }
 
     // Al deshabilitarse, deja de escuchar el evento para no recibir avisos oculto

@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-// Escucha golpes confirmados y aterrizajes para coordinar particulas, sonido,
+// Escucha golpes dados, golpes recibidos y aterrizajes para coordinar particulas, sonido,
 // reaccion visual de la quimera y sacudida de camara.
 [DisallowMultipleComponent]
 public class PlayerFeedback : MonoBehaviour
@@ -12,11 +13,17 @@ public class PlayerFeedback : MonoBehaviour
     [SerializeField] private PlayerVisualFeedback visual;
     [SerializeField] private ImpactEffectPool effects;
 
-    [Header("Intensidad de camara")]
+    [Header("Peso de los golpes")]
     [SerializeField, Min(0f)] private float hitImpulse = 1f;
     [SerializeField, Min(0f)] private float breakImpulse = 1.35f;
-    [Tooltip("Intensidad adicional de la cámara al conectar el remate Heavy 3.")]
-    [SerializeField, Min(1f)] private float heavy3ImpulseMultiplier = 1.15f;
+    [Tooltip("Multiplica el hit-stop, la sacudida de cámara y el retroceso visual de Heavy 1 y Heavy 2.")]
+    [SerializeField, Min(1f)] private float heavyHitWeight = 1.18f;
+    [FormerlySerializedAs("heavy3ImpulseMultiplier")]
+    [Tooltip("Multiplica el hit-stop, la sacudida de cámara y el retroceso visual de Heavy 3.")]
+    [SerializeField, Min(1f)] private float heavyFinisherWeight = 1.35f;
+
+    [Header("Reacción al recibir daño")]
+    [SerializeField, Min(0f)] private float damageTakenImpulse = 0.6f;
 
     [Header("Filtro e intensidad del aterrizaje")]
     [SerializeField, Min(0f)] private float minimumAirTime = 0.12f;
@@ -24,7 +31,9 @@ public class PlayerFeedback : MonoBehaviour
     [SerializeField, Min(0.1f)] private float fullLandingSpeed = 25f;
 
     private int lastHitWindow = -1;
-    private bool brokeInWindow;
+    private bool destroyedInWindow;
+    private PlayerAerialCombat aerialCombat;
+    private PlayerHealth health;
 
     [Header("Hit-stop")]
     public float hitStopDuration = 0.05f;
@@ -41,19 +50,41 @@ public class PlayerFeedback : MonoBehaviour
     // Pide una sacudida con una intensidad. CameraImpactFeedback escucha este aviso.
     public event Action<float> CameraImpulse;
 
+    private void Awake()
+    {
+        aerialCombat = attack.GetComponent<PlayerAerialCombat>();
+        health = GetComponent<PlayerHealth>();
+    }
+
     // Al habilitarse, reinicia el registro del ultimo golpe y empieza a escuchar
-    // HitConfirmed de PlayerAttack y Landed de PlayerMovement.
+    // HitConfirmed de PlayerAttack, Landed de PlayerMovement y DamageTaken de PlayerHealth.
     private void OnEnable()
     {
         lastHitWindow = -1;
-        brokeInWindow = false;
-        if (attack != null)
+        destroyedInWindow = false;
+        attack.HitConfirmed += OnHitConfirmed;
+        movement.Landed += OnLanded;
+        if (health)
         {
-            attack.HitConfirmed += OnHitConfirmed;
+            health.DamageTaken += OnDamageTaken;
         }
-        if (movement != null)
+    }
+
+    private void OnDamageTaken(DamageInfo damage)
+    {
+        if (visual)
         {
-            movement.Landed += OnLanded;
+            visual.PlayDamageReaction(damage.Direction);
+        }
+
+        if (effects)
+        {
+            effects.Play(damage.Point, -damage.Direction, ImpactKind.DamageTaken);
+        }
+
+        if (damageTakenImpulse > 0f)
+        {
+            CameraImpulse?.Invoke(damageTakenImpulse);
         }
     }
 
@@ -67,44 +98,47 @@ public class PlayerFeedback : MonoBehaviour
         if (firstHit)
         {
             lastHitWindow = attack.HitWindowSequence;
-            brokeInWindow = false;
+            destroyedInWindow = false;
         }
 
         // Un barrido puede tocar muchos objetos. Reacciona una vez y permite
         // otra reaccion mas fuerte si despues aparece la primera destruccion.
-        bool pulse = firstHit || (result.Destroyed && !brokeInWindow);
-        brokeInWindow |= result.Destroyed;
-        if (effects != null)
-        {
-            effects.Play(damage.Point, -damage.Direction,
-                result.Destroyed ? ImpactKind.Break : ImpactKind.Hit, pulse);
-        }
-        if (!pulse)
+        bool playFullFeedback = firstHit || (result.Destroyed && !destroyedInWindow);
+        destroyedInWindow |= result.Destroyed;
+        effects.Play(damage.Point, -damage.Direction,
+            result.Destroyed ? ImpactKind.Break : ImpactKind.Hit);
+        if (!playFullFeedback)
         {
             return;
         }
 
-        if (visual != null)
+        if (result.Destroyed)
         {
-            visual.PlayHit(result.Destroyed);
+            AudioManager.PlaySfx("ImpactBreak", damage.Point);
         }
 
-        // Los primeros golpes recuperan el ritmo antes. El remate acentúa la cámara.
+        // Los golpes ligeros recuperan el ritmo antes. Los pesados acentúan el contacto.
         float impulse = result.Destroyed ? breakImpulse : hitImpulse;
         float duration = result.Destroyed ? breakHitStopDuration : hitStopDuration;
+        float impactWeight = 1f;
         switch (attack.CurrentAttack)
         {
             case PlayerAttack.AttackStep.Light1:
             case PlayerAttack.AttackStep.Light2:
                 duration *= lightHitStopMultiplier;
                 break;
+            case PlayerAttack.AttackStep.Heavy1:
+            case PlayerAttack.AttackStep.Heavy2:
+                impactWeight = heavyHitWeight;
+                break;
             case PlayerAttack.AttackStep.Heavy3:
-                impulse *= heavy3ImpulseMultiplier;
+                impactWeight = heavyFinisherWeight;
                 break;
         }
 
-        CameraImpulse?.Invoke(impulse);
-        pendingHitStop = Mathf.Max(pendingHitStop, duration);
+        visual.PlayHit(result.Destroyed, impactWeight);
+        CameraImpulse?.Invoke(impulse * impactWeight);
+        pendingHitStop = Mathf.Max(pendingHitStop, duration * impactWeight);
     }
 
     private void LateUpdate()
@@ -151,23 +185,20 @@ public class PlayerFeedback : MonoBehaviour
 
         float strength = Mathf.InverseLerp(minimumLandingSpeed,
             Mathf.Max(minimumLandingSpeed + 0.1f, fullLandingSpeed), impactSpeed);
-        if (visual != null)
-        {
-            visual.PlayLanding(strength);
-        }
+        visual.PlayLanding(strength);
         CameraImpulse?.Invoke(Mathf.Lerp(0.45f, 1.15f, strength));
-        if (effects != null)
+        effects.Play(movement.GroundPosition, Vector3.up, ImpactKind.Landing);
+        if (aerialCombat == null || !aerialCombat.IsGroundPounding)
         {
-            effects.Play(movement.GroundPosition, Vector3.up, ImpactKind.Landing, true);
+            AudioManager.PlaySfx("Landing", movement.GroundPosition);
         }
     }
 
-    // Al deshabilitarse, deja de escuchar golpes y aterrizajes y cancela la reaccion
+    // Al deshabilitarse, deja de escuchar impactos y aterrizajes y cancela la reaccion
     // visual que estuviera activa para no dejar al personaje deformado o pausado.
     private void OnDisable()
     {
-        pendingHitStop = 0f;
-        EndHitStop();
+        CancelHitStop();
         if (attack != null)
         {
             attack.HitConfirmed -= OnHitConfirmed;
@@ -175,6 +206,10 @@ public class PlayerFeedback : MonoBehaviour
         if (movement != null)
         {
             movement.Landed -= OnLanded;
+        }
+        if (health)
+        {
+            health.DamageTaken -= OnDamageTaken;
         }
         if (visual != null)
         {

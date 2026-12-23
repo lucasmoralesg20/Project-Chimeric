@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.AI;
@@ -25,7 +24,6 @@ public class TankAttack : MonoBehaviour
     private float fireAt;
     private NavMeshAgent agent;
     private EnemyHealth health;
-    private EnemyKnockback knockback;
     private bool originalUpdateRotation;
     private GameObject projectile;
     private Tween flight;
@@ -42,7 +40,6 @@ public class TankAttack : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         health = GetComponent<EnemyHealth>();
-        knockback = GetComponent<EnemyKnockback>();
         originalUpdateRotation = agent.updateRotation;
         agent.stoppingDistance = attackRange - 0.5f;
     }
@@ -52,12 +49,6 @@ public class TankAttack : MonoBehaviour
         if (!agent.isOnNavMesh || health.IsDead || player == null || player.IsDead)
         {
             StopTank();
-            return;
-        }
-
-        if (knockback != null && knockback.IsActive)
-        {
-            SetCharging(false);
             return;
         }
 
@@ -74,7 +65,10 @@ public class TankAttack : MonoBehaviour
         }
 
         agent.isStopped = true;
-        if (Time.time < nextAttackTime || shootPoint == null || projectilePrefab == null) return;
+        if (Time.time < nextAttackTime)
+        {
+            return;
+        }
 
         bool facingPlayer = FacePlayer(direction);
 
@@ -157,6 +151,7 @@ public class TankAttack : MonoBehaviour
         agent.ResetPath();
         blastCenter = targetPoint;
         projectile = Instantiate(projectilePrefab, shootPoint.position, shootPoint.rotation);
+        AudioManager.PlaySfx("TankShoot", shootPoint.position);
 
         flight = projectile.transform.DOJump(blastCenter, arcHeight, 1, flightTime)
             .SetEase(Ease.Linear)
@@ -170,26 +165,19 @@ public class TankAttack : MonoBehaviour
         nextAttackTime = Time.time + cooldown;
         PlayExplosion();
 
-        Collider[] hits = Physics.OverlapSphere(
-            blastCenter, blastRadius, blastLayers, QueryTriggerInteraction.Ignore);
+        AreaDamage.Apply(blastCenter, blastRadius, blastLayers, transform, 1f,
+            FindBlastReceiver, target => (playerDamage, target is DestructibleObject));
+    }
 
-        var hitTargets = new HashSet<IDamageable>();
-        foreach (Collider hit in hits)
+    private IDamageable FindBlastReceiver(Collider collider)
+    {
+        IDamageable receiver = collider.GetComponentInParent<IDamageable>();
+        if (receiver is PlayerHealth hitPlayer && hitPlayer == player)
         {
-            IDamageable receiver = hit.GetComponentInParent<IDamageable>();
-            if (receiver == null || !hitTargets.Add(receiver)) continue;
-
-            Vector3 direction = hit.bounds.center - blastCenter;
-
-            if (receiver is PlayerHealth hitPlayer && hitPlayer == player)
-            {
-                hitPlayer.TakeDamage(new DamageInfo(playerDamage, blastCenter, direction, gameObject));
-            }
-            else if (receiver is DestructibleObject prop)
-            {
-                prop.TakeDamage(new DamageInfo(prop.CurrentHealth, blastCenter, direction, gameObject));
-            }
+            return hitPlayer;
         }
+
+        return receiver as DestructibleObject;
     }
 
     private void PlayExplosion()

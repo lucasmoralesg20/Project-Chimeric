@@ -9,15 +9,35 @@ public class DroneBody : MonoBehaviour
 
     [Header("Vuelo")]
     [Tooltip("Metros sobre la altura de la Quimera. El dron sigue su crecimiento y mantiene la altura durante el salto.")]
-    [SerializeField, Min(0f)] private float heightAbovePlayer = 5f;
+    [SerializeField, Min(0f)] private float heightAbovePlayer = 4.45f;
 
     private Rigidbody body;
+    private AudioSource flightAudio;
     private Tween hoverTween;
     private float hoverOffset;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        flightAudio = bodyCollider.gameObject.AddComponent<AudioSource>();
+        flightAudio.playOnAwake = false;
+        flightAudio.dopplerLevel = 0f;
+        flightAudio.rolloffMode = AudioRolloffMode.Linear;
+        flightAudio.minDistance = 3f;
+        flightAudio.maxDistance = 27f;
+    }
+
+    private void OnEnable()
+    {
+        AudioManager.PlayLoop("DroneBuzz", flightAudio);
+    }
+
+    private void OnDisable()
+    {
+        if (flightAudio != null)
+        {
+            flightAudio.Stop();
+        }
     }
 
     private void Start()
@@ -53,6 +73,7 @@ public class DroneBody : MonoBehaviour
 
     public void FallAndFade()
     {
+        flightAudio.Stop();
         hoverTween?.Kill();
         bodyCollider.enabled = true;
         body.isKinematic = false;

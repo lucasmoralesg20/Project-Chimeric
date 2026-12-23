@@ -37,7 +37,7 @@ public class PlayerStamina : MonoBehaviour
     // desde el ultimo gasto y deja de recuperar al estar lleno o muerto.
     private void Update()
     {
-        if ((health != null && health.IsDead) || Time.time < regenerationStartsAt ||
+        if (health.IsDead || Time.time < regenerationStartsAt ||
             CurrentStamina >= maxStamina)
         {
             return;
@@ -90,7 +90,7 @@ public class PlayerStamina : MonoBehaviour
     private bool CanUse(float amount)
     {
         return Application.isPlaying && isActiveAndEnabled && Time.timeScale > 0f &&
-            (health == null || !health.IsDead) && amount >= 0f &&
+            !health.IsDead && amount >= 0f &&
             !float.IsNaN(amount) && !float.IsInfinity(amount);
     }
 

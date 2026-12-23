@@ -12,8 +12,12 @@ public class PlayerVisualFeedback : MonoBehaviour
     [SerializeField] private Transform visualRoot;
 
     [Header("Reaccion al conectar")]
-    [SerializeField, Min(0.01f)] private float recoilDuration = 0.14f;
-    [SerializeField, Min(0f)] private float recoilDistance = 0.01f;
+    [SerializeField, Min(0.01f)] private float recoilDuration = 0.17f;
+    [SerializeField, Min(0f)] private float recoilDistance = 0.038f;
+
+    [Header("Reacción al recibir daño")]
+    [SerializeField, Min(0.01f)] private float damageRecoilDuration = 0.23f;
+    [SerializeField, Min(0f)] private float damageRecoilDistance = 0.17f;
 
     [Header("Aterrizaje sutil, sin modificar huesos")]
     [SerializeField, Range(0f, 0.05f)] private float maximumSquash = 0.02f;
@@ -24,8 +28,10 @@ public class PlayerVisualFeedback : MonoBehaviour
     private Vector3 restPosition;
     private Vector3 restScale;
     private Vector3 bodyPositionKick;
+    private Vector3 damagePositionKick;
     private Vector3 squash = Vector3.one;
     private Tween recoilTween;
+    private Tween damageRecoilTween;
     private Sequence landingTween;
     private bool initialized;
     private bool visualOffsetApplied;
@@ -76,7 +82,8 @@ public class PlayerVisualFeedback : MonoBehaviour
     // Esto permite ver la reaccion sin desplazar el Rigidbody del jugador.
     private void LateUpdate()
     {
-        if (bodyPositionKick.sqrMagnitude < 0.0000000001f &&
+        Vector3 visualKick = bodyPositionKick + damagePositionKick;
+        if (visualKick.sqrMagnitude < 0.0000000001f &&
             (squash - Vector3.one).sqrMagnitude < 0.0000000001f)
         {
             RestoreVisualTransform();
@@ -85,7 +92,7 @@ public class PlayerVisualFeedback : MonoBehaviour
 
         // La reaccion cambia un poco el contenedor externo del modelo mientras dura;
         // los huesos siguen recibiendo exclusivamente la pose del Animator.
-        visualRoot.localPosition = restPosition + bodyPositionKick;
+        visualRoot.localPosition = restPosition + visualKick;
         visualRoot.localScale = Vector3.Scale(restScale, squash);
         visualOffsetApplied = true;
     }
@@ -105,10 +112,8 @@ public class PlayerVisualFeedback : MonoBehaviour
         visualOffsetApplied = false;
     }
 
-    // PlayerFeedback la llama al conectar un golpe. Prepara un pequeño retroceso
-    // visual y una pausa breve del ataque para que el impacto se perciba con mas peso.
-    // destroyed aumenta la intensidad y la pausa cuando el objetivo muere o se rompe.
-    public void PlayHit(bool destroyed)
+    // Aplica el retroceso visual al contacto y recupera la posición en un solo movimiento.
+    public void PlayHit(bool destroyed, float impactWeight)
     {
         if (!Application.isPlaying || !isActiveAndEnabled || !initialized || Time.timeScale <= 0f)
         {
@@ -116,10 +121,32 @@ public class PlayerVisualFeedback : MonoBehaviour
         }
 
         recoilTween?.Kill();
-        bodyPositionKick = Vector3.zero;
-        float strength = destroyed ? 1.35f : 1f;
-        recoilTween = Own(DOTween.Punch(() => bodyPositionKick, v => bodyPositionKick = v,
-            Vector3.back * recoilDistance * strength, recoilDuration, 5, 0.2f));
+        float strength = (destroyed ? 1.35f : 1f) * impactWeight;
+        bodyPositionKick = Vector3.back * (recoilDistance * strength);
+        recoilTween = Own(DOTween.To(() => bodyPositionKick, v => bodyPositionKick = v,
+            Vector3.zero, recoilDuration).SetEase(Ease.OutQuad));
+    }
+
+    public void PlayDamageReaction(Vector3 hitDirection)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || !initialized || damageRecoilDistance <= 0f)
+        {
+            return;
+        }
+
+        hitDirection.y = 0f;
+        Transform parent = visualRoot.parent;
+        Vector3 localDirection = parent ? parent.InverseTransformDirection(hitDirection) : hitDirection;
+        if (localDirection.sqrMagnitude < 0.0001f)
+        {
+            localDirection = Vector3.back;
+        }
+
+        damageRecoilTween?.Kill();
+        damagePositionKick = localDirection.normalized * damageRecoilDistance;
+        damageRecoilTween = Own(DOTween.To(() => damagePositionKick, offset => damagePositionKick = offset,
+            Vector3.zero, damageRecoilDuration).SetEase(Ease.InOutSine).SetUpdate(true))
+            .OnKill(() => damageRecoilTween = null);
     }
 
     // PlayerFeedback la llama al aterrizar con una intensidad entre 0 y 1.
@@ -163,8 +190,10 @@ public class PlayerVisualFeedback : MonoBehaviour
     public void CancelFeedback()
     {
         recoilTween?.Kill();
+        damageRecoilTween?.Kill();
         landingTween?.Kill();
         bodyPositionKick = Vector3.zero;
+        damagePositionKick = Vector3.zero;
         squash = Vector3.one;
         RestoreVisualTransform();
     }

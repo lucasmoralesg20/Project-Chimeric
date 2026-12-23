@@ -77,12 +77,9 @@ public class EnemyAttack : MonoBehaviour
         }
         colors = new MaterialPropertyBlock();
         originalColors = new MaterialPropertyBlock();
-        if (bodyRenderer != null)
-        {
-            bodyRenderer.GetPropertyBlock(colors);
-            bodyRenderer.GetPropertyBlock(originalColors);
-            guardColor = bodyRenderer.sharedMaterial.GetColor(ColorId);
-        }
+        bodyRenderer.GetPropertyBlock(colors);
+        bodyRenderer.GetPropertyBlock(originalColors);
+        guardColor = bodyRenderer.sharedMaterial.GetColor(ColorId);
         if (attackVisual != null)
         {
             restingPosition = attackVisual.localPosition;
@@ -94,10 +91,7 @@ public class EnemyAttack : MonoBehaviour
                 attackHitbox = attackVisual.GetComponent<Collider>();
             }
         }
-        if (attackHitbox != null)
-        {
-            attackHitbox.enabled = false;
-        }
+        attackHitbox.enabled = false;
     }
 
     // Al habilitarse durante Play, vuelve a guardia y sortea una espera inicial.
@@ -117,11 +111,11 @@ public class EnemyAttack : MonoBehaviour
     // Tambien orienta al enemigo y actualiza la forma del aviso visual de ataque.
     private void Update()
     {
-        if (health != null && health.IsDead)
+        if (health.IsDead)
         {
             return;
         }
-        if (knockback != null && knockback.IsActive)
+        if (knockback.IsActive)
         {
             if (Phase == AttackPhase.Windup || Phase == AttackPhase.Attacking)
             {
@@ -129,7 +123,7 @@ public class EnemyAttack : MonoBehaviour
             }
             return;
         }
-        if (chase.Target == null || !chase.Target.gameObject.activeInHierarchy || TargetIsDead())
+        if (!HasLivingTarget())
         {
             SetPhase(AttackPhase.Guarding);
             return;
@@ -172,10 +166,7 @@ public class EnemyAttack : MonoBehaviour
     {
         if (!Application.isPlaying || !isActiveAndEnabled ||
             Phase != AttackPhase.Guarding || Time.time < nextAttackTime ||
-            (health != null && health.IsDead) ||
-            (knockback != null && knockback.IsActive) ||
-            chase.Target == null || !chase.Target.gameObject.activeInHierarchy ||
-            TargetIsDead() ||
+            health.IsDead || knockback.IsActive || !HasLivingTarget() ||
             !agent.enabled || !agent.isOnNavMesh)
         {
             return false;
@@ -196,10 +187,7 @@ public class EnemyAttack : MonoBehaviour
         agent.ResetPath();
         agent.isStopped = true;
         SetPhase(AttackPhase.Windup);
-        if (enemyAnimation != null)
-        {
-            enemyAnimation.PlayAttack();
-        }
+        enemyAnimation.PlayAttack();
         return true;
     }
 
@@ -220,7 +208,7 @@ public class EnemyAttack : MonoBehaviour
     public bool TryDamageTarget(Collider other)
     {
         if (!IsAttacking || hitPlayerThisAttack || Time.timeScale <= 0f || damage <= 0f ||
-            attackHitbox == null || !attackHitbox.enabled || other == null ||
+            !attackHitbox.enabled || other == null ||
             !other.enabled || other.isTrigger || chase.Target == null)
         {
             return false;
@@ -239,16 +227,20 @@ public class EnemyAttack : MonoBehaviour
         return receiver.TakeDamage(new DamageInfo(damage, point, direction, gameObject)).WasApplied;
     }
 
-    // Comprueba si el jugador perseguido esta muerto. Guarda su PlayerHealth
-    // y solo lo vuelve a buscar cuando cambia el objetivo de la persecucion.
-    private bool TargetIsDead()
+    private bool HasLivingTarget()
     {
-        if (healthTarget != chase.Target)
+        Transform target = chase.Target;
+        if (target == null || !target.gameObject.activeInHierarchy)
         {
-            healthTarget = chase.Target;
-            targetHealth = healthTarget != null ? healthTarget.GetComponent<PlayerHealth>() : null;
+            return false;
         }
-        return targetHealth != null && targetHealth.IsDead;
+
+        if (healthTarget != target)
+        {
+            healthTarget = target;
+            targetHealth = target.GetComponent<PlayerHealth>();
+        }
+        return targetHealth == null || !targetHealth.IsDead;
     }
 
     // Cambia la fase, reinicia su contador y ajusta lo que el jugador ve.
@@ -262,17 +254,11 @@ public class EnemyAttack : MonoBehaviour
         {
             hitPlayerThisAttack = false;
         }
-        if (attackHitbox != null)
-        {
-            attackHitbox.enabled = phase == AttackPhase.Attacking;
-        }
+        attackHitbox.enabled = phase == AttackPhase.Attacking;
         Color color = phase == AttackPhase.Windup ? new Color(1f, 0.55f, 0.12f) :
             phase == AttackPhase.Attacking ? new Color(1f, 0.15f, 0.1f) : guardColor;
-        if (bodyRenderer != null)
-        {
-            colors.SetColor(ColorId, color);
-            bodyRenderer.SetPropertyBlock(colors);
-        }
+        colors.SetColor(ColorId, color);
+        bodyRenderer.SetPropertyBlock(colors);
         if (attackRenderer != null)
         {
             attackColors.SetColor(ColorId, color);

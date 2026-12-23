@@ -233,11 +233,6 @@ MonoBehaviour:
   effectPrefab: {fileID: 5008808743225466424, guid: 735c780e036d29945ac7c1c000c78212, type: 3}
   capacity: 12
   surfaceOffset: 0.08
-  hitSound: {fileID: 8300000, guid: 0807f4bd8fc1c3747af310d1fad95de5, type: 3}
-  breakSound: {fileID: 8300000, guid: 7de5a73e35d412a4fba691c41c40cdd8, type: 3}
-  landingSound: {fileID: 8300000, guid: 0d0c73f925d9233488237d360a2c460d, type: 3}
-  volume: 0.25
-  voiceCount: 4
 --- !u!114 &594129743070223098
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -256,7 +251,9 @@ MonoBehaviour:
   effects: {fileID: 6240492078638338232}
   hitImpulse: 1
   breakImpulse: 1.35
-  heavy3ImpulseMultiplier: 1.15
+  heavyHitWeight: 1.18
+  heavyFinisherWeight: 1.35
+  damageTakenImpulse: 0.6
   minimumAirTime: 0.12
   minimumLandingSpeed: 4
   fullLandingSpeed: 25
@@ -605,8 +602,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerVisualFeedback
   visualRoot: {fileID: 8525160697753957737}
-  recoilDuration: 0.14
-  recoilDistance: 0.01
+  recoilDuration: 0.17
+  recoilDistance: 0.038
+  damageRecoilDuration: 0.23
+  damageRecoilDistance: 0.17
   maximumSquash: 0.02
   landingDuration: 0.1
 --- !u!4 &8525160697753957737 stripped

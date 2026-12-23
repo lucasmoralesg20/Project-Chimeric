@@ -46,8 +46,12 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int WallGrabbingId = Animator.StringToHash("WallGrabbing");
     private static readonly int JumpStartTimeId = Animator.StringToHash("JumpStartTime");
     private static readonly int JumpFallTimeId = Animator.StringToHash("JumpFallTime");
+    private static readonly int RoarId = Animator.StringToHash("Ability Roar.Roar");
+    private int roarLayer = -1;
+    private float roarRequestedAt;
     private PlayerMovement movement;
     private PlayerAttack playerAttack;
+    private PlayerAerialCombat aerialCombat;
     private int observedDashSequence;
     private int observedJumpSequence;
     private bool jumpAnimationActive;
@@ -63,6 +67,7 @@ public class PlayerAnimation : MonoBehaviour
     {
         movement = GetComponent<PlayerMovement>();
         playerAttack = GetComponentInChildren<PlayerAttack>(true);
+        aerialCombat = GetComponentInChildren<PlayerAerialCombat>(true);
         if (body == null)
         {
             body = GetComponent<Rigidbody>();
@@ -89,15 +94,64 @@ public class PlayerAnimation : MonoBehaviour
         UpdateJumpAnimation();
     }
 
-    // Mantiene rapidas la entrada y la recuperacion, y adapta la parte central
-    // al dash aceptado. Motion Time muestra la pose sin acelerar pasos de las piernas.
-    private void UpdateDashAnimation()
+    // El escudo y la erupción llaman una vez al aceptar la habilidad.
+    public void PlayAbilityRoar()
     {
-        if (movement == null)
+        if (!isActiveAndEnabled || !animator.isActiveAndEnabled)
         {
             return;
         }
 
+        roarLayer = animator.GetLayerIndex("Ability Roar");
+        if (roarLayer >= 0)
+        {
+            roarRequestedAt = Time.fixedTime;
+            animator.Play(RoarId, roarLayer, 0f);
+        }
+    }
+
+    // La máscara deja libres las piernas. Al golpear, las manos deben seguir
+    // el clip de ataque para que sus colliders coincidan con la animación.
+    private void LateUpdate()
+    {
+        if (roarLayer < 0 || !animator.isActiveAndEnabled)
+        {
+            return;
+        }
+
+        // Este Animator se evalúa en física. Hasta el próximo paso, normalizedTime
+        // aún corresponde al rugido anterior, que puede haber terminado.
+        if (Time.fixedTime == roarRequestedAt)
+        {
+            return;
+        }
+
+        float progress = animator.GetCurrentAnimatorStateInfo(roarLayer).normalizedTime;
+        bool busy = playerAttack.IsAttacking || aerialCombat.IsGroundPounding ||
+            movement.IsDashing || movement.IsSlidingOnWall;
+        float weight = Mathf.MoveTowards(animator.GetLayerWeight(roarLayer), busy ? 0f : 1f,
+            Time.deltaTime / 0.1f);
+        // Los últimos 6 % del clip devuelven el torso a la locomoción.
+        animator.SetLayerWeight(roarLayer, Mathf.Min(weight, Mathf.Clamp01((1f - progress) / 0.06f)));
+        if (progress >= 1f)
+        {
+            roarLayer = -1;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (roarLayer >= 0 && animator != null && animator.isActiveAndEnabled)
+        {
+            animator.SetLayerWeight(roarLayer, 0f);
+        }
+        roarLayer = -1;
+    }
+
+    // Mantiene rapidas la entrada y la recuperacion, y adapta la parte central
+    // al dash aceptado. Motion Time muestra la pose sin acelerar pasos de las piernas.
+    private void UpdateDashAnimation()
+    {
         // Espera el estado del paso fisico que tambien actualiza velocidad y sprint.
         // Asi la salida no elige Walk un frame antes de recibir SprintRequested.
         bool isDashing = movement.IsDashMovementActive;
@@ -161,11 +215,6 @@ public class PlayerAnimation : MonoBehaviour
     // que debe mostrar. Tambien filtra pequeños desniveles al caminar.
     private void UpdateJumpAnimation()
     {
-        if (movement == null)
-        {
-            return;
-        }
-
         if (movement.IsGrounded)
         {
             unsupportedTime = 0f;
@@ -254,10 +303,10 @@ public class PlayerAnimation : MonoBehaviour
     private void UpdateMovementAnimation()
     {
         // El avance del propio golpe no debe activar por si solo la animacion de caminar.
-        Vector3 velocity = movement != null ? movement.MovementVelocity : body.linearVelocity;
+        Vector3 velocity = movement.MovementVelocity;
         float horizontalSpeed = new Vector2(velocity.x, velocity.z).magnitude;
-        animator.SetBool(SprintingId, movement != null && movement.SprintRequested);
-        animator.SetFloat(LocomotionRateId, playerAttack != null ? playerAttack.LocomotionAnimationRate : 1f);
+        animator.SetBool(SprintingId, movement.SprintRequested);
+        animator.SetFloat(LocomotionRateId, playerAttack.LocomotionAnimationRate);
 
         if (horizontalSpeed <= 0.1f)
         {

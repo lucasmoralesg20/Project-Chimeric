@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8957207395833686693}
+  - component: {fileID: 6537145964724188359}
   m_Layer: 0
   m_Name: Collision - fitted
   m_TagString: Untagged
@@ -34,6 +35,26 @@ Transform:
   - {fileID: 787580855944460969}
   m_Father: {fileID: 3756061201022341096}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6537145964724188359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 932434809566305980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &2401620514681348559
 GameObject:
   m_ObjectHideFlags: 0
@@ -43,6 +64,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3756061201022341096}
+  - component: {fileID: 4019549615813564362}
+  - component: {fileID: 131208425608228219}
   m_Layer: 0
   m_Name: PF_Kenney_Industrial_building-a
   m_TagString: Untagged
@@ -67,6 +90,43 @@ Transform:
   - {fileID: 8957207395833686693}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4019549615813564362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2401620514681348559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417894ab08b065e47935fc4922195e4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingDestruction
+  intactCollision: {fileID: 8957207395833686693}
+  intactRenderers:
+  - {fileID: 6500702707272994802}
+  sectorAnchor: {fileID: 5367180760810960029}
+  fractureResource: BuildingDestruction/Building_Industrial_A
+  embeddedSectors: {fileID: 0}
+  sectorHealth: 12
+  collapseFraction: 0.1
+  navigationObstacle: {fileID: 131208425608228219}
+--- !u!208 &131208425608228219
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2401620514681348559}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 13.047426, y: 1.5, z: 7.7875004}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0.7249994, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &4508001643016164919
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,10 +400,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dc6cd457735e3ed4e8fc5c92f27d354d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2260772368833097567}
   m_SourcePrefab: {fileID: 100100000, guid: dc6cd457735e3ed4e8fc5c92f27d354d, type: 3}
+--- !u!1 &4699469771580829223 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: dc6cd457735e3ed4e8fc5c92f27d354d, type: 3}
+  m_PrefabInstance: {fileID: 5617878840309175158}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2260772368833097567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4699469771580829223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!4 &5367180760810960029 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: dc6cd457735e3ed4e8fc5c92f27d354d, type: 3}
+  m_PrefabInstance: {fileID: 5617878840309175158}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6500702707272994802 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: dc6cd457735e3ed4e8fc5c92f27d354d, type: 3}
   m_PrefabInstance: {fileID: 5617878840309175158}
   m_PrefabAsset: {fileID: 0}

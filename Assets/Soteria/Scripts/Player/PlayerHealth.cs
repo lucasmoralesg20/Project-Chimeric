@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// Guarda la vida del jugador, recibe daño y reinicia la escena al morir.
+// Guarda la vida del jugador, recibe daño y avisa al menú al morir.
 // Avisa a la interfaz mediante HealthChanged en lugar de dibujar la barra aqui.
 [DisallowMultipleComponent]
 public class PlayerHealth : MonoBehaviour, IDamageable
@@ -26,10 +25,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     // Envia vida actual y maxima a quien necesite mostrarlas, como PlayerHealthBar.
     public event Action<float, float> HealthChanged;
+    // Avisa del impacto que descontó vida y conserva su dirección.
+    public event Action<DamageInfo> DamageTaken;
+
     // Se emite cuando un golpe deja la vida a cero.
     public event Action Died;
     private float healthRegenPerSecond;
     private float healthPerDestroyedObject;
+    private PlayerShield playerShield;
 
     // Unity lo llama al cargar el componente. Localiza las acciones que debera
     // parar al morir y establece la vida inicial en el maximo configurado.
@@ -40,6 +43,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         body = GetComponent<Rigidbody>();
         animator = GetComponentInChildren<Animator>(true);
         CurrentHealth = maxHealth;
+        playerShield = GetComponent<PlayerShield>();
     }
     private void Update()
     {
@@ -81,28 +85,33 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     // Los ataques enemigos llaman a esta funcion para intentar quitar vida.
     // Rechaza golpes durante la breve inmunidad entre impactos, estando muerto
-    // o con el juego pausado. Si llega a cero, para las acciones, avisa de la muerte
-    // y recarga la escena para empezar una partida nueva.
+    // o con el juego pausado. Si llega a cero, para las acciones y avisa de la muerte.
     // Devuelve cuanto daño acepto y si ese golpe mato al jugador.
     public DamageResult TakeDamage(DamageInfo damage)
     {
         if (!Application.isPlaying || !isActiveAndEnabled || IsDead || Time.timeScale <= 0f ||
-            Time.time < nextDamageTime || damage.Amount <= 0f ||
-            float.IsNaN(damage.Amount) || float.IsInfinity(damage.Amount))
+            Time.time < nextDamageTime || !damage.HasValidAmount)
         {
             return default;
         }
-
+        if (playerShield != null && playerShield.IsActive)
+        {
+            return default;
+        }
         float applied = Mathf.Min(CurrentHealth, damage.Amount);
         CurrentHealth = Mathf.Max(0f, CurrentHealth - applied);
         nextDamageTime = Time.time + damageCooldown;
         IsDead = CurrentHealth <= 0f;
         HealthChanged?.Invoke(CurrentHealth, maxHealth);
+        if (applied > 0f)
+        {
+            DamageTaken?.Invoke(damage);
+        }
+
         if (IsDead)
         {
             StopGameplay();
             Died?.Invoke();
-            RestartScene();
         }
         return new DamageResult(applied, IsDead);
     }
@@ -128,8 +137,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     // horizontal y congela la pose del Animator. Guarda que debe restaurarse despues.
     private void StopGameplay()
     {
-        restoreMovement = movement != null && movement.enabled;
-        restoreAttack = attack != null && attack.enabled;
+        restoreMovement = movement.enabled;
+        restoreAttack = attack.enabled;
         if (restoreMovement)
         {
             movement.enabled = false;
@@ -138,26 +147,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         {
             attack.enabled = false;
         }
-        if (body != null)
-        {
-            Vector3 velocity = body.linearVelocity;
-            velocity.x = 0f;
-            velocity.z = 0f;
-            body.linearVelocity = velocity;
-        }
-        if (animator != null)
-        {
-            animatorSpeedBeforeDeath = animator.speed;
-            animator.speed = 0f;
-        }
-    }
-
-    // Al morir, vuelve a cargar la escena actual. Esto devuelve al jugador,
-    // los enemigos y los objetos a su estado inicial y reinicia el spawner.
-    private void RestartScene()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        Vector3 velocity = body.linearVelocity;
+        velocity.x = 0f;
+        velocity.z = 0f;
+        body.linearVelocity = velocity;
+        animatorSpeedBeforeDeath = animator.speed;
+        animator.speed = 0f;
     }
 
     // Rellena la vida y, si estaba muerto, restaura las acciones y la animacion.
@@ -172,18 +167,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
         if (IsDead)
         {
-            if (restoreMovement && movement != null)
+            if (restoreMovement)
             {
                 movement.enabled = true;
             }
-            if (restoreAttack && attack != null)
+            if (restoreAttack)
             {
                 attack.enabled = true;
             }
-            if (animator != null)
-            {
-                animator.speed = animatorSpeedBeforeDeath;
-            }
+            animator.speed = animatorSpeedBeforeDeath;
         }
         restoreMovement = false;
         restoreAttack = false;

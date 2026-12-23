@@ -39,7 +39,7 @@ public class EnemyAttackHitbox : MonoBehaviour
     // y tiene dueño, pide a EnemyAttack que intente dañar el objeto tocado.
     private void TryHit(Collider other)
     {
-        if (owner != null && hitbox != null && hitbox.enabled)
+        if (hitbox.enabled)
         {
             owner.TryDamageTarget(other);
         }

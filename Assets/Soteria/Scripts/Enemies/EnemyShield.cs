@@ -26,29 +26,21 @@ public class EnemyShield : MonoBehaviour
     public bool IsBroken => CurrentDurability <= 0f;
     // Bloquea mientras este habilitado, no este roto y el enemigo no este golpeando.
     // Actualmente no comprueba desde que direccion llega el ataque.
-    public bool IsBlocking => isActiveAndEnabled && !IsBroken &&
-        (attack == null || !attack.IsAttacking);
+    public bool IsBlocking => isActiveAndEnabled && !IsBroken && !attack.IsAttacking;
 
     // Unity lo llama una vez. Busca el ataque y guarda posicion, giro y color
     // de la guardia para poder bajar el escudo y devolverlo despues a su sitio.
     private void Awake()
     {
         attack = GetComponent<EnemyAttack>();
-        if (shieldVisual == null)
-        {
-            return;
-        }
         guardPosition = shieldVisual.localPosition;
         guardRotation = shieldVisual.localRotation;
         shieldRenderer = shieldVisual.GetComponentInChildren<Renderer>();
-        if (shieldRenderer != null)
-        {
-            colors = new MaterialPropertyBlock();
-            originalColors = new MaterialPropertyBlock();
-            shieldRenderer.GetPropertyBlock(colors);
-            shieldRenderer.GetPropertyBlock(originalColors);
-            guardColor = shieldRenderer.sharedMaterial.GetColor(ColorId);
-        }
+        colors = new MaterialPropertyBlock();
+        originalColors = new MaterialPropertyBlock();
+        shieldRenderer.GetPropertyBlock(colors);
+        shieldRenderer.GetPropertyBlock(originalColors);
+        guardColor = shieldRenderer.sharedMaterial.GetColor(ColorId);
     }
 
     // Al habilitarse durante Play, rellena la resistencia, muestra el escudo
@@ -61,11 +53,8 @@ public class EnemyShield : MonoBehaviour
         }
         CurrentDurability = maximumDurability;
         flashUntil = 0f;
-        if (shieldVisual != null)
-        {
-            shieldVisual.gameObject.SetActive(true);
-            shieldVisual.SetLocalPositionAndRotation(guardPosition, guardRotation);
-        }
+        shieldVisual.gameObject.SetActive(true);
+        shieldVisual.SetLocalPositionAndRotation(guardPosition, guardRotation);
     }
 
     // EnemyHealth la llama para intentar bloquear un golpe. Si puede, descuenta
@@ -75,8 +64,7 @@ public class EnemyShield : MonoBehaviour
     public bool TryAbsorb(DamageInfo damage, out DamageResult result)
     {
         result = default;
-        if (!Application.isPlaying || !IsBlocking || damage.Amount <= 0f ||
-            float.IsNaN(damage.Amount) || float.IsInfinity(damage.Amount))
+        if (!Application.isPlaying || !IsBlocking || !damage.HasValidAmount)
         {
             return false;
         }
@@ -84,7 +72,7 @@ public class EnemyShield : MonoBehaviour
         float applied = Mathf.Min(CurrentDurability, damage.Amount);
         CurrentDurability = Mathf.Max(0f, CurrentDurability - applied);
         flashUntil = Time.time + 0.12f;
-        if (IsBroken && shieldVisual != null)
+        if (IsBroken)
         {
             shieldVisual.gameObject.SetActive(false);
         }
@@ -98,22 +86,19 @@ public class EnemyShield : MonoBehaviour
     // Un escudo roto deja de actualizarse y permanece oculto.
     private void Update()
     {
-        if (shieldVisual == null || IsBroken)
+        if (IsBroken)
         {
             return;
         }
-        bool lowered = animateLowering && attack != null && attack.IsAttacking;
+        bool lowered = animateLowering && attack.IsAttacking;
         Vector3 position = guardPosition + (lowered ? loweredOffset : Vector3.zero);
         Quaternion rotation = guardRotation *
             (lowered ? Quaternion.Euler(loweredRotation) : Quaternion.identity);
         float blend = 1f - Mathf.Exp(-18f * Time.deltaTime);
         shieldVisual.localPosition = Vector3.Lerp(shieldVisual.localPosition, position, blend);
         shieldVisual.localRotation = Quaternion.Slerp(shieldVisual.localRotation, rotation, blend);
-        if (shieldRenderer != null)
-        {
-            colors.SetColor(ColorId, Time.time < flashUntil ? Color.cyan : guardColor);
-            shieldRenderer.SetPropertyBlock(colors);
-        }
+        colors.SetColor(ColorId, Time.time < flashUntil ? Color.cyan : guardColor);
+        shieldRenderer.SetPropertyBlock(colors);
     }
 
     // Al deshabilitarse, devuelve la posicion, el giro y el color originales

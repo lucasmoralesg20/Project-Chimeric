@@ -1,66 +1,94 @@
+using DG.Tweening;
 using UnityEngine;
 
-// Muestra la vida usando dos recortes: uno revela runas segun la vida maxima
-// y el otro muestra la proporcion de vida actual. El dibujo conserva su tamaño.
+// Muestra la vida actual con el relleno y la capacidad máxima con el ancho de la barra.
 [DisallowMultipleComponent]
 public class PlayerHealthBar : MonoBehaviour
 {
     [SerializeField] private PlayerHealth health;
     [SerializeField] private RectTransform fill;
-    [Header("Revelado de runas al aumentar la vida maxima")]
-    [SerializeField] private RectTransform fullRuneStrip;
-    [SerializeField, Min(1f)] private float healthForFullStrip = 600f;
+    [SerializeField] private HudStatRow row;
+    [SerializeField, Min(1f)] private float healthForMaxWidth = 600f;
 
-    private RectTransform capacity;
+    [Header("Indicador de daño")]
+    [SerializeField] private Color damageBorderColor = new Color(1f, 0.35f, 0.28f, 1f);
+    [SerializeField, Min(0.01f)] private float damageFlashDuration = 0.25f;
 
-    // Unity lo llama una vez para guardar el rectangulo exterior de la barra,
-    // cuyo ancho representa cuanta capacidad de vida tiene desbloqueada el jugador.
+    private float initialMaxHealth;
+    private HudPlate border;
+    private Color restBorderColor;
+    private Tween damageFlashTween;
+
     private void Awake()
     {
-        capacity = GetComponent<RectTransform>();
+        initialMaxHealth = health.MaxHealth;
+        if (row && row.TryGetComponent(out border))
+        {
+            restBorderColor = border.edge;
+        }
     }
 
     // Al habilitarse durante Play, escucha HealthChanged y dibuja la vida actual
     // inmediatamente. Asi la barra tambien queda al dia despues de ocultarla y mostrarla.
     private void OnEnable()
     {
-        if (!Application.isPlaying || health == null || fill == null)
+        if (!Application.isPlaying)
         {
             return;
         }
         health.HealthChanged += Refresh;
+        health.DamageTaken += FlashDamage;
         Refresh(health.CurrentHealth, health.MaxHealth);
     }
 
-    // PlayerHealth la llama mediante HealthChanged al recibir daño, restaurar vida
-    // o aumentar la vida maxima. Ajusta el ancho exterior segun la capacidad maxima
-    // y el relleno interior segun actual/maxima: una mejora revela mas runas;
-    // perder vida oscurece una parte de las que ya estaban desbloqueadas.
     private void Refresh(float current, float maximum)
     {
-        if (capacity != null && fullRuneStrip != null)
-        {
-            // La imagen mantiene su ancho completo. Este recorte exterior muestra
-            // un tramo mas largo al aumentar el maximo; el interior muestra la vida actual.
-            float revealed = Mathf.Clamp01(maximum / Mathf.Max(1f, healthForFullStrip));
-            capacity.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
-                fullRuneStrip.rect.width * revealed);
-        }
+        float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
+        fill.anchorMax = new Vector2(ratio, 1f);
 
-        if (fill != null)
+        if (row)
         {
-            float ratio = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
-            fill.anchorMax = new Vector2(ratio, 1f);
+            float progress = Mathf.InverseLerp(initialMaxHealth, healthForMaxWidth, maximum);
+            float width = Mathf.Lerp(row.baseWidth, row.maxWidth, progress);
+            row.track.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            row.Refresh(current, maximum);
         }
     }
 
-    // Al deshabilitarse, deja de escuchar HealthChanged para evitar avisos
-    // a una vista oculta y suscripciones repetidas cuando vuelva a habilitarse.
+    private void FlashDamage(DamageInfo _)
+    {
+        if (!border)
+        {
+            return;
+        }
+
+        damageFlashTween?.Kill();
+        SetBorderColor(damageBorderColor);
+        damageFlashTween = DOTween.To(() => border.edge, SetBorderColor, restBorderColor, damageFlashDuration)
+            .SetEase(Ease.OutQuad)
+            .SetUpdate(true)
+            .SetLink(border.gameObject, LinkBehaviour.KillOnDisable)
+            .OnKill(() => damageFlashTween = null);
+    }
+
+    private void SetBorderColor(Color tint)
+    {
+        border.edge = tint;
+        border.SetVerticesDirty();
+    }
+
     private void OnDisable()
     {
         if (health != null)
         {
             health.HealthChanged -= Refresh;
+            health.DamageTaken -= FlashDamage;
+        }
+
+        damageFlashTween?.Kill();
+        if (border)
+        {
+            SetBorderColor(restBorderColor);
         }
     }
 }

@@ -9,7 +9,7 @@ public class CameraImpactFeedback : MonoBehaviour
     [SerializeField] private CinemachineImpulseSource impulseSource;
     [SerializeField] private float duration = 0.16f;
     [SerializeField] private Vector3 positionStrength = new Vector3(0.07f, 0.05f, 0f);
-    [SerializeField] private float maximumImpulse = 1.6f;
+    [SerializeField] private float maximumImpulse = 1.9f;
 
     // Al habilitarse, empieza a escuchar las peticiones CameraImpulse de PlayerFeedback.
     private void OnEnable()

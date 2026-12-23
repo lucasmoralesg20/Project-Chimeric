@@ -86,8 +86,7 @@ public class EnemyChase : MonoBehaviour
             return;
         }
 
-        if ((knockback != null && knockback.IsActive) ||
-            (attack != null && attack.BlocksMovement))
+        if (knockback.IsActive || attack.BlocksMovement)
         {
             StopChasing();
             agent.isStopped = true;
