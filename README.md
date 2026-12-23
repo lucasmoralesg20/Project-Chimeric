@@ -92,7 +92,7 @@ Para el salto en pared, el collider exacto necesita `WallJumpSurface` y una norm
 
 En suelo, los combos son **Light1 → Light2 → Light3** con tres clics izquierdos y **Heavy1 → Heavy2** con dos derechos. Desde `Light3`, un clic derecho a tiempo permite el remate `Heavy3`. El primer tiempo de cada enlace indica cuándo se puede guardar el siguiente clic. El segundo indica cuándo puede empezar la transición. Se reserva un solo ataque siguiente y la estamina se gasta al iniciarlo.
 
-`Light1` y `Light2` pueden usar la capa superior del Animator en el aire. La reserva de caída lenta se restablece al aterrizar. Cerca de un dron, la asistencia ajusta el movimiento y el alcance durante la ventana de las manos. El receptor del dron admite únicamente los contactos de Light1 y Light2 en el aire: el daño de suelo, dash y áreas no lo afecta aunque coincida visualmente. Un pesado en el aire inicia el descenso de impacto y el área se aplica cuando `Landed` confirma el suelo. `Light3` y `Heavy3` producen su área desde un evento del clip.
+`Light1` y `Light2` pueden usar la capa superior del Animator en el aire. La reserva de caída lenta se restablece al aterrizar. Cerca de un dron, la asistencia ajusta el movimiento y el alcance durante la ventana de las manos. Un pesado en el aire inicia el descenso de impacto y el área se aplica cuando `Landed` confirma el suelo. `Light3` y `Heavy3` producen su área desde un evento del clip.
 
 1. El clic entra en `PlayerAttack`. El componente valida el estado de movimiento, el Animator y la estamina antes de comenzar el ataque.
 2. Un evento de animación abre la ventana de las manos. `AttackHitbox` manda el contacto a `TryDamageTarget`, que filtra la capa y busca `IDamageable` en el objeto tocado o sus padres. `Heavy2` comprueba también un volumen corto frente al torso mientras las dos manos están activas.
@@ -164,7 +164,7 @@ Las **19 cartas** se asignan a `UpgradeMenu.availableUpgrades` desde la escena. 
 
 ### Enemigos y ritmo de partida
 
-`EnemySpawner` lleva el tiempo activo que muestra el HUD. Prueba posiciones alrededor del jugador con espacio libre y una ruta completa por el NavMesh del agente. Retirar un enemigo vivo por distancia horizontal libera su cupo sin emitir `EnemyHealth.Died` ni conceder puntos. No equivale a una baja atribuida al jugador. Cada grupo usa un tope propio y la aparición depende de encontrar una posición válida en el intento.
+`EnemySpawner` lleva el tiempo activo que muestra el HUD. Prueba posiciones alrededor del jugador con espacio libre y una ruta completa por el NavMesh del agente. Retirar un enemigo por distancia libera su cupo. Cada grupo usa un tope propio y la aparición depende de encontrar una posición válida en el intento.
 
 | Enemigo | Presión configurada en Waterfront | Cómo ataca |
 | --- | --- | --- |
@@ -232,8 +232,6 @@ Los shaders de [Assets/Soteria/Shaders](Assets/Soteria/Shaders) cubren el sombre
 
 ## Recorrido de verificación
 
-**Recorrido corto.** Entra a Waterfront desde el título, rompe un objeto pequeño y comprueba el cambio de puntos en el HUD. La aparición de refuerzos, las habilidades obtenidas al azar y el derrumbe son comprobaciones adicionales: los grupos se habilitan por minutos de juego activo; las habilidades requieren elegir sus cartas; los edificios preparados aceptan daño a partir del nivel 11, aunque sus recursos empiecen a precargarse al 10. La tabla indica comportamientos que se pueden comprobar, no resultados de pruebas realizadas sobre un ejecutable concreto.
-
 | Prueba en Play | Dónde seguir la ejecución |
 | --- | --- |
 | Inicia desde el título, pausa, reanuda y vuelve al inicio. Después comprueba Game Over y reinicio. | Orden de escenas, `ChimericTitleScreen`, `PauseDeathMenu` y evento `PlayerHealth.Died`. |
@@ -244,7 +242,7 @@ Los shaders de [Assets/Soteria/Shaders](Assets/Soteria/Shaders) cubren el sombre
 | Daña un edificio preparado en nivel 11 y sigue las roturas hasta el derrumbe. | `BuildingDestruction`, su umbral de sectores y su `NavMeshObstacle`. La curación por destrucción se aplica al completar la secuencia si está desbloqueada. |
 | Cae al agua y observa el regreso al mapa. | Collider del agua, comprobación de suelo seco y `PlayerWaterRecovery`. |
 
-Para registrar una sesión del ejecutable, puedes lanzarlo desde el **Símbolo del sistema** con `-logFile`, el nombre del binario de tu paquete y una ruta de registro distinta para cada sesión, para no confundir pruebas. En el log, `Ganaste` identifica el premio y `Subiste al nivel` registra el nuevo umbral.
+Para registrar una sesión del ejecutable, puedes lanzarlo desde el **Símbolo del sistema** con `-logFile` y el nombre del binario de tu paquete. En el log, `Ganaste` identifica el premio y `Subiste al nivel` registra el nuevo umbral.
 
 ```bat
 "Chimeric.exe" -logFile "%TEMP%\Chimeric-evaluacion.log"
